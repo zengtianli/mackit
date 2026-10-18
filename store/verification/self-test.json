@@ -1,0 +1,42 @@
+{
+  "checks": {
+    "close_action": true,
+    "component_filter": true,
+    "corrupt_drafts_preserved": true,
+    "description_search": true,
+    "draft_save_and_reopen": true,
+    "empty_search": true,
+    "export_roundtrip": true,
+    "file_read": true,
+    "import_as_draft": true,
+    "initial_state": true,
+    "never_visible_or_key": true,
+    "original_catalog_loaded": true,
+    "profile_selection": true,
+    "real_configuration_denied": true,
+    "render_about": true,
+    "render_keys": true,
+    "render_opaque_about": true,
+    "render_opaque_keys": true,
+    "render_opaque_templates": true,
+    "render_templates": true,
+    "reset_filters": true,
+    "restore_builtin": true,
+    "restore_persisted": true,
+    "sandbox_home": true
+  },
+  "error": "",
+  "ok": true,
+  "output": "/Users/tianli/Library/Containers/cyou.tianli.mackit/Data/tmp/mackit-store-selftest-120A979E-EDB0-43D3-8876-3B1CD17427E4",
+  "sandbox_probes": {
+    "real_config_error": 257,
+    "real_config_readable": false,
+    "real_config_writable": false
+  },
+  "scope": "Original key model/catalog, profile/component/search, template drafts/save/reopen/restore, UTF-8 export/import and three production views rendered offscreen under the signed App Sandbox. System file-panel authorization and TestFlight client installation are not covered.",
+  "screenshots": [
+    "store-keys.png",
+    "store-templates.png",
+    "store-about.png"
+  ]
+}

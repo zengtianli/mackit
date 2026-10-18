@@ -1,0 +1,26 @@
+{
+  "verified_at": "2026-10-18T15:45:53.724574+08:00",
+  "version": "0.3.7",
+  "build": "1",
+  "distribution": "local ad-hoc sandbox verification, not an ASC upload",
+  "xcode": "Xcode 27.1\nBuild version 27A9275",
+  "executable_inventory": [
+    "Contents/MacOS/MacKit"
+  ],
+  "signed_entitlements": {
+    "com.apple.security.app-sandbox": true,
+    "com.apple.security.files.user-selected.read-write": true,
+    "com.apple.security.get-task-allow": true
+  },
+  "self_test_checks": 24,
+  "data_regression": "pytest -n auto tests/test_localkeys.py tests/test_gui.py -q: 10 passed",
+  "inputs_sha256": {
+    "VERSION": "2e376439ec341f14ae018b8aa4796b9336702e6a59d6c42b91f61d84baac9807",
+    "data/keys.json": "ab2e433e01d582cc2c9dbc1b84c92b829293c0f3a262523d07d64f5791ac7f06",
+    "macos/Sources/Models.swift": "9d60566e95a00b28138c24233ebe1c09dd91d62804cb809e8755e900dacd0038",
+    "store/project.yml": "5a1364625f47e112b0f397db6493e1331ad09cc536561e31ce600fa273a02e37",
+    "store/resources.py": "c9d88a840651c19bd0485bd9422559a522f391c7d9c601061d71743793fa8707",
+    "store/Sources/MacKitStoreApp.swift": "931b7d1b574a279ab1bc1c74f07d43c76555544668100ad6c569cc900b087c5a",
+    "store/Sources/StoreSelfTest.swift": "1707cf12d179122e708150d67dd01a61385504cb648089913d83352c7d29932f"
+  }
+}
