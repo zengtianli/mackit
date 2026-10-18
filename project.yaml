@@ -25,6 +25,15 @@ sop:
   account:
     mode: none
     rationale: 本地Mac配置工具，没有产品账号或注册登录；系统权限和Apple系统服务由macOS管理。
+  localization:
+    languages: [en, zh-Hans]
+    development: en
+    shots:
+      # 现有离屏自检：源码构建验收候选（不装机），--ui-self-test 以 activation policy prohibited 运行、隔离 demo home，中英各一轮写 perf/acceptance/l10n/<lang>/*.png。
+      command: ["/Users/tianli/Dev/.venv/bin/python", "scripts/accept/localization.py"]
+      timeout: 600
+      # 配置文件页编辑器显示的是 components/nvim/lua/config/keymaps.lua 原文（用户自己的按键说明），属文件内容而非界面文字。
+      allow_chinese: [保存, 退出, 重做, 运行文件, 文件管理器, 最近文件, 已打开文件, 增加高度, 减少高度, 减少宽度, 增加宽, 上下布局, 左右布局, 选择至行尾, 命令模式, 下移, 上移, 前进跳转, 匹配括号, 操作至行首, 操作至行尾, 复制到系统剪贴板]
   platforms:
     mac: {}
     iphone:
