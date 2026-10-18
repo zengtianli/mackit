@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-10-18T06:43:00.430913+00:00",
+  "task_id": "545f82dcc44f4f43b03cdb44c89618d4",
+  "host": "TianliMac-Mini.local",
+  "status": "published",
+  "bundle_id": "cyou.tianli.mackit",
+  "version": "0.3.7",
+  "build": "2026101602",
+  "channel": "default",
+  "installation": "bundle",
+  "manifest": {
+    "path": "/Users/tianli/Library/Mobile Documents/com~apple~CloudDocs/TianliApps/Updates/cyou.tianli.mackit/default/release.json",
+    "sha256": "9ee3256f92d003f55a3c47e81eeb76a1a6278749c7a44b3138c63e78cb8721d3",
+    "published_at": "2026-10-18T06:41:47.589922+00:00"
+  },
+  "package": {
+    "path": "/Users/tianli/Library/Mobile Documents/com~apple~CloudDocs/TianliApps/Updates/cyou.tianli.mackit/default/cyou.tianli.mackit-0.3.7-2026101602-c93ffccda3d7.zip",
+    "sha256": "c93ffccda3d7f64649df77efd1e9f08d9e09a6ec6d13a9a91df99c15db0bc590",
+    "bytes": 11607829,
+    "matches_existing_public_zip": true
+  },
+  "build_source": {
+    "receipt": "perf/build-receipt.json",
+    "receipt_sha256": "05275fe10a8c7c0c015f25f483523efee8111317ccffcdd7dc3d098f9d7aebd2",
+    "source_commit": "8803988d8cd32050832c3a236403f294c40fcbd6",
+    "source_sha256": "7ea5e3a855da8518645b1966b40b8af698aa1a16e8c58d7da6e5ece5a1d1d97d",
+    "recorded_files": 188,
+    "changed_recorded_files": [],
+    "executable_sha256": "800969744a5c372e6a2db3ae00cf720a4b6139dc5c75af83a3cd5ea5b35936b9"
+  },
+  "source_app": {
+    "path": "/Users/tianli/Apps/mackit/build/app/MacKit.app",
+    "bundle_id": "cyou.tianli.mackit",
+    "version": "0.3.7",
+    "build": "2026101602",
+    "executable_sha256": "800969744a5c372e6a2db3ae00cf720a4b6139dc5c75af83a3cd5ea5b35936b9"
+  },
+  "shipped_app": {
+    "path": "/Users/tianli/Apps/mackit/local/private-update-20261018/unpacked/MacKit.app",
+    "bundle_id": "cyou.tianli.mackit",
+    "version": "0.3.7",
+    "build": "2026101602",
+    "executable_sha256": "800969744a5c372e6a2db3ae00cf720a4b6139dc5c75af83a3cd5ea5b35936b9"
+  },
+  "installed_app": {
+    "path": "/Applications/MacKit.app",
+    "bundle_id": "cyou.tianli.mackit",
+    "version": "0.3.7",
+    "build": "2026101602",
+    "executable_sha256": "800969744a5c372e6a2db3ae00cf720a4b6139dc5c75af83a3cd5ea5b35936b9"
+  },
+  "payload": {
+    "member_count": 146,
+    "shipped_matches_source": true,
+    "installed_matches_source_except_stapled_ticket": true,
+    "installed_differences": [
+      "Contents/CodeResources"
+    ],
+    "ticket_scope": "The only differing member is the separately validated installed notarization ticket at Contents/CodeResources; all other 145 members match."
+  },
+  "notarization": {
+    "original_submission_id": "bd2500c5-4d53-490f-b8d5-f4dc2c880490",
+    "status": "Accepted",
+    "new_submission": false,
+    "installed_ticket_added": true
+  },
+  "distribution_grade": {
+    "shipped": {
+      "app": "/Users/tianli/Apps/mackit/local/private-update-20261018/unpacked/MacKit.app",
+      "stage": "notarized",
+      "signature": {
+        "authority": "Developer ID Application: tianli Zeng (B9LJH93LA4)",
+        "runtime": true,
+        "timestamp": "Oct 16, 2026 at 18:57:23",
+        "team": "B9LJH93LA4"
+      },
+      "nested": [
+        {
+          "path": "Contents/Resources/core/bin/_internal/libpython3.12.dylib",
+          "authority": "Developer ID Application: tianli Zeng (B9LJH93LA4)",
+          "runtime": true,
+          "timestamp": "Oct 16, 2026 at 18:57:22",
+          "team": "B9LJH93LA4"
+        },
+        {
+          "path": "Contents/Resources/core/bin/mackit",
+          "authority": "Developer ID Application: tianli Zeng (B9LJH93LA4)",
+          "runtime": true,
+          "timestamp": "Oct 16, 2026 at 18:57:19",
+          "team": "B9LJH93LA4"
+        }
+      ],
+      "profiles": [],
+      "stapled": true,
+      "spctl": {
+        "accepted": true,
+        "source": "Notarized Developer ID"
+      },
+      "problems": [],
+      "owner_exception": "",
+      "ok": true
+    },
+    "installed": {
+      "app": "/Applications/MacKit.app",
+      "stage": "notarized",
+      "signature": {
+        "authority": "Developer ID Application: tianli Zeng (B9LJH93LA4)",
+        "runtime": true,
+        "timestamp": "Oct 16, 2026 at 18:57:23",
+        "team": "B9LJH93LA4"
+      },
+      "nested": [
+        {
+          "path": "Contents/Resources/core/bin/_internal/libpython3.12.dylib",
+          "authority": "Developer ID Application: tianli Zeng (B9LJH93LA4)",
+          "runtime": true,
+          "timestamp": "Oct 16, 2026 at 18:57:22",
+          "team": "B9LJH93LA4"
+        },
+        {
+          "path": "Contents/Resources/core/bin/mackit",
+          "authority": "Developer ID Application: tianli Zeng (B9LJH93LA4)",
+          "runtime": true,
+          "timestamp": "Oct 16, 2026 at 18:57:19",
+          "team": "B9LJH93LA4"
+        }
+      ],
+      "profiles": [],
+      "stapled": true,
+      "spctl": {
+        "accepted": true,
+        "source": "Notarized Developer ID"
+      },
+      "problems": [],
+      "owner_exception": "",
+      "ok": true
+    }
+  },
+  "cli": {
+    "shipped_frozen_help_with_system_path": true,
+    "installed_frozen_help_with_system_path": true,
+    "shipped_and_installed_config_status_ok": true
+  },
+  "production_defaults_unchanged": true,
+  "app_running": false,
+  "rebuilt": false,
+  "reinstalled": false,
+  "submitted_to_icloud": true,
+  "remote_delivery_verified": false,
+  "scope": "Real Mini iCloud feed/archive readback and installed bundle; no Air delivery assertion, App Store operation or Git push.",
+  "public_update_source": "github:zengtianli/mackit",
+  "private_feed_purpose": "Supplemental private distribution of the existing public release.",
+  "raw_evidence": "local/private-update-20261018",
+  "chapter": {
+    "distribution_table_refresh": {
+      "checked_at": "2026-10-18T14:44:13+08:00",
+      "cache": "/Users/tianli/Library/Application Support/app-sop/releases/distribution.json",
+      "mackit_direct_word": "已分发",
+      "mackit_direct_detail": "0.3.7 (2026101602) · default 通道",
+      "returncode": 0
+    },
+    "at": "2026-10-18T14:42:46+08:00",
+    "mode": "run",
+    "check_only": true,
+    "actions": [],
+    "ship_items": [
+      {
+        "stage": "ship",
+        "key": "build-receipt",
+        "status": "ok",
+        "detail": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+        "fix": null,
+        "auto": null
+      },
+      {
+        "stage": "ship",
+        "key": "install",
+        "status": "ok",
+        "detail": "装机 0.3.7 (2026101602)",
+        "fix": null,
+        "auto": null
+      },
+      {
+        "stage": "ship",
+        "key": "release",
+        "status": "ok",
+        "detail": "发布 0.3.7 (2026101602)，发布可执行 SHA256 与真实构建 receipt/装机一致",
+        "fix": null,
+        "auto": null
+      },
+      {
+        "stage": "ship",
+        "key": "update-feed",
+        "status": "na",
+        "detail": "装机构建的更新源是 github（zengtianli/mackit），不走私有更新渠道（装机版 update check 回读；私有渠道只属于另一种构建变体）",
+        "fix": null,
+        "auto": null
+      },
+      {
+        "stage": "ship",
+        "key": "account-policy",
+        "status": "ok",
+        "detail": "无账号产品",
+        "fix": null,
+        "auto": null
+      },
+      {
+        "stage": "ship",
+        "key": "product-distribution",
+        "status": "ok",
+        "detail": "公开发行产品",
+        "fix": null,
+        "auto": null
+      },
+      {
+        "stage": "ship",
+        "key": "product-rationale",
+        "status": "ok",
+        "detail": "在原生界面中安装配置、查询快捷键、编辑文件与备份恢复。 面向外部使用者提供现有公开产品与源码入口，持续维护获取、教程和版本证据。",
+        "fix": null,
+        "auto": null
+      },
+      {
+        "stage": "ship",
+        "key": "product-source",
+        "status": "ok",
+        "detail": "公共源码匿名可访问：https://github.com/zengtianli/mackit",
+        "fix": null,
+        "auto": null
+      },
+      {
+        "stage": "ship",
+        "key": "platform-iphone",
+        "status": "na",
+        "detail": "iPhone 不适用：当前套件管理 Mac 本机 Homebrew、launchd、Hammerspoon、Karabiner 与配置文件；iOS 不提供这些桌面系统管理能力。",
+        "fix": null,
+        "auto": null,
+        "platform": "iphone"
+      },
+      {
+        "stage": "ship",
+        "key": "platform-ipad",
+        "status": "na",
+        "detail": "iPad 不适用：当前套件管理 Mac 本机 Homebrew、launchd、Hammerspoon、Karabiner 与配置文件；iPadOS 不提供这些桌面系统管理能力。",
+        "fix": null,
+        "auto": null,
+        "platform": "ipad"
+      },
+      {
+        "stage": "ship",
+        "key": "platform-mac",
+        "status": "ok",
+        "detail": "Mac：组件本身（form: mac），装机、原生界面、已装图标与 batch_measure 实测即本线证据",
+        "fix": null,
+        "auto": null,
+        "platform": "mac",
+        "environment": "native"
+      },
+      {
+        "stage": "ship",
+        "key": "platform-watch",
+        "status": "na",
+        "detail": "Apple Watch 不适用：watchOS 没有 Mac 本机配置树、桌面包管理、登录服务和 Hammerspoon、Karabiner 环境。",
+        "fix": null,
+        "auto": null,
+        "platform": "watch"
+      },
+      {
+        "stage": "ship",
+        "key": "platform-vision",
+        "status": "na",
+        "detail": "Apple Vision Pro 不适用：visionOS 不提供当前套件依赖的 Mac 本机配置树、Homebrew、launchd、Hammerspoon 与 Karabiner 环境。",
+        "fix": null,
+        "auto": null,
+        "platform": "vision"
+      }
+    ],
+    "existing_other_stage_gaps": [
+      {
+        "stage": "perf",
+        "key": "perf",
+        "status": "stale",
+        "detail": "实测绑定的源码输入已变化（即使版本号相同）",
+        "fix": "按当前输入重新实测并保留原始文件",
+        "auto": "measure"
+      },
+      {
+        "stage": "perf",
+        "key": "input-binding",
+        "status": "stale",
+        "detail": "产品输入已变化，现有实测/素材证据未更新",
+        "fix": "补受影响的实测或素材复核证据",
+        "auto": "measure"
+      },
+      {
+        "stage": "media",
+        "key": "media",
+        "status": "stale",
+        "detail": "2026-09-15 14:23（按录制记录） 录制后界面源码又改了 17 次",
+        "fix": "重录截图/视频",
+        "auto": "capture"
+      },
+      {
+        "stage": "media",
+        "key": "input-binding",
+        "status": "stale",
+        "detail": "产品输入已变化，现有实测/素材证据未更新",
+        "fix": "补受影响的实测或素材复核证据",
+        "auto": "capture"
+      }
+    ],
+    "direct_cell": {
+      "word": "已分发",
+      "tone": "good",
+      "detail": "0.3.7 (2026101602) · default 通道",
+      "version": "0.3.7 (2026101602)"
+    }
+  }
+}
