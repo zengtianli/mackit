@@ -98,6 +98,8 @@ import SwiftUI
             try await idle(model)
             checks["refresh_real_engine"] = model.snapshot?.components.count == 14 && model.snapshot?.keys.isEmpty == false
             checks["initial_state"] = model.snapshot?.installed == false && model.preview == nil && !model.busy
+            checks["localized_navigation"] = L10n.text(Page.install.rawValue) == (L10n.language == "en" ? "Install Configuration" : "安装配置")
+            checks["localized_dynamic_footer"] = L10n.text("v0.3.7 · macOS 原生应用") == (L10n.language == "en" ? "v0.3.7 · Native macOS app" : "v0.3.7 · macOS 原生应用")
             checks["recorder_focus_cleanup"] = KeyRecordingSession.cleanupSelfTest()
             let developerSelection = Set(model.snapshot?.profiles["developer"] ?? [])
             model.choose("tianli")
@@ -231,7 +233,7 @@ import SwiftUI
             checks["close_action"] = delegate.closed && !window.isVisible
         } catch { failure = error.localizedDescription }
         let passed = failure.isEmpty && !checks.isEmpty && checks.values.allSatisfy { $0 }
-        let result: [String: Any] = ["ok": passed, "checks": checks, "screenshots": images, "image_stats": imageStats, "error": failure,
+        let result: [String: Any] = ["ok": passed, "language": L10n.language, "checks": checks, "screenshots": images, "image_stats": imageStats, "error": failure,
             "scope": "Production SwiftUI views and AppModel actions with the real Python engine in a temporary home; six offscreen page renders, application discovery/language batch/follow-system/restore, refresh, selection, search, preview, file draft, window settings, close and clean quit. No input events, activation, installation or service changes."]
         if let data = try? JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]) {
             print(String(decoding: data, as: UTF8.self))

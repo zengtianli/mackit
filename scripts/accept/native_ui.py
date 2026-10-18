@@ -12,6 +12,8 @@ import subprocess
 import sys
 
 from _common import ROOT, OUT_DIR, finish, isolated_home
+sys.path.insert(0, str(ROOT / "scripts"))
+from localization_resources import install as install_localization
 
 
 def source_candidate():
@@ -32,11 +34,23 @@ def source_candidate():
                 CFBundleShortVersionString=(ROOT / "VERSION").read_text().strip())
     (contents / "Info.plist").write_bytes(plistlib.dumps(info))
     shutil.copy2(ROOT / "icon/AppIcon.icns", resources / "AppIcon.icns")
+    install_localization(resources)
     sdk = subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
     command = ["xcrun", "swiftc", "-swift-version", "5", "-Onone", "-parse-as-library",
                "-target", platform.machine() + "-apple-macos14.0", "-sdk", sdk,
                *map(str, sorted((ROOT / "macos/Sources").glob("*.swift"))), "-o", str(executable)]
-    subprocess.run(command, cwd=ROOT, check=True, timeout=120)
+    lane = Path.home() / "Dev/tools/dev/lib/tools/macapp/ios"
+    if lane.is_dir():
+        sys.path.insert(0, str(lane))
+        from sim_lane import BuildSlot, Busy
+        try:
+            with BuildSlot("mackit localization candidate", wait=0):
+                subprocess.run(command, cwd=ROOT, check=True, timeout=120)
+        except Busy as error:
+            print(error, file=sys.stderr)
+            raise SystemExit(75)
+    else:
+        subprocess.run(command, cwd=ROOT, check=True, timeout=120)
     return app
 
 

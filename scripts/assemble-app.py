@@ -10,6 +10,8 @@ if app.exists():
     shutil.rmtree(app)
 (app/"Contents/MacOS").mkdir(parents=True)
 resources=app/"Contents/Resources";resources.mkdir()
+from localization_resources import install as install_localization
+install_localization(resources)
 with tarfile.open(Path(os.environ.get("MACKIT_RELEASE_DIR") or ROOT/"dist/releases")/f"mackit-v{version}.tar.gz") as archive:
     archive.extractall(resources,filter="data")
 (resources/f"mackit-v{version}").rename(resources/"core")

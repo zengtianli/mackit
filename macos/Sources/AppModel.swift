@@ -51,7 +51,7 @@ import SwiftUI
         (snapshot?.keys ?? []).filter {
             (showAdvanced || !$0.advanced || !query.isEmpty) && (keyComponent == "all" || $0.component == keyComponent)
             && ($0.profile == nil || $0.profile == profile)
-            && (query.isEmpty || [$0.key, $0.description, $0.source, $0.component].joined(separator: " ").localizedCaseInsensitiveContains(query))
+            && (query.isEmpty || [$0.key, $0.description, L10n.text($0.description), $0.source, $0.component].joined(separator: " ").localizedCaseInsensitiveContains(query))
         }
     }
     func request(_ action: String) -> [String: Any] { ["action":action,"profile":profile,"components":selected.sorted()] }
@@ -96,10 +96,10 @@ import SwiftUI
     }
     func refresh() {
         if page == .applications { loadApplications(); return }
-        run("读取配置状态…") { try await self.refreshSnapshot(reset: true) }
+        run(L10n.text("读取配置状态…")) { try await self.refreshSnapshot(reset: true) }
     }
     func prepare() {
-        run("准备并预览配置…") {
+        run(L10n.text("准备并预览配置…")) {
             let result = try await self.client.call(self.request("preview"), as: Preview.self)
             self.preview = result; self.dependencies = result.dependencies
             try await self.refreshSnapshot()
@@ -108,7 +108,7 @@ import SwiftUI
     func apply() {
         guard let preview else { return }
         var req = request("apply"); req["token"] = preview.token
-        run("备份并安装配置…") {
+        run(L10n.text("备份并安装配置…")) {
             let result = try await self.client.call(req, as: MessageResponse.self)
             self.message = result.message; self.preview = nil
             try await self.refreshSnapshot(reset: true)
@@ -117,7 +117,7 @@ import SwiftUI
         }
     }
     func installDependencies() {
-        run("安装所选软件与依赖…") { [self] in
+        run(L10n.text("安装所选软件与依赖…")) { [self] in
             self.log = ""
             let result = try await self.client.call(self.request("installDependencies"), as: MessageResponse.self) { [weak self] chunk in
                 Task { @MainActor in
@@ -132,7 +132,7 @@ import SwiftUI
         }
     }
     func check() {
-        run("检查配置和依赖…") {
+        run(L10n.text("检查配置和依赖…")) {
             let result = try await self.client.call(self.request("doctor"), as: DiagnosisResponse.self)
             self.diagnosis = result.diagnosis
             try await self.refreshSnapshot()
@@ -140,27 +140,27 @@ import SwiftUI
     }
     func restore() {
         guard let newest else { return }
-        run("恢复安装前的配置…") {
+        run(L10n.text("恢复安装前的配置…")) {
             let result = try await self.client.call(["action":"restore","transaction":newest.id], as: MessageResponse.self)
             self.message = result.message; self.diagnosis = nil
             try await self.refreshSnapshot(reset: true)
         }
     }
     func readFile() {
-        run("读取配置文件…") {
+        run(L10n.text("读取配置文件…")) {
             let value = try await self.client.call(["action":"readFile","file":self.fileID], as: FileResponse.self)
             self.file = value; self.editor = value.content
         }
     }
     func saveFile() {
         guard let file else { return }
-        run("备份并保存文件…") {
+        run(L10n.text("备份并保存文件…")) {
             let value = try await self.client.call(["action":"saveFile","file":self.fileID,"content":self.editor,"digest":file.digest], as: FileResponse.self)
-            self.file = value; self.editor = value.content; self.message = value.message ?? "已保存"
+            self.file = value; self.editor = value.content; self.message = value.message ?? L10n.text("已保存")
         }
     }
     func loadWindow() {
-        run("读取窗口设置…") {
+        run(L10n.text("读取窗口设置…")) {
             let value = try await self.client.call(["action":"windowSnapshot"], as: WindowResponse.self).window
             self.window = value
             var draft = WindowDraft()
@@ -174,7 +174,7 @@ import SwiftUI
         let settings = windowDraft.settings.filter { !$0.value.isEmpty }
         let req: [String: Any] = ["action":"windowSave","digest":window.digest,"applyNow":applyNow,
             "settings":settings,"hotkeys":windowDraft.hotkeys.map(\.payload),"rules":windowDraft.rules.map(\.payload)]
-        run(applyNow ? "保存并在运行中的 yabai / skhd 生效…" : "保存窗口设置…") {
+        run(applyNow ? L10n.text("保存并在运行中的 yabai / skhd 生效…") : L10n.text("保存窗口设置…")) {
             let result = try await self.client.call(req, as: MessageResponse.self)
             self.message = result.message
             let value = try await self.client.call(["action":"windowSnapshot"], as: WindowResponse.self).window
@@ -182,7 +182,7 @@ import SwiftUI
         }
     }
     func windowService(_ name: String, start: Bool) {
-        run(start ? "启动 \(name)…" : "停止 \(name)…") {
+        run(start ? L10n.text("启动 \(name)…") : L10n.text("停止 \(name)…")) {
             let result = try await self.client.call(["action":"windowService","service":name,"start":start], as: MessageResponse.self)
             self.message = result.message
             try? await Task.sleep(for: .milliseconds(600))
@@ -201,18 +201,18 @@ import SwiftUI
     func reveal(_ path: String) { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath:path)]) }
     func open(_ url: String) { if let value = URL(string:url) { NSWorkspace.shared.open(value) } }
     func installHomebrew() {
-        run("下载 Homebrew 官方安装包…") {
-            if self.demo { throw EngineError.message("演示目录不会安装本机软件。") }
+        run(L10n.text("下载 Homebrew 官方安装包…")) {
+            if self.demo { throw EngineError.message(L10n.text("演示目录不会安装本机软件。")) }
             let url = URL(string:"https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg")!
             let (temp,response) = try await URLSession.shared.download(from:url)
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw EngineError.message("下载未成功，请检查网络后重试，或打开 Homebrew 官网。") }
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw EngineError.message(L10n.text("下载未成功，请检查网络后重试，或打开 Homebrew 官网。")) }
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("MacKit-Homebrew-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
             let pkg = folder.appendingPathComponent("Homebrew.pkg")
             try FileManager.default.moveItem(at:temp,to:pkg)
             // The system Installer validates the signed package and asks for privileges.
-            guard NSWorkspace.shared.open(pkg) else { throw EngineError.message("无法打开系统安装器，请从 Homebrew 官网安装。") }
-            self.message = "在系统安装器完成 Homebrew 安装后，回到这里点“刷新”。管理员密码只在系统安装器输入。"
+            guard NSWorkspace.shared.open(pkg) else { throw EngineError.message(L10n.text("无法打开系统安装器，请从 Homebrew 官网安装。")) }
+            self.message = L10n.text("在系统安装器完成 Homebrew 安装后，回到这里点“刷新”。管理员密码只在系统安装器输入。")
         }
     }
 }

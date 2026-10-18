@@ -79,12 +79,12 @@ struct KeyRecorder: View {
             if session.recording { session.stop() }
             else { focused = true; session.start(window: NSApp.keyWindow, focused: { focused }, captured: { key = $0 }) }
         } label: {
-            Text(session.recording ? "按下组合键…（Esc 取消）" : (key.isEmpty ? "录制" : KeyCombo.display(key)))
+            Text(session.recording ? L10n.text("按下组合键…（Esc 取消）") : (key.isEmpty ? L10n.text("录制") : KeyCombo.display(key)))
                 .font(.system(.body, design: .monospaced).weight(.semibold)).frame(minWidth: 120)
         }
         .buttonStyle(.bordered).tint(session.recording ? .orange : nil)
         .focused($focused)
-        .help("点一下后直接按下新的组合键")
+        .help(L10n.text("点一下后直接按下新的组合键"))
         .onChange(of: focused) { _, value in if !value { session.stop() } }
         .onDisappear(perform: session.stop)
     }
@@ -94,10 +94,10 @@ struct WindowPage: View {
     @EnvironmentObject var model: AppModel
     let accent: Color
     private let groups: [(String, [String])] = [
-        ("布局", ["layout","auto_balance","split_ratio","window_placement"]),
-        ("间隙与边距", ["window_gap","top_padding","bottom_padding","left_padding","right_padding"]),
-        ("鼠标", ["mouse_modifier","mouse_action1","mouse_action2","mouse_drop_action","focus_follows_mouse","mouse_follows_focus"]),
-        ("外观（需要脚本附加组件）", ["window_shadow","window_opacity","active_window_opacity","normal_window_opacity"]),
+        (L10n.text("布局"), ["layout","auto_balance","split_ratio","window_placement"]),
+        (L10n.text("间隙与边距"), ["window_gap","top_padding","bottom_padding","left_padding","right_padding"]),
+        (L10n.text("鼠标"), ["mouse_modifier","mouse_action1","mouse_action2","mouse_drop_action","focus_follows_mouse","mouse_follows_focus"]),
+        (L10n.text("外观（需要脚本附加组件）"), ["window_shadow","window_opacity","active_window_opacity","normal_window_opacity"]),
     ]
 
     var body: some View {
@@ -106,8 +106,8 @@ struct WindowPage: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("05 / WINDOWS").font(.caption.monospaced().weight(.semibold)).foregroundStyle(accent)
-                    Text("窗口管理，不用记参数。").font(.system(size: 29, weight: .bold))
-                    Text("yabai 负责摆放窗口，skhd 负责快捷键。在这里改，保存时重新生成 yabairc 与 skhdrc，旧文件先备份。").foregroundStyle(.secondary)
+                    Text(L10n.text("窗口管理，不用记参数。")).font(.system(size: 29, weight: .bold))
+                    Text(L10n.text("yabai 负责摆放窗口，skhd 负责快捷键。在这里改，保存时重新生成 yabairc 与 skhdrc，旧文件先备份。")).foregroundStyle(.secondary)
                 }.padding(.bottom, 10)
                 if let w = model.window {
                     statusCard(w)
@@ -116,7 +116,7 @@ struct WindowPage: View {
                     rulesCard.id("rules")
                     saveBar(w).id("save")
                 } else {
-                    ContentUnavailableView("正在读取窗口设置", systemImage: "rectangle.split.2x2", description: Text("读取 settings.json、hotkeys.json 与运行状态。"))
+                    ContentUnavailableView(L10n.text("正在读取窗口设置"), systemImage: "rectangle.split.2x2", description: Text(L10n.text("读取 settings.json、hotkeys.json 与运行状态。")))
                 }
             }.padding(28)
         }
@@ -137,30 +137,30 @@ struct WindowPage: View {
 
     private func statusCard(_ w: WindowSnapshot) -> some View {
         card {
-            HStack { Label("运行状态", systemImage: "bolt.horizontal.circle").font(.headline); Spacer()
-                Button { model.loadWindow() } label: { Label("重新读取", systemImage: "arrow.clockwise") }.disabled(model.busy || model.windowDirty) }
-            ForEach([("yabai", "摆放窗口", w.yabai), ("skhd", "全局快捷键", w.skhd)], id: \.0) { name, role, s in
+            HStack { Label(L10n.text("运行状态"), systemImage: "bolt.horizontal.circle").font(.headline); Spacer()
+                Button { model.loadWindow() } label: { Label(L10n.text("重新读取"), systemImage: "arrow.clockwise") }.disabled(model.busy || model.windowDirty) }
+            ForEach([("yabai", L10n.text("摆放窗口"), w.yabai), ("skhd", L10n.text("全局快捷键"), w.skhd)], id: \.0) { name, role, s in
                 HStack(spacing: 12) {
                     Image(systemName: s.running ? "checkmark.circle.fill" : "pause.circle").foregroundStyle(s.running ? accent : .secondary)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(name) · \(role)").font(.body.weight(.medium))
-                        Text(s.installed ? "\(s.version) · \(s.running ? "运行中" : "未运行")" : "未安装：按官方说明用 Homebrew 安装").font(.caption).foregroundStyle(.secondary)
+                        Text(s.installed ? L10n.text("\(s.version) · \(s.running ? "运行中" : "未运行")") : L10n.text("未安装：按官方说明用 Homebrew 安装")).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     if s.installed {
-                        Button(s.running ? "停止" : "启动") { model.windowService(name, start: !s.running) }.disabled(model.busy || model.demo)
+                        Button(s.running ? L10n.text("停止") : L10n.text("启动")) { model.windowService(name, start: !s.running) }.disabled(model.busy || model.demo)
                     }
                 }
             }
-            Text("脚本附加组件在 macOS 27 beta 上会打坏菜单栏，默认不加载；「外观」一组设置在加载它之前不生效。Hammerspoon 里的 3 个 yabai 开关（⌘⌃⇧Y/G/M）照常保留。")
+            Text(L10n.text("脚本附加组件在 macOS 27 beta 上会打坏菜单栏，默认不加载；「外观」一组设置在加载它之前不生效。Hammerspoon 里的 3 个 yabai 开关（⌘⌃⇧Y/G/M）照常保留。"))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private func settingsCard(_ w: WindowSnapshot) -> some View {
         card {
-            Label("yabai 设置", systemImage: "slider.horizontal.3").font(.headline)
-            Text("留空 = 不写入配置，沿用 yabai 默认值。右侧灰字是当前实际运行的值。").font(.caption).foregroundStyle(.secondary)
+            Label(L10n.text("yabai 设置"), systemImage: "slider.horizontal.3").font(.headline)
+            Text(L10n.text("留空 = 不写入配置，沿用 yabai 默认值。右侧灰字是当前实际运行的值。")).font(.caption).foregroundStyle(.secondary)
             ForEach(groups, id: \.0) { title, keys in
                 Text(title).font(.subheadline.weight(.semibold)).padding(.top, 4)
                 ForEach(keys.compactMap { k in w.settingSpecs.first { $0.key == k } }) { spec in settingRow(spec, live: w.live[spec.key]) }
@@ -172,13 +172,13 @@ struct WindowPage: View {
         let binding = Binding(get: { model.windowDraft.settings[spec.key] ?? "" }, set: { model.windowDraft.settings[spec.key] = $0 })
         return HStack(alignment: .firstTextBaseline, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(spec.label).font(.body)
-                Text(spec.help).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(L10n.text(spec.label)).font(.body)
+                Text(L10n.text(spec.help)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity, alignment: .leading)
             Group {
                 if spec.kind == "choice" {
-                    Picker(spec.label, selection: binding) {
-                        Text("沿用默认").tag("")
+                    Picker(L10n.text(spec.label), selection: binding) {
+                        Text(L10n.text("沿用默认")).tag("")
                         ForEach(spec.choices, id: \.self) { Text($0).tag($0) }
                     }.labelsHidden().frame(width: 150)
                 } else {
@@ -186,7 +186,7 @@ struct WindowPage: View {
                         .textFieldStyle(.roundedBorder).frame(width: 150).font(.body.monospaced())
                 }
             }
-            Text(live.map { "当前 \($0)" } ?? "未运行").font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1).frame(width: 150, alignment: .leading)
+            Text(live.map { L10n.text("当前 \($0)") } ?? L10n.text("未运行")).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1).frame(width: 150, alignment: .leading)
         }.padding(.vertical, 2)
     }
 
@@ -194,31 +194,31 @@ struct WindowPage: View {
 
     private func hotkeyCard(_ w: WindowSnapshot) -> some View {
         card {
-            HStack { Label("skhd 快捷键", systemImage: "keyboard").font(.headline); Spacer()
-                Button { model.windowDraft.hotkeys.append(HotkeyRow(key: "", action: w.actions.first?.id ?? "")) } label: { Label("添加快捷键", systemImage: "plus") } }
-            Text("点按键格重新录制；动作从列表里选，也可以选「自定义命令」。与其他工具的全局键冲突会在行下标出。").font(.caption).foregroundStyle(.secondary)
+            HStack { Label(L10n.text("skhd 快捷键"), systemImage: "keyboard").font(.headline); Spacer()
+                Button { model.windowDraft.hotkeys.append(HotkeyRow(key: "", action: w.actions.first?.id ?? "")) } label: { Label(L10n.text("添加快捷键"), systemImage: "plus") } }
+            Text(L10n.text("点按键格重新录制；动作从列表里选，也可以选「自定义命令」。与其他工具的全局键冲突会在行下标出。")).font(.caption).foregroundStyle(.secondary)
             ForEach($model.windowDraft.hotkeys) { $row in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 10) {
                         KeyRecorder(key: $row.key)
-                        Picker("动作", selection: $row.action) {
-                            ForEach(w.actions) { Text($0.label).tag($0.id) }
+                        Picker(L10n.text("动作"), selection: $row.action) {
+                            ForEach(w.actions) { Text(L10n.text($0.label)).tag($0.id) }
                             Divider()
-                            Text("自定义命令").tag("")
+                            Text(L10n.text("自定义命令")).tag("")
                         }.labelsHidden().frame(width: 220)
                         if row.action.isEmpty {
-                            TextField("单行 shell 命令，例如 yabai -m window --focus west", text: $row.command).textFieldStyle(.roundedBorder).font(.caption.monospaced())
+                            TextField(L10n.text("单行 shell 命令，例如 yabai -m window --focus west"), text: $row.command).textFieldStyle(.roundedBorder).font(.caption.monospaced())
                         }
-                        TextField("备注（可选）", text: $row.note).textFieldStyle(.roundedBorder).frame(maxWidth: 180)
+                        TextField(L10n.text("备注（可选）"), text: $row.note).textFieldStyle(.roundedBorder).frame(maxWidth: 180)
                         Spacer(minLength: 0)
                         Button(role: .destructive) { model.windowDraft.hotkeys.removeAll { $0.id == row.id } } label: { Image(systemName: "trash") }
-                            .buttonStyle(.borderless).help("删除这条快捷键")
+                            .buttonStyle(.borderless).help(L10n.text("删除这条快捷键"))
                     }
                     let clash = model.conflicts(for: row.key)
                     let dup = model.windowDraft.hotkeys.filter { $0.key == row.key && !row.key.isEmpty }.count > 1
-                    if dup { Label("与本页另一条快捷键重复", systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange) }
+                    if dup { Label(L10n.text("与本页另一条快捷键重复"), systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange) }
                     ForEach(clash) { c in
-                        Label("与 \(c.component) 冲突：\(c.description)", systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
+                        Label(L10n.text("与 \(c.component) 冲突：\(c.description)"), systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
                     }
                 }
                 Divider()
@@ -228,16 +228,16 @@ struct WindowPage: View {
 
     private var rulesCard: some View {
         card {
-            HStack { Label("应用规则", systemImage: "app.badge").font(.headline); Spacer()
-                Button { model.windowDraft.rules.append(AppRule(app: "")) } label: { Label("添加规则", systemImage: "plus") } }
-            Text("用应用显示名（如 System Settings）。不接管 = yabai 不摆放它；桌面 = 打开时送到第几个桌面（需要脚本附加组件）。").font(.caption).foregroundStyle(.secondary)
-            if model.windowDraft.rules.isEmpty { Text("还没有规则。").foregroundStyle(.secondary) }
+            HStack { Label(L10n.text("应用规则"), systemImage: "app.badge").font(.headline); Spacer()
+                Button { model.windowDraft.rules.append(AppRule(app: "")) } label: { Label(L10n.text("添加规则"), systemImage: "plus") } }
+            Text(L10n.text("用应用显示名（如 System Settings）。不接管 = yabai 不摆放它；桌面 = 打开时送到第几个桌面（需要脚本附加组件）。")).font(.caption).foregroundStyle(.secondary)
+            if model.windowDraft.rules.isEmpty { Text(L10n.text("还没有规则。")).foregroundStyle(.secondary) }
             ForEach($model.windowDraft.rules) { $rule in
                 HStack(spacing: 10) {
-                    TextField("应用名", text: $rule.app).textFieldStyle(.roundedBorder).frame(width: 200)
-                    Picker("接管", selection: $rule.manage) { Text("接管不变").tag(""); Text("不接管").tag("off"); Text("接管").tag("on") }.labelsHidden().frame(width: 110)
-                    Picker("置顶", selection: $rule.sticky) { Text("置顶不变").tag(""); Text("所有桌面可见").tag("on"); Text("不置顶").tag("off") }.labelsHidden().frame(width: 130)
-                    Picker("桌面", selection: $rule.space) { Text("桌面不变").tag(0); ForEach(1...9, id: \.self) { Text("桌面 \($0)").tag($0) } }.labelsHidden().frame(width: 110)
+                    TextField(L10n.text("应用名"), text: $rule.app).textFieldStyle(.roundedBorder).frame(width: 200)
+                    Picker(L10n.text("接管"), selection: $rule.manage) { Text(L10n.text("接管不变")).tag(""); Text(L10n.text("不接管")).tag("off"); Text(L10n.text("接管")).tag("on") }.labelsHidden().frame(width: 110)
+                    Picker(L10n.text("置顶"), selection: $rule.sticky) { Text(L10n.text("置顶不变")).tag(""); Text(L10n.text("所有桌面可见")).tag("on"); Text(L10n.text("不置顶")).tag("off") }.labelsHidden().frame(width: 130)
+                    Picker(L10n.text("桌面"), selection: $rule.space) { Text(L10n.text("桌面不变")).tag(0); ForEach(1...9, id: \.self) { Text(L10n.text("桌面 \($0)")).tag($0) } }.labelsHidden().frame(width: 110)
                     Spacer(minLength: 0)
                     Button(role: .destructive) { model.windowDraft.rules.removeAll { $0.id == rule.id } } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
                 }
@@ -248,15 +248,15 @@ struct WindowPage: View {
     private func saveBar(_ w: WindowSnapshot) -> some View {
         card {
             HStack {
-                Button("保存并立即生效") { model.saveWindow(applyNow: true) }.buttonStyle(.borderedProminent).controlSize(.large)
+                Button(L10n.text("保存并立即生效")) { model.saveWindow(applyNow: true) }.buttonStyle(.borderedProminent).controlSize(.large)
                     .disabled(model.busy || !model.windowDirty || !w.editable).keyboardShortcut("s")
-                Button("只保存") { model.saveWindow(applyNow: false) }.controlSize(.large)
+                Button(L10n.text("只保存")) { model.saveWindow(applyNow: false) }.controlSize(.large)
                     .disabled(model.busy || !model.windowDirty || !w.editable).keyboardShortcut("s", modifiers: [.command, .shift])
-                Button("放弃修改") { model.windowDraft = model.windowSaved }.disabled(model.busy || !model.windowDirty)
+                Button(L10n.text("放弃修改")) { model.windowDraft = model.windowSaved }.disabled(model.busy || !model.windowDirty)
                 Spacer()
-                Text(model.windowDirty ? "有未保存修改" : "与配置文件一致").font(.caption).foregroundStyle(.secondary)
+                Text(model.windowDirty ? L10n.text("有未保存修改") : L10n.text("与配置文件一致")).font(.caption).foregroundStyle(.secondary)
             }
-            Text(w.editable ? "⌘S 保存并生效 · ⇧⌘S 只保存（下次启动 yabai 时生效）。保存前会检查文件是否被别处改过。" : "请先在「安装配置」里安装 yabai 组件，再修改窗口设置。")
+            Text(w.editable ? L10n.text("⌘S 保存并生效 · ⇧⌘S 只保存（下次启动 yabai 时生效）。保存前会检查文件是否被别处改过。") : L10n.text("请先在「安装配置」里安装 yabai 组件，再修改窗口设置。"))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

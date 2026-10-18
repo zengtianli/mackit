@@ -24,9 +24,9 @@ struct EngineClient: Sendable {
         let output = try await execute(data, progress: progress)
         let decoder = JSONDecoder()
         let probe = try decoder.decode(Probe.self, from: output)
-        guard probe.ok else { throw EngineError.message(probe.error ?? "操作未完成，请重试。") }
+        guard probe.ok else { throw EngineError.message(probe.error ?? L10n.text("操作未完成，请重试。")) }
         do { return try decoder.decode(T.self, from: output) }
-        catch { throw EngineError.message("无法读取配置结果：\(error.localizedDescription)") }
+        catch { throw EngineError.message(L10n.text("无法读取配置结果：\(error.localizedDescription)")) }
     }
 
     private func execute(_ input: Data, progress: (@Sendable (String) -> Void)?) async throws -> Data {
@@ -45,7 +45,7 @@ struct EngineClient: Sendable {
                 process.standardOutput = stdout; process.standardError = stderr; process.standardInput = stdin
                 let out = Buffer(), err = Buffer(), group = DispatchGroup()
                 do { try process.run() }
-                catch { continuation.resume(throwing: EngineError.message("无法启动内置配置工具：\(error.localizedDescription)")); return }
+                catch { continuation.resume(throwing: EngineError.message(L10n.text("无法启动内置配置工具：\(error.localizedDescription)"))); return }
                 group.enter()
                 DispatchQueue.global().async { out.value = stdout.fileHandleForReading.readDataToEndOfFile(); group.leave() }
                 group.enter()
@@ -63,7 +63,7 @@ struct EngineClient: Sendable {
                 catch { try? stdin.fileHandleForWriting.close() }
                 process.waitUntilExit(); group.wait()
                 if process.terminationStatus != 0 {
-                    continuation.resume(throwing: EngineError.message("配置工具未完成（\(process.terminationStatus)）：\(String(decoding: err.value.suffix(4000), as: UTF8.self))"))
+                    continuation.resume(throwing: EngineError.message(L10n.text("配置工具未完成（\(process.terminationStatus)）：\(String(decoding: err.value.suffix(4000), as: UTF8.self))")))
                 } else { continuation.resume(returning: out.value) }
             }
         }

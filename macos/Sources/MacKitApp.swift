@@ -5,11 +5,11 @@ import SwiftUI
     weak var model: AppModel?
     func applicationShouldTerminate(_ sender:NSApplication) -> NSApplication.TerminateReply {
         if model?.busy == true {
-            let alert=NSAlert(); alert.messageText="操作进行中"; alert.informativeText="请等当前操作完成后再退出，避免中断安装或恢复。"; alert.addButton(withTitle:"继续等待"); alert.runModal()
+            let alert=NSAlert(); alert.messageText=L10n.text("操作进行中"); alert.informativeText=L10n.text("请等当前操作完成后再退出，避免中断安装或恢复。"); alert.addButton(withTitle:L10n.text("继续等待")); alert.runModal()
             return .terminateCancel
         }
         if model?.dirty == true || model?.windowDirty == true {
-            let alert=NSAlert(); alert.messageText="配置还有未保存修改"; alert.informativeText="退出后将丢弃编辑器中的修改，磁盘上的配置不会改变。"; alert.addButton(withTitle:"返回编辑"); alert.addButton(withTitle:"放弃并退出")
+            let alert=NSAlert(); alert.messageText=L10n.text("配置还有未保存修改"); alert.informativeText=L10n.text("退出后将丢弃编辑器中的修改，磁盘上的配置不会改变。"); alert.addButton(withTitle:L10n.text("返回编辑")); alert.addButton(withTitle:L10n.text("放弃并退出"))
             return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
         }
         return .terminateNow
@@ -33,18 +33,18 @@ struct MacKitApp: App {
         }
     }
     var body: some Scene {
-        Window("MacKit · 配置助手",id:"main") {
+        Window(L10n.text("MacKit · 配置助手"),id:"main") {
             ContentView().environmentObject(model).onAppear { delegate.model=model }
         }.defaultSize(width:1080,height:790).windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing:.newItem) { }
             CommandMenu("MacKit") {
                 ForEach(Array(Page.allCases.enumerated()),id:\.offset) { index,page in
-                    Button(page.rawValue) { model.page=page }.keyboardShortcut(KeyEquivalent(Character(String(index+1))))
+                    Button(L10n.text(page.rawValue)) { model.page=page }.keyboardShortcut(KeyEquivalent(Character(String(index+1))))
                 }
                 Divider()
-                Button("搜索") { NotificationCenter.default.post(name:Notification.Name("MacKitFind"),object:nil) }.keyboardShortcut("f")
-                Button("打开在线手册") { model.open("https://mackit.tianli.cyou/keys.html") }
+                Button(L10n.text("搜索")) { NotificationCenter.default.post(name:Notification.Name("MacKitFind"),object:nil) }.keyboardShortcut("f")
+                Button(L10n.text("打开在线手册")) { model.open("https://mackit.tianli.cyou/keys.html") }
             }
         }
     }
