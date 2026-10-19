@@ -18,7 +18,7 @@ bash scripts/build-app.sh           # 发行构建
 
 测试仅操作临时目录；完整软件安装、系统权限和下载插件仍需在适合的环境中验收。版本升级不要覆盖已有 GitHub Release 的同名资产。
 
-公证：`python3 scripts/notarize.py <zip 或 dmg> <回执.json>`（使用维护者本机的 App Store Connect API 密钥，源码不含凭据）。装机：公证并 staple 后运行 `python3 scripts/install-app.py`。它校验构建回执、签名与公证，把 `/Applications/MacKit.app` 原子替换（旧副本进 `build/installed-backup/`），不启动 App；若存在同 bundle ID 的旧名 `/Applications/Tianli MacKit.app`，先用新 App 的 `mackit link` 把仍指向旧 App 的 `~/.local/bin/mackit` 改指新 App（有安装记录，可 restore），再把旧 App 移到 `~/.Trash/mackit-rename-<时间>/`。
+本机装机：`python3 scripts/install-app.py --local`（本机构建直接装，不公证；本人 2026-10-20）。给别人的包（公证、dmg、brew、更新源）只走 appship：`appship ship --app mackit`（~/Apps/appship）。不带 `--local` 的 `python3 scripts/install-app.py` 只装已公证装订的包。它校验构建回执、签名与公证，把 `/Applications/MacKit.app` 原子替换（旧副本进 `build/installed-backup/`），不启动 App；若存在同 bundle ID 的旧名 `/Applications/Tianli MacKit.app`，先用新 App 的 `mackit link` 把仍指向旧 App 的 `~/.local/bin/mackit` 改指新 App（有安装记录，可 restore），再把旧 App 移到 `~/.Trash/mackit-rename-<时间>/`。
 
 固定产品验收见 [acceptance.md](acceptance.md)。`--ui-self-test` 在进程内离屏运行真实界面，不启动常规窗口。
 

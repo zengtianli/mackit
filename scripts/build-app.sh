@@ -45,4 +45,4 @@ else
 fi
 codesign --verify --deep --strict "$APP"
 printf '%s\n' "$APP"
-echo "Use scripts/package-app.sh after validation and notarization."
+echo "Local install: python3 scripts/install-app.py --local. Packages for others (notarized dmg, brew, feed): appship ship --app mackit (~/Apps/appship)."
