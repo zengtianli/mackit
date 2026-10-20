@@ -97,6 +97,7 @@ struct ApplicationSettingsPage: View {
                 Text(copy("title", L10n.text("把常用软件，设成顺手的语言。"))).font(.system(size:29,weight:.bold))
                 Text(copy("subtitle", L10n.text("集中管理软件的界面语言。重新打开对应应用后生效。"))).foregroundStyle(.secondary)
             }
+            OwnLanguageCard(accent:accent)
             HStack(spacing:14) {
                 VStack(alignment:.leading, spacing:5) {
                     Label(L10n.text("Office 常用设置"), systemImage:"character.bubble").font(.headline)
@@ -164,5 +165,33 @@ struct ApplicationSettingsPage: View {
             if !busy && refreshPending { refreshPending = false; model.loadApplications() }
         }
         .onReceive(NotificationCenter.default.publisher(for:Notification.Name("MacKitFind"))) { _ in searchFocused = true }
+    }
+}
+
+/// MacKit's own interface language, on the page people open to change languages. Logic is the shared
+/// LifecycleLanguage (the same choice as the 界面语言 row in「配置与更新…」); this card only shows it.
+private struct OwnLanguageCard: View {
+    let accent: Color
+    @State private var choice = LifecycleLanguage.current
+    @State private var pending = LifecycleLanguage.needsRelaunch
+    var body: some View {
+        HStack(spacing:14) {
+            VStack(alignment:.leading, spacing:5) {
+                Label(LifecycleText.pick("MacKit language", "MacKit 界面语言"), systemImage:"globe").font(.headline)
+                Text(pending ? LifecycleText.pick("Takes effect after reopening the app", "重新打开 App 后生效")
+                             : LifecycleText.pick("Follow System, 简体中文 or English for MacKit itself", "MacKit 自己的界面：跟随系统、简体中文或 English"))
+                    .font(.caption).foregroundStyle(pending ? Color.orange : Color.secondary)
+            }
+            Spacer()
+            if pending {
+                Button(LifecycleText.pick("Reopen", "重新打开")) { LifecycleLanguage.relaunch() }.accessibilityIdentifier("own-language-reopen")
+            }
+            Picker(LifecycleText.pick("MacKit language", "MacKit 界面语言"), selection:Binding(get:{ choice }, set:{ value in
+                choice = value; LifecycleLanguage.set(value); pending = LifecycleLanguage.needsRelaunch
+            })) {
+                ForEach(LifecycleLanguage.allCases, id:\.self) { option in Text(option.title).tag(option) }
+            }.labelsHidden().frame(width:200).accessibilityIdentifier("own-language")
+        }.padding(18).background(accent.opacity(0.07), in:RoundedRectangle(cornerRadius:12))
+        .onAppear { choice = LifecycleLanguage.current; pending = LifecycleLanguage.needsRelaunch }
     }
 }
