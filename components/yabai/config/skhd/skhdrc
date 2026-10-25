@@ -42,3 +42,5 @@ cmd + ctrl + shift - y : $HOME/.config/yabai/scripts/actions/yabai-service.sh
 cmd + ctrl + shift - m : $HOME/.config/yabai/scripts/actions/mouse-follows-focus.sh
 # 剪贴板包成代码块粘贴
 cmd + shift - v : $HOME/.config/yabai/scripts/actions/code-fence-paste.sh
+# 截图并钉在最上层
+cmd + shift - 6 : $HOME/.config/yabai/scripts/actions/pin-screenshot.sh

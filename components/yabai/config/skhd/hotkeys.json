@@ -92,5 +92,10 @@
     "key": "cmd+shift+v",
     "command": "$HOME/.config/yabai/scripts/actions/code-fence-paste.sh",
     "note": "剪贴板包成代码块粘贴"
+  },
+  {
+    "key": "cmd+shift+6",
+    "command": "$HOME/.config/yabai/scripts/actions/pin-screenshot.sh",
+    "note": "截图并钉在最上层"
   }
 ]
