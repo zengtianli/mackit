@@ -1,0 +1,64 @@
+{
+  "summary": "英文与简体中文资源及当前输入截图齐全",
+  "passed": true,
+  "spec": {
+    "label": "多语言",
+    "applicable": true,
+    "registered": false,
+    "default_basis": "客户端形态 mac 默认须提供英文与简体中文界面",
+    "languages": [
+      "en",
+      "zh-Hans"
+    ],
+    "development": "en",
+    "problems": []
+  },
+  "issues": [],
+  "apple": {
+    "plists": [
+      "macos/Info.plist"
+    ],
+    "inspection_basis": "source",
+    "total_keys": 976,
+    "missing_english_keys": [],
+    "missing_english_count": 0,
+    "missing_english_ratio": 0.0,
+    "english_coverage": 1.0
+  },
+  "screenshots": {
+    "images": {
+      "en": [
+        "en/native-ui-applications.png",
+        "en/native-ui-files.png",
+        "en/native-ui-health.png",
+        "en/native-ui-install.png",
+        "en/native-ui-keys.png",
+        "en/native-ui-window.png",
+        "en/native-ui-install.png",
+        "en/native-ui-keys.png",
+        "en/native-ui-files.png",
+        "en/native-ui-health.png",
+        "en/native-ui-window.png",
+        "en/native-ui-applications.png"
+      ],
+      "zh-Hans": [
+        "zh-Hans/native-ui-applications.png",
+        "zh-Hans/native-ui-files.png",
+        "zh-Hans/native-ui-health.png",
+        "zh-Hans/native-ui-install.png",
+        "zh-Hans/native-ui-keys.png",
+        "zh-Hans/native-ui-window.png",
+        "zh-Hans/native-ui-install.png",
+        "zh-Hans/native-ui-keys.png",
+        "zh-Hans/native-ui-files.png",
+        "zh-Hans/native-ui-health.png",
+        "zh-Hans/native-ui-window.png",
+        "zh-Hans/native-ui-applications.png"
+      ]
+    },
+    "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
+    "current_binding": true,
+    "issues": []
+  },
+  "localization_status": "passed"
+}

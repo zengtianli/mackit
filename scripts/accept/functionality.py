@@ -27,6 +27,40 @@ def gui(home, action, **values):
     return value
 
 
+def bundled_engine(version):
+    """The engine frozen into the bundle under test (Chapter's current-source candidate, PRD-foundation R1).
+
+    The checks above drive the repository engine; this drives the copy the native window actually runs.
+    Manual runs without SOP_INSTALLED_APP skip it, as before."""
+    app = os.environ.get("SOP_INSTALLED_APP")
+    if not app:
+        return None
+    engine = Path(app) / "Contents/Resources/core/bin/mackit"
+    assert engine.is_file() and os.access(engine, os.X_OK), f"bundle has no executable engine: {engine}"
+    with isolated_home() as temporary:
+        home = Path(temporary)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("SOP_", "MACKIT_"))}
+        env.update(HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"), XDG_STATE_HOME=str(home / ".local/state"),
+                   XDG_CACHE_HOME=str(home / ".cache"))
+
+        def run(*args, stdin=None):
+            done = subprocess.run([str(engine), "--home", str(home), *args], input=stdin, env=env, cwd=home,
+                                  capture_output=True, text=True, timeout=90)
+            assert done.returncode == 0, f"bundled engine {args} exited {done.returncode}: {done.stderr[-400:]}"
+            return done.stdout
+        assert run("--version").strip() == version, "bundled engine version differs from VERSION"
+        status = json.loads(run("status"))
+        assert status["installed"] == {} and status["transactions"] == []
+        planned = json.loads(run("plan", "--profile", "developer", "--json"))
+        assert planned["profile"] == "developer" and planned["entries"]
+        assert all(Path(row["target"]).is_relative_to(home) for row in planned["entries"])
+        snapshot = json.loads(run("gui", stdin=json.dumps({"action": "snapshot"})))
+        assert snapshot.get("ok") and not snapshot["installed"] and len(snapshot["keys"]) > 500
+        assert not (home / ".config").exists(), "bundled preview unexpectedly installed configuration"
+    return {"app": app, "engine": "Contents/Resources/core/bin/mackit",
+            "checks": ["version_matches_VERSION", "fresh_status", "developer_plan_isolated", "gui_snapshot"]}
+
+
 def main():
     version = (ROOT / "VERSION").read_text().strip()
     with isolated_home() as temporary:
@@ -102,6 +136,7 @@ def main():
         assert (home / ".zshrc").read_text() == "# original GUI fixture\n"
         assert not gui(home, "snapshot")["installed"]
     assert hashlib.sha256(source_file.read_bytes()).hexdigest() == source_digest
+    bundle = bundled_engine(version)
     finish(
         "functionality",
         "PASS: real CLI planning/apply/status/doctor/key lookup and GUI preview/apply/edit/read/restore in isolated homes",
@@ -112,6 +147,7 @@ def main():
                    "GUI prepared-source preview and token-bound apply", "GUI save/read with editor backup",
                    "GUI explicit transaction restore"],
         external_dependencies_missing=external_dependencies_missing,
+        bundle=bundle,
         limitations=["Does not install dependencies, launch configured applications, or exercise physical hotkeys.",
                      "Temporary homes only; no real user configuration or services are changed."],
     )

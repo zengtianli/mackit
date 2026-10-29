@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "name": "installed_icon",
+  "app_id": "mackit",
+  "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/installed_icon.py",
+  "exit_code": 0,
+  "status": "passed",
+  "started_at": "2026-10-16T18:27:26.751098+08:00",
+  "finished_at": "2026-10-16T18:27:36.309005+08:00",
+  "input_sha256": "187209e475bc0406b264ed85ea9298a288a53f15054a727f380839b79bfb0d02",
+  "log": "perf/acceptance/run-90w714_d/installed_icon.log",
+  "log_sha256": "1455e568ca8ace93b308e6fd0ab3668eb921f3f3e0d2c5005ec5367c71efb494",
+  "summary": "系统实际显示的装机图标与源图标一致（MacKit.app 0.3.7 (2026101601)：256px 均差 5.68 超差 0.00%，512px 均差 6.1 超差 0.00%；macOS 27.2.0，离屏读取）",
+  "detail": {
+    "summary": "系统实际显示的装机图标与源图标一致（MacKit.app 0.3.7 (2026101601)：256px 均差 5.68 超差 0.00%，512px 均差 6.1 超差 0.00%；macOS 27.2.0，离屏读取）",
+    "passed": true,
+    "method": "NSWorkspace.icon(forFile:)（IconServices，Finder/Dock 同源）离屏渲染 256/512 px，与源图标比对内部像素；不启动 App、不开窗口、不合成输入、不抢焦点",
+    "source_icon": "icon/AppIcon.icns",
+    "source_icon_sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840",
+    "system": {
+      "os": "27.2.0",
+      "os_build": "Version 27.2 (Build 26B5101f)",
+      "appearance": "aqua",
+      "system_icon_api": "NSWorkspace.shared.icon(forFile:)"
+    },
+    "helper": "cached",
+    "sizes": [
+      256,
+      512
+    ],
+    "tolerance": {
+      "optical_enlargement_range": [
+        1.0,
+        1.06
+      ],
+      "same_scale_at_both_sizes": true,
+      "erode_fraction": 0.08,
+      "mean_max": 12.0,
+      "bad_level": 48,
+      "bad_fraction_max": 0.02,
+      "edge_shift_px": 1,
+      "jail_scales": [
+        0.55,
+        0.92
+      ]
+    },
+    "apps": [
+      {
+        "app": "/Applications/MacKit.app",
+        "bundle_id": "cyou.tianli.mackit",
+        "version": "0.3.7",
+        "build": "2026101601",
+        "bundle_icon": "/Applications/MacKit.app/Contents/Resources/AppIcon.icns",
+        "bundle_icon_sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840",
+        "passed": true,
+        "diagnosis": null,
+        "sizes": {
+          "256": {
+            "system_vs_source": {
+              "region_fraction": 0.5018,
+              "mean": 5.68,
+              "p95": 7.0,
+              "bad_fraction": 0.0,
+              "bad_fraction_plain": 0.0,
+              "passed": true
+            },
+            "system_blank": false,
+            "system_blank_note": "极差 233，标准差 39.3",
+            "passed": true
+          },
+          "512": {
+            "system_vs_source": {
+              "region_fraction": 0.5059,
+              "mean": 6.1,
+              "p95": 8.0,
+              "bad_fraction": 0.0,
+              "bad_fraction_plain": 0.0005,
+              "passed": true
+            },
+            "system_blank": false,
+            "system_blank_note": "极差 231，标准差 39.1",
+            "passed": true
+          }
+        }
+      }
+    ],
+    "contact_sheet": "perf/acceptance/installed_icon.png",
+    "contact_sheet_sha256": "4600c2baaf781b46c1d56f63d6d0206fb1724916c7e201de3e224d0ae85414fb"
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/installed_icon/20261016T182726743431+0800-69q0br7v",
+    "manifest_sha256": "ed808c18854365365cc3e487f02a18c4c540841cd5021274e83ce1298b71d33c"
+  },
+  "run_id": "run-90w714_d",
+  "evidence_file": "perf/acceptance/run-90w714_d/installed_icon.json"
+}

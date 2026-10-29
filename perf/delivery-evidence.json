@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "checks": {
+    "icon_review": {
+      "result": "passed",
+      "scope": "icon",
+      "method": "ui_automation",
+      "checked_at": "2026-09-28T00:20:07.612371+08:00",
+      "input_sha256": "94711e5ce74a63962f461af645c25dacadbecc00fb7ffa4be159e10ac96b4a80",
+      "evidence": "perf/acceptance/icon_review.json",
+      "evidence_sha256": "d4d495e7e8622d56f91365397021cd68cd1b038dea564466aebdc87fcb4f5e98",
+      "detail": "builtin:icon_review：/Users/tianli/Dev/.venv/bin/python /Users/tianli/Apps/chapter/engine/acceptors/icon_review.py → 机器审阅：尺寸齐全、非空白（16–1024 px 共 10 个表示，浅色/深色底拼图已存）"
+    },
+    "homepage_desktop": {
+      "result": "passed",
+      "scope": "promo_ui",
+      "method": "ui_automation",
+      "checked_at": "2026-10-16T12:48:16.837597+08:00",
+      "input_sha256": "81879603111f8bea9e596be0377782d6cee8a604d7f85863a49b0d6ae87618ef",
+      "evidence": "perf/acceptance/run-oyda1mqx/homepage_desktop.json",
+      "evidence_sha256": "f0f7d6f0d3ccaff835a131d09a6b1bdd153bb1d5615bdcd5585c1c823908b8a6",
+      "detail": "builtin:homepage_desktop：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport desktop → desktop 1440px：HTTP 200，标题「MacKit · 配置助手｜你的 Mac 配置，终于有入口」，无横向溢出，4 张图片全部加载"
+    },
+    "homepage_mobile": {
+      "result": "passed",
+      "scope": "promo_ui",
+      "method": "ui_automation",
+      "checked_at": "2026-10-16T12:48:16.666380+08:00",
+      "input_sha256": "81879603111f8bea9e596be0377782d6cee8a604d7f85863a49b0d6ae87618ef",
+      "evidence": "perf/acceptance/run-9r7_ym2s/homepage_mobile.json",
+      "evidence_sha256": "4a1e2bcf915fa2f0a3183f82435879b3b7be4195ba7205a8dfb0d36e259cdae9",
+      "detail": "builtin:homepage_mobile：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport mobile → mobile 390px：HTTP 200，标题「MacKit · 配置助手｜你的 Mac 配置，终于有入口」，无横向溢出，4 张图片全部加载"
+    },
+    "media_playback": {
+      "result": "passed",
+      "scope": "media",
+      "method": "ui_automation",
+      "checked_at": "2026-10-18T18:00:14.005822+08:00",
+      "input_sha256": "3efa2f0e773d7550655aecaadd835106c05e0e759ae24cce463ce3aa8bba6d1f",
+      "evidence": "perf/acceptance/run-0f4221tw/media_playback.json",
+      "evidence_sha256": "aa80b84565127bf680779266d9a62e8f8aad3f0f2bc1be2c8c51d08296831b1f",
+      "detail": "builtin:media_playback：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/media_playback.py → 1 个本地视频 ffprobe/ffmpeg 全量解码通过（site/media/tutorial.mp4 36.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.3/36s）"
+    },
+    "functionality": {
+      "result": "passed",
+      "scope": "code",
+      "method": "real_product",
+      "checked_at": "2026-10-19T02:22:00.960654+08:00",
+      "input_sha256": "187d26c37c87584ef2244bdbaeaf612fd1d7aab0c2ed9fa01d69fdb5df9876f2",
+      "evidence": "perf/acceptance/run-3mmv0i_o/functionality.json",
+      "evidence_sha256": "4ab1aa31759f92fe821e214bb0b7447627643d210e9eb9bab16baea206574c31",
+      "detail": "sop.accept：python3 scripts/accept/functionality.py → PASS: real CLI planning/apply/status/doctor/key lookup and GUI preview/apply/edit/read/restore in isolated homes",
+      "acceptance_target": {
+        "scope": "candidate",
+        "installed": false,
+        "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+        "receipt": "/Users/tianli/Apps/mackit/build.noindex/accept/candidate-receipt.json",
+        "artifact": {
+          "bundle_id": "cyou.tianli.mackit",
+          "version": "0.3.7",
+          "build": "0.3.7",
+          "executable": "Contents/MacOS/MacKit",
+          "sha256": "62851253ebfc59c1926e568469a98b7d4a4d8b21aaa288acaec259781389ad6f",
+          "icon": {
+            "path": "Contents/Resources/AppIcon.icns",
+            "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
+          }
+        },
+        "receipt_sha256": "eaf7c50097a77e858b95c88fccbc7e10d0863fdee045af8618c93dda3e6c092c",
+        "source_sha256": "15c84bc5fbac6ef64c65ef670d2078945e7f168d321f77beed2dd07bf064d354",
+        "version": "0.3.7",
+        "build": "0.3.7",
+        "built": true,
+        "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+        "registered": true
+      }
+    },
+    "recovery": {
+      "result": "passed",
+      "scope": "code",
+      "method": "real_product",
+      "checked_at": "2026-10-18T18:40:53.485439+08:00",
+      "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
+      "evidence": "perf/acceptance/run-4nenka3w/recovery.json",
+      "evidence_sha256": "2958d0fb3b701839b5ad3a07141ece6b98babd4af42b638be8653b0d1c7e5ed0",
+      "detail": "sop.accept：python3 scripts/accept/recovery.py → Recovery passed: four isolated real-CLI transaction scenarios."
+    },
+    "privacy": {
+      "result": "passed",
+      "scope": "code",
+      "method": "real_product",
+      "checked_at": "2026-10-18T18:40:51.373901+08:00",
+      "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
+      "evidence": "perf/acceptance/run-b5o2f3ix/privacy.json",
+      "evidence_sha256": "4d56f59c8aa17e4f1e7123af620993bd84cb284b2869d7efc2d8a621637809db",
+      "detail": "sop.accept：python3 scripts/accept/privacy.py → PASS: synthetic private data stays out of local responses; file allowlists, symlink guards and demo service boundaries hold"
+    },
+    "native_ui": {
+      "result": "passed",
+      "scope": "ui",
+      "method": "ui_automation",
+      "checked_at": "2026-10-18T18:41:39.573514+08:00",
+      "input_sha256": "c4e70b89897b0bb252a34e5526bdb93ef8c79720910b10057a68d6cdb311b061",
+      "evidence": "perf/acceptance/run-a77gd76b/native_ui.json",
+      "evidence_sha256": "b34ee4ef582709ee113fcce2b8a05d5d49105a1b33855cff781179fb150fce49",
+      "detail": "sop.accept：python3 scripts/accept/native_ui.py → 原生界面进程内自检通过：46 项断言、6 页离屏截图；未显示窗口或操作输入。"
+    },
+    "installed_icon": {
+      "result": "passed",
+      "scope": "installed_icon",
+      "method": "ui_automation",
+      "checked_at": "2026-10-16T18:27:36.309005+08:00",
+      "input_sha256": "187209e475bc0406b264ed85ea9298a288a53f15054a727f380839b79bfb0d02",
+      "evidence": "perf/acceptance/run-90w714_d/installed_icon.json",
+      "evidence_sha256": "c1b631553683d1c58d99f216f23736fe440d3c24c7f9934ab8943b34f72cf3df",
+      "detail": "builtin:installed_icon：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/installed_icon.py → 系统实际显示的装机图标与源图标一致（MacKit.app 0.3.7 (2026101601)：256px 均差 5.68 超差 0.00%，512px 均差 6.1 超差 0.00%；macOS 27.2.0，离屏读取）"
+    },
+    "cli_entry": {
+      "result": "passed",
+      "scope": "cli_entry",
+      "method": "real_product",
+      "checked_at": "2026-10-17T05:31:12.957651+08:00",
+      "input_sha256": "7074a5d76359f3ffc94a5fa8fcb07cdcc717d943b8850824404d2596e98e6b6b",
+      "evidence": "perf/acceptance/run-1fmnhslz/cli_entry.json",
+      "evidence_sha256": "9639552ff139843e7e559d86f401ea1d32b940d7a739ae7ce1bca3f9c42894f6",
+      "detail": "builtin:cli_entry：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py → 命令行在 App 里：mackit — Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero."
+    },
+    "agent_cli": {
+      "result": "passed",
+      "scope": "agent_cli",
+      "method": "real_product",
+      "checked_at": "2026-10-17T05:35:51.784365+08:00",
+      "input_sha256": "7ed9ce50a2110562c182647e4ec5e787f20e857bcce7524ba76e7c7fca6ed216",
+      "evidence": "perf/acceptance/run-2u1lrbi5/agent_cli.json",
+      "evidence_sha256": "3faa6146cb81dca9d1493b40b31da232a2c767aae7b428d69cc23f0a3adfa9ce",
+      "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 57 项：命令 43 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status"
+    },
+    "product_basics": {
+      "result": "failed",
+      "scope": "product_basics",
+      "method": "real_product",
+      "checked_at": "2026-10-18T18:43:30.442165+08:00",
+      "input_sha256": "1d0ca23a414181b482756c9873f3755727622c13b4751da37e80ab18f19feeff",
+      "evidence": "perf/acceptance/run-m1d3gok3/product_basics.json",
+      "evidence_sha256": "75e7c8fa70af84e8d2bffc3004f4a8f5eabd6fe30c411df6a63ea1b475b21fca",
+      "detail": "sop.accept：python3 scripts/accept/product_basics.py → MacKit 基本功能失败；34 项检查（含14项场景汇总）；iCloud 为隔离文件链路，未验苹果跨设备传输"
+    },
+    "localization": {
+      "result": "passed",
+      "scope": "code",
+      "method": "real_product",
+      "checked_at": "2026-10-18T18:05:31.629312+08:00",
+      "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
+      "evidence": "perf/acceptance/run-w33b7dvp/localization.json",
+      "evidence_sha256": "42ee58bbac9dfb4349e10993a3c332ae002106d5c048debc7c4f3eca319ecf33",
+      "detail": "builtin:localization：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py → 英文与简体中文资源及当前输入截图齐全"
+    }
+  },
+  "updated_at": "2026-10-19T02:22:00.997112+08:00"
+}

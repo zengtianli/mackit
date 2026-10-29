@@ -1,0 +1,83 @@
+{
+  "summary": "mobile 390px：HTTP 200，标题「MacKit · 配置助手｜你的 Mac 配置，终于有入口」，无横向溢出，4 张图片全部加载",
+  "passed": true,
+  "url": "https://mackit.tianli.cyou/",
+  "viewport": [
+    390,
+    844
+  ],
+  "http_status": 200,
+  "title": "MacKit · 配置助手｜你的 Mac 配置，终于有入口",
+  "inner_width": 390,
+  "scroll_width": 390,
+  "horizontal_overflow": false,
+  "images": [
+    {
+      "src": "https://mackit.tianli.cyou/icon.png?v=d45cbfcda3",
+      "complete": true,
+      "natural_width": 640,
+      "natural_height": 640,
+      "rendered_width": 28,
+      "rendered_height": 28,
+      "alt": ""
+    },
+    {
+      "src": "https://mackit.tianli.cyou/media/app.png?v=566bd14462",
+      "complete": true,
+      "natural_width": 1080,
+      "natural_height": 790,
+      "rendered_width": 350,
+      "rendered_height": 257,
+      "alt": "MacKit 原生 App：快捷键列表、查询入口与配置来源"
+    },
+    {
+      "src": "https://mackit.tianli.cyou/media/window.png?v=418530ed9c",
+      "complete": true,
+      "natural_width": 1080,
+      "natural_height": 790,
+      "rendered_width": 350,
+      "rendered_height": 257,
+      "alt": "MacKit 窗口页：yabai 运行状态与带说明的设置表单"
+    },
+    {
+      "src": "https://mackit.tianli.cyou/media/window-hotkeys.png?v=e51a08c907",
+      "complete": true,
+      "natural_width": 1080,
+      "natural_height": 790,
+      "rendered_width": 350,
+      "rendered_height": 257,
+      "alt": "MacKit 窗口页：skhd 快捷键列表，可点按录制并选择动作"
+    }
+  ],
+  "videos": [
+    {
+      "src": "https://mackit.tianli.cyou/media/tutorial.mp4",
+      "ready_state": 4,
+      "duration": 36,
+      "current_time": 0,
+      "paused": true,
+      "error": null,
+      "video_width": 1280,
+      "video_height": 720,
+      "tracks": 1,
+      "play_error": null
+    }
+  ],
+  "failed_requests": [],
+  "retried_requests": [],
+  "requests": 9,
+  "screenshot": "perf/acceptance/homepage_mobile.png",
+  "screenshot_sha256": "de804a817197992a32410c49f114f76be0b8f5dfa7dbb9e20a83b96b8e610488",
+  "screenshot_check": "极差 220，标准差 49.4",
+  "browser": {
+    "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+    "kind": "headless_shell",
+    "version": "Google Chrome for Testing 151.0.7922.34"
+  },
+  "probe_timed_out": false,
+  "method": "隔离无界面浏览器（临时配置、无调试端口、不操作桌面）经本地透传代理加载线上页面，探针读取布局与资源状态",
+  "limits": [
+    "响应式视口，不等于真机",
+    "机器判定布局与资源；视觉美观未做人工审阅"
+  ]
+}

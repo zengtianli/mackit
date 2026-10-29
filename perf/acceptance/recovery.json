@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "name": "recovery",
+  "app_id": "mackit",
+  "command": "python3 scripts/accept/recovery.py",
+  "exit_code": 0,
+  "status": "passed",
+  "started_at": "2026-10-18T18:40:49.804029+08:00",
+  "finished_at": "2026-10-18T18:40:53.485439+08:00",
+  "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
+  "log": "perf/acceptance/run-4nenka3w/recovery.log",
+  "log_sha256": "4a6c1ca5e977d932c636b2d74cd12f84d86ed7c76b74697566dd3432e3fa6518",
+  "summary": "Recovery passed: four isolated real-CLI transaction scenarios.",
+  "detail": {
+    "summary": "Recovery passed: four isolated real-CLI transaction scenarios.",
+    "scenarios": {
+      "backup_restore_and_idempotence": "Original file and directory backed up/restored; repeated apply changes zero entries; repeated restore refuses safely.",
+      "changed_target_protection": "restore protects new edits and original backup; preserving edits allows recovery.",
+      "interrupted_transaction": "Interrupted journal blocks apply; restore protects new edits and original backup; preserving edits allows recovery.",
+      "injected_filesystem_failure": "Real CLI filesystem fault after the first link rolls back both original configurations; a fresh apply/restore then succeeds."
+    },
+    "isolation": "Disposable HOME; no installed applications or live configuration changed.",
+    "limitations": [
+      "Interrupted process represented by its persisted installing journal state; no physical power-loss test."
+    ]
+  },
+  "build_place": {
+    "mode": "worktree",
+    "commit": "cac1c226b39ee65335139d5f5345b763e892366e"
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/recovery/20261018T184049449081+0800-e449wd7b",
+    "manifest_sha256": "fc2185670a48c36400edbcfad7aeb36c5e222f06727169c1cd160c30def0b5c9"
+  },
+  "run_id": "run-4nenka3w",
+  "evidence_file": "perf/acceptance/run-4nenka3w/recovery.json"
+}

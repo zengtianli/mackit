@@ -1,0 +1,108 @@
+{
+  "summary": "原生界面进程内自检通过：46 项断言、6 页离屏截图；未显示窗口或操作输入。",
+  "checks": {
+    "applications_batch_saved": true,
+    "applications_discovery_isolated": true,
+    "applications_follow_external_command": true,
+    "applications_follow_external_restore": true,
+    "applications_follow_system": true,
+    "applications_goal_search": true,
+    "applications_readback_status": true,
+    "applications_restore_original": true,
+    "applications_restore_previous_language": true,
+    "clean_quit_allowed": true,
+    "close_action": true,
+    "component_filter": true,
+    "dirty_state": true,
+    "discard_draft": true,
+    "empty_search": true,
+    "file_read": true,
+    "initial_state": true,
+    "localized_dynamic_footer": true,
+    "localized_navigation": true,
+    "never_visible_or_key": true,
+    "preview_action": true,
+    "preview_isolated_source": true,
+    "profile_selection": true,
+    "recorder_focus_cleanup": true,
+    "refresh_real_engine": true,
+    "refresh_resets_selection": true,
+    "render_applications": true,
+    "render_dimensions_applications": true,
+    "render_dimensions_files": true,
+    "render_dimensions_health": true,
+    "render_dimensions_install": true,
+    "render_dimensions_keys": true,
+    "render_dimensions_window": true,
+    "render_files": true,
+    "render_health": true,
+    "render_install": true,
+    "render_keys": true,
+    "render_opaque_applications": true,
+    "render_opaque_files": true,
+    "render_opaque_health": true,
+    "render_opaque_install": true,
+    "render_opaque_keys": true,
+    "render_opaque_window": true,
+    "render_window": true,
+    "window_conflict_hint": true,
+    "window_settings": true
+  },
+  "error": "",
+  "image_stats": {
+    "native-ui-applications.png": {
+      "bytes": 107955,
+      "height": 822,
+      "minimum_alpha": 255,
+      "transparent_pixels": 0,
+      "width": 1080
+    },
+    "native-ui-files.png": {
+      "bytes": 205254,
+      "height": 822,
+      "minimum_alpha": 255,
+      "transparent_pixels": 0,
+      "width": 1080
+    },
+    "native-ui-health.png": {
+      "bytes": 86466,
+      "height": 822,
+      "minimum_alpha": 255,
+      "transparent_pixels": 0,
+      "width": 1080
+    },
+    "native-ui-install.png": {
+      "bytes": 119944,
+      "height": 822,
+      "minimum_alpha": 255,
+      "transparent_pixels": 0,
+      "width": 1080
+    },
+    "native-ui-keys.png": {
+      "bytes": 115801,
+      "height": 822,
+      "minimum_alpha": 255,
+      "transparent_pixels": 0,
+      "width": 1080
+    },
+    "native-ui-window.png": {
+      "bytes": 133255,
+      "height": 822,
+      "minimum_alpha": 255,
+      "transparent_pixels": 0,
+      "width": 1080
+    }
+  },
+  "language": "en",
+  "ok": true,
+  "scope": "Production SwiftUI views and AppModel actions with the real Python engine in a temporary home; six offscreen page renders, application discovery/language batch/follow-system/restore, refresh, selection, search, preview, file draft, window settings, close and clean quit. No input events, activation, installation or service changes.",
+  "screenshots": [
+    "native-ui-install.png",
+    "native-ui-keys.png",
+    "native-ui-files.png",
+    "native-ui-health.png",
+    "native-ui-window.png",
+    "native-ui-applications.png"
+  ],
+  "artifact": "source-built acceptance candidate"
+}

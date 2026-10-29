@@ -1,0 +1,420 @@
+{
+  "summary": "界面功能对照 57 项：命令 43 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status",
+  "passed": true,
+  "registered": true,
+  "digest": "0dbe3d2e64ccad043411e6011d1b53dc7ccc70855ead46f27bc7096f24b5aff3",
+  "form": "mac",
+  "readback": "mackit status",
+  "readback_found": true,
+  "readback_run": {
+    "exit_code": 0
+  },
+  "counts": {
+    "total": 57,
+    "command": 43,
+    "human": 14,
+    "device": 0,
+    "missing": 0
+  },
+  "missing": [],
+  "human": [
+    {
+      "name": "切换六个页面（侧栏、MacKit 菜单 ⌘1–⌘6）",
+      "reason": "只在窗口里有意义；每页的内容各有读命令"
+    },
+    {
+      "name": "工具栏「使用帮助」",
+      "reason": "只在窗口里有意义（打开主页）"
+    },
+    {
+      "name": "菜单「打开在线手册」",
+      "reason": "只在窗口里有意义（打开网页）"
+    },
+    {
+      "name": "App 菜单「配置与更新…」",
+      "reason": "只在窗口里有意义（打开配置与更新窗口；窗口里的各项另列在下面）"
+    },
+    {
+      "name": "忙碌进度条与成功、错误横幅",
+      "reason": "只在窗口里有意义（窗口自己那次操作的进度与结果）；命令的结果在各自输出的 message、error 和退出码里"
+    },
+    {
+      "name": "退出时的「操作进行中 / 继续等待」提示",
+      "reason": "只在窗口里有意义；命令在前台跑到自己退出，没有可拦的退出"
+    },
+    {
+      "name": "安装 Homebrew…",
+      "reason": "系统安装器要管理员密码；安装包地址在 mackit deps 的 JSON 里"
+    },
+    {
+      "name": "Homebrew 官网、Karabiner 安装器链接",
+      "reason": "只在窗口里有意义（打开网页）"
+    },
+    {
+      "name": "辅助功能设置、输入监控设置",
+      "reason": "系统授权只能真人在系统设置里开"
+    },
+    {
+      "name": "点快捷键来源（打开 GitHub 源文件或在 Finder 显示）",
+      "reason": "只在窗口里有意义；来源路径在 mackit keys 的结果里"
+    },
+    {
+      "name": "在 Finder 显示配置文件",
+      "reason": "只在窗口里有意义；路径在 mackit file list 的结果里"
+    },
+    {
+      "name": "放弃未保存修改（配置文件、窗口两页的草稿，含退出时的提示）",
+      "reason": "只在窗口里有意义；命令没有草稿，不保存就没有改动"
+    },
+    {
+      "name": "打开备份目录",
+      "reason": "只在窗口里有意义；目录是 ~/.local/state/mackit"
+    },
+    {
+      "name": "录制一个组合键",
+      "reason": "要真人按键；命令里用 --key 直接写组合键"
+    }
+  ],
+  "device": [],
+  "problems": [],
+  "commands": {
+    "mackit": {
+      "link": "~/.local/bin/mackit",
+      "exit_code": 0,
+      "has_json": true,
+      "has_exit_codes": true,
+      "summary": "Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero.",
+      "error": null
+    }
+  },
+  "features": [
+    {
+      "name": "侧栏状态（已连接现有配置或从这里配置新电脑、版本号、隔离演示目录标记）",
+      "kind": "command",
+      "value": "mackit status",
+      "found": true
+    },
+    {
+      "name": "工具栏「刷新」（⌘R）",
+      "kind": "command",
+      "value": "mackit status",
+      "found": true
+    },
+    {
+      "name": "切换六个页面（侧栏、MacKit 菜单 ⌘1–⌘6）",
+      "kind": "human",
+      "value": "只在窗口里有意义；每页的内容各有读命令"
+    },
+    {
+      "name": "应用设置页的软件搜索、支持语言与当前语言",
+      "kind": "command",
+      "value": "mackit apps list",
+      "found": true
+    },
+    {
+      "name": "应用设置页选择界面语言或跟随系统",
+      "kind": "command",
+      "value": "mackit apps language set",
+      "found": true
+    },
+    {
+      "name": "Office 一起改成简体中文",
+      "kind": "command",
+      "value": "mackit apps language office",
+      "found": true
+    },
+    {
+      "name": "恢复上次语言修改",
+      "kind": "command",
+      "value": "mackit apps language restore",
+      "found": true
+    },
+    {
+      "name": "工具栏「使用帮助」",
+      "kind": "human",
+      "value": "只在窗口里有意义（打开主页）"
+    },
+    {
+      "name": "菜单「打开在线手册」",
+      "kind": "human",
+      "value": "只在窗口里有意义（打开网页）"
+    },
+    {
+      "name": "App 菜单「配置与更新…」",
+      "kind": "human",
+      "value": "只在窗口里有意义（打开配置与更新窗口；窗口里的各项另列在下面）"
+    },
+    {
+      "name": "忙碌进度条与成功、错误横幅",
+      "kind": "human",
+      "value": "只在窗口里有意义（窗口自己那次操作的进度与结果）；命令的结果在各自输出的 message、error 和退出码里"
+    },
+    {
+      "name": "退出时的「操作进行中 / 继续等待」提示",
+      "kind": "human",
+      "value": "只在窗口里有意义；命令在前台跑到自己退出，没有可拦的退出"
+    },
+    {
+      "name": "菜单「搜索」（⌘F，应用设置页搜索软件，其他页搜索快捷键）",
+      "kind": "command",
+      "value": "mackit keys",
+      "found": true
+    },
+    {
+      "name": "使用预设",
+      "kind": "command",
+      "value": "mackit select",
+      "found": true
+    },
+    {
+      "name": "组件勾选（自动记住选择）",
+      "kind": "command",
+      "value": "mackit select",
+      "found": true
+    },
+    {
+      "name": "预览配置变化（先准备配置源）",
+      "kind": "command",
+      "value": "mackit prepare",
+      "found": true
+    },
+    {
+      "name": "即将应用的配置（预览列表）",
+      "kind": "command",
+      "value": "mackit plan",
+      "found": true
+    },
+    {
+      "name": "备份并安装配置（含安装后 Karabiner 是否读入新规则的提示）",
+      "kind": "command",
+      "value": "mackit apply",
+      "found": true
+    },
+    {
+      "name": "软件与依赖（各项是否已装）",
+      "kind": "command",
+      "value": "mackit deps",
+      "found": true
+    },
+    {
+      "name": "安装缺失软件与依赖",
+      "kind": "command",
+      "value": "mackit deps",
+      "found": true
+    },
+    {
+      "name": "软件安装运行记录",
+      "kind": "command",
+      "value": "mackit deps",
+      "found": true
+    },
+    {
+      "name": "安装 Homebrew…",
+      "kind": "human",
+      "value": "系统安装器要管理员密码；安装包地址在 mackit deps 的 JSON 里"
+    },
+    {
+      "name": "Homebrew 官网、Karabiner 安装器链接",
+      "kind": "human",
+      "value": "只在窗口里有意义（打开网页）"
+    },
+    {
+      "name": "辅助功能设置、输入监控设置",
+      "kind": "human",
+      "value": "系统授权只能真人在系统设置里开"
+    },
+    {
+      "name": "搜索快捷键",
+      "kind": "command",
+      "value": "mackit keys",
+      "found": true
+    },
+    {
+      "name": "按组件筛选快捷键",
+      "kind": "command",
+      "value": "mackit keys",
+      "found": true
+    },
+    {
+      "name": "显示编码跳行",
+      "kind": "command",
+      "value": "mackit keys",
+      "found": true
+    },
+    {
+      "name": "点快捷键来源（打开 GitHub 源文件或在 Finder 显示）",
+      "kind": "human",
+      "value": "只在窗口里有意义；来源路径在 mackit keys 的结果里"
+    },
+    {
+      "name": "配置文件列表",
+      "kind": "command",
+      "value": "mackit file list",
+      "found": true
+    },
+    {
+      "name": "读取文件",
+      "kind": "command",
+      "value": "mackit file read",
+      "found": true
+    },
+    {
+      "name": "备份并保存（⌘S）",
+      "kind": "command",
+      "value": "mackit file write",
+      "found": true
+    },
+    {
+      "name": "编辑 Karabiner 规则（配置文件页的 karabiner：列出、查看、添加、删除、启用、停用）",
+      "kind": "command",
+      "value": "mackit karabiner rule",
+      "found": true
+    },
+    {
+      "name": "在 Finder 显示配置文件",
+      "kind": "human",
+      "value": "只在窗口里有意义；路径在 mackit file list 的结果里"
+    },
+    {
+      "name": "放弃未保存修改（配置文件、窗口两页的草稿，含退出时的提示）",
+      "kind": "human",
+      "value": "只在窗口里有意义；命令没有草稿，不保存就没有改动"
+    },
+    {
+      "name": "检查配置",
+      "kind": "command",
+      "value": "mackit doctor",
+      "found": true
+    },
+    {
+      "name": "当前配置（配置源位置、配置版本、预设）",
+      "kind": "command",
+      "value": "mackit status",
+      "found": true
+    },
+    {
+      "name": "安装恢复记录",
+      "kind": "command",
+      "value": "mackit status",
+      "found": true
+    },
+    {
+      "name": "恢复最近一次安装…",
+      "kind": "command",
+      "value": "mackit restore",
+      "found": true
+    },
+    {
+      "name": "打开备份目录",
+      "kind": "human",
+      "value": "只在窗口里有意义；目录是 ~/.local/state/mackit"
+    },
+    {
+      "name": "窗口页运行状态（yabai、skhd、当前运行值）与「重新读取」",
+      "kind": "command",
+      "value": "mackit window status",
+      "found": true
+    },
+    {
+      "name": "启动、停止 yabai 与 skhd",
+      "kind": "command",
+      "value": "mackit window service",
+      "found": true
+    },
+    {
+      "name": "yabai 设置（布局、间隙与边距、鼠标、外观共 19 项）",
+      "kind": "command",
+      "value": "mackit window set",
+      "found": true
+    },
+    {
+      "name": "skhd 快捷键（添加、改动作或命令、备注、删除）",
+      "kind": "command",
+      "value": "mackit window hotkey",
+      "found": true
+    },
+    {
+      "name": "录制一个组合键",
+      "kind": "human",
+      "value": "要真人按键；命令里用 --key 直接写组合键"
+    },
+    {
+      "name": "快捷键冲突与重复提示",
+      "kind": "command",
+      "value": "mackit keys",
+      "found": true
+    },
+    {
+      "name": "应用规则（添加、接管、置顶、桌面、删除）",
+      "kind": "command",
+      "value": "mackit window rule",
+      "found": true
+    },
+    {
+      "name": "保存并立即生效（⌘S）",
+      "kind": "command",
+      "value": "mackit window save",
+      "found": true
+    },
+    {
+      "name": "只保存（⇧⌘S）",
+      "kind": "command",
+      "value": "mackit window save",
+      "found": true
+    },
+    {
+      "name": "配置与更新窗口里的当前版本与构建号",
+      "kind": "command",
+      "value": "mackit status",
+      "found": true
+    },
+    {
+      "name": "检查更新（App 菜单「检查更新…」与配置与更新窗口里的按钮）",
+      "kind": "command",
+      "value": "mackit update check",
+      "found": true
+    },
+    {
+      "name": "升级到新版…",
+      "kind": "command",
+      "value": "mackit update install",
+      "found": true
+    },
+    {
+      "name": "自动检查、检查间隔、自动下载与空闲安装（可选，新增默认关闭）",
+      "kind": "command",
+      "value": "mackit update options",
+      "found": true
+    },
+    {
+      "name": "跳过指定版本与稍后提醒",
+      "kind": "command",
+      "value": "mackit update options",
+      "found": true
+    },
+    {
+      "name": "使用 iCloud 记住配置",
+      "kind": "command",
+      "value": "mackit config sync",
+      "found": true
+    },
+    {
+      "name": "使用 iCloud 记住配置旁那句实时同步状态",
+      "kind": "command",
+      "value": "mackit config status",
+      "found": true
+    },
+    {
+      "name": "导出配置…",
+      "kind": "command",
+      "value": "mackit config export",
+      "found": true
+    },
+    {
+      "name": "导入配置…",
+      "kind": "command",
+      "value": "mackit config import",
+      "found": true
+    }
+  ]
+}

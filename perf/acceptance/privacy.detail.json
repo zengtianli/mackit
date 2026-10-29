@@ -1,0 +1,17 @@
+{
+  "summary": "PASS: synthetic private data stays out of local responses; file allowlists, symlink guards and demo service boundaries hold",
+  "scenarios": [
+    "unrelated synthetic secrets excluded from keys/status/plan/snapshot",
+    "prepared GUI source excludes home secrets",
+    "read/write path traversal rejected",
+    "component and local-override external symlinks rejected",
+    "demo dependency installation and window service start/stop rejected",
+    "demo window save does not apply live",
+    "shared public configuration remains unchanged"
+  ],
+  "limitations": [
+    "Checks local product flows with synthetic fixtures, not network traffic capture.",
+    "Package manager and window commands are inert tripwires; no real service is invoked.",
+    "Intentionally registered local shortcut metadata remains visible locally by product design."
+  ]
+}

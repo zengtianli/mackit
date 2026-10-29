@@ -55,11 +55,12 @@ def source_candidate():
 
 
 def main():
-    installed = os.environ.get("MACKIT_ACCEPT_APP")
+    # Chapter (PRD-foundation R1) hands over its current-source candidate; MACKIT_ACCEPT_APP stays for manual runs.
+    installed = os.environ.get("SOP_INSTALLED_APP") or os.environ.get("MACKIT_ACCEPT_APP")
     app = Path(installed).resolve() if installed else source_candidate()
     executable = app / "Contents/MacOS/MacKit"
     if installed:
-        receipt = json.loads((ROOT / "perf/build-receipt.json").read_text())
+        receipt = json.loads(Path(os.environ.get("SOP_BUILD_RECEIPT") or ROOT / "perf/build-receipt.json").read_text())
         info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
         assert info["CFBundleIdentifier"] == receipt["artifact"]["bundle_id"]
         assert info["CFBundleShortVersionString"] == (ROOT / "VERSION").read_text().strip()
@@ -80,7 +81,8 @@ def main():
         assert len(data["screenshots"]) == 6
         for name in data["screenshots"]:
             assert (OUT_DIR / name).stat().st_size > 10000
-        data["artifact"] = "installed receipt-matched application" if installed else "source-built acceptance candidate"
+        data["artifact"] = (("Chapter current-source candidate " + installed) if os.environ.get("SOP_INSTALLED_APP")
+                            else "installed receipt-matched application" if installed else "source-built acceptance candidate")
         finish("native_ui", f"原生界面进程内自检通过：{len(data['checks'])} 项断言、6 页离屏截图；未显示窗口或操作输入。", **data)
 
 

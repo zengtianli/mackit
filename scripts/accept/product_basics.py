@@ -12,10 +12,12 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
-APP = Path('/Applications/MacKit.app')
+# Chapter hands over the bundle under test and its receipt (PRD-foundation R1: the current-source candidate);
+# a manual run keeps the installed app and the development receipt.
+APP = Path(os.environ.get('SOP_INSTALLED_APP') or '/Applications/MacKit.app')
 PRODUCT = 'cyou.tianli.mackit'
 FEATURES = ('settings', 'shortcuts', 'icloud', 'updates')
-RECEIPT = ROOT / 'perf/build-receipt.json'
+RECEIPT = Path(os.environ.get('SOP_BUILD_RECEIPT') or ROOT / 'perf/build-receipt.json')
 # Policy scenario names are summaries of actual assertions below; never independent constants claiming success.
 SCENARIOS = {
     'settings': {
@@ -104,7 +106,9 @@ def main():
                              for path, digest in receipt['source']['files'].items())
         signature = subprocess.run(['codesign', '--verify', '--deep', '--strict', str(APP)], capture_output=True, text=True)
         (run / 'installed-signature.log').write_text(signature.stdout + signature.stderr)
-        binding = {'receipt': str(RECEIPT.relative_to(ROOT)), 'receipt_sha256': sha(RECEIPT),
+        binding = {'receipt': str(RECEIPT.relative_to(ROOT) if RECEIPT.is_relative_to(ROOT) else RECEIPT),
+                   'receipt_sha256': sha(RECEIPT), 'app': str(APP),
+                   'target': json.loads(os.environ.get('SOP_ACCEPTANCE_TARGET') or 'null'),
                    'source_sha256': receipt['source']['sha256'], 'source_commit': receipt['source']['commit'],
                    'acceptor_sha256': sha(Path(__file__)), 'lifecycle_tests_sha256': sha(ROOT / 'tests/test_lifecycle_cli.py')}
         for feature in FEATURES:

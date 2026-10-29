@@ -1,0 +1,13 @@
+{
+  "summary": "Recovery passed: four isolated real-CLI transaction scenarios.",
+  "scenarios": {
+    "backup_restore_and_idempotence": "Original file and directory backed up/restored; repeated apply changes zero entries; repeated restore refuses safely.",
+    "changed_target_protection": "restore protects new edits and original backup; preserving edits allows recovery.",
+    "interrupted_transaction": "Interrupted journal blocks apply; restore protects new edits and original backup; preserving edits allows recovery.",
+    "injected_filesystem_failure": "Real CLI filesystem fault after the first link rolls back both original configurations; a fresh apply/restore then succeeds."
+  },
+  "isolation": "Disposable HOME; no installed applications or live configuration changed.",
+  "limitations": [
+    "Interrupted process represented by its persisted installing journal state; no physical power-loss test."
+  ]
+}

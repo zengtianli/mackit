@@ -1,0 +1,24 @@
+{
+  "summary": "命令行在 App 里：mackit — Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero.",
+  "passed": true,
+  "commands": [
+    "mackit"
+  ],
+  "app": "cyou.tianli.mackit",
+  "host_app": "/Applications/MacKit.app",
+  "target": "/Applications/MacKit.app/Contents/Resources/core/bin/mackit",
+  "inside_app": true,
+  "help_summary": "Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero.",
+  "entries": [
+    {
+      "command": "mackit",
+      "link": "~/.local/bin/mackit",
+      "target": "/Applications/MacKit.app/Contents/Resources/core/bin/mackit",
+      "inside_app": true,
+      "executable": true,
+      "exit_code": 0,
+      "summary": "Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero.",
+      "error": null
+    }
+  ]
+}

@@ -207,6 +207,13 @@ sop:
   - site/media
   media_meta: site/media/manifest.json
   capture: ~/Dev/.venv/bin/python scripts/capture-media.py  # 离屏重录 App 截图（窗口在所有屏幕之外、不激活）；装机版本≠VERSION 时 exit 75
+  # 验收测当前源码候选包（契约 ~/Apps/chapter/docs/PRD-foundation-20261019.md R1）：build-app.sh --local 只构建不装机、
+  # 每次重出 build/local/app/MacKit.app（不碰 dist/releases）；回执由 Chapter 引擎写，验收脚本经 SOP_INSTALLED_APP 拿到被测包。
+  candidate:
+    build: bash scripts/build-app.sh --local
+    app: build/local/app/MacKit.app
+    receipt: build/accept/candidate-receipt.json
+    source_globs: [macos/**, mackit/**/*.py, bin/*, components/**, profiles/**, data/**, icon/**, VERSION, LICENSE, THIRD_PARTY.md, install.sh, scripts/build-app.sh, scripts/build-release.py, scripts/assemble-app.py, scripts/localization_resources.py]
   measure:
     app: installed
     download: dist/releases/MacKit-{short}-arm64.dmg

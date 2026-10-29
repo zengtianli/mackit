@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "name": "native_ui",
+  "app_id": "mackit",
+  "command": "python3 scripts/accept/native_ui.py",
+  "exit_code": 0,
+  "status": "passed",
+  "started_at": "2026-10-18T18:40:49.801429+08:00",
+  "finished_at": "2026-10-18T18:41:39.573514+08:00",
+  "input_sha256": "c4e70b89897b0bb252a34e5526bdb93ef8c79720910b10057a68d6cdb311b061",
+  "log": "perf/acceptance/run-a77gd76b/native_ui.log",
+  "log_sha256": "2eef1dce6f780d7f9362c8a9a77f29679f87a57140f1b9dd8ab2d235584306e2",
+  "summary": "原生界面进程内自检通过：46 项断言、6 页离屏截图；未显示窗口或操作输入。",
+  "detail": {
+    "summary": "原生界面进程内自检通过：46 项断言、6 页离屏截图；未显示窗口或操作输入。",
+    "checks": {
+      "applications_batch_saved": true,
+      "applications_discovery_isolated": true,
+      "applications_follow_external_command": true,
+      "applications_follow_external_restore": true,
+      "applications_follow_system": true,
+      "applications_goal_search": true,
+      "applications_readback_status": true,
+      "applications_restore_original": true,
+      "applications_restore_previous_language": true,
+      "clean_quit_allowed": true,
+      "close_action": true,
+      "component_filter": true,
+      "dirty_state": true,
+      "discard_draft": true,
+      "empty_search": true,
+      "file_read": true,
+      "initial_state": true,
+      "localized_dynamic_footer": true,
+      "localized_navigation": true,
+      "never_visible_or_key": true,
+      "preview_action": true,
+      "preview_isolated_source": true,
+      "profile_selection": true,
+      "recorder_focus_cleanup": true,
+      "refresh_real_engine": true,
+      "refresh_resets_selection": true,
+      "render_applications": true,
+      "render_dimensions_applications": true,
+      "render_dimensions_files": true,
+      "render_dimensions_health": true,
+      "render_dimensions_install": true,
+      "render_dimensions_keys": true,
+      "render_dimensions_window": true,
+      "render_files": true,
+      "render_health": true,
+      "render_install": true,
+      "render_keys": true,
+      "render_opaque_applications": true,
+      "render_opaque_files": true,
+      "render_opaque_health": true,
+      "render_opaque_install": true,
+      "render_opaque_keys": true,
+      "render_opaque_window": true,
+      "render_window": true,
+      "window_conflict_hint": true,
+      "window_settings": true
+    },
+    "error": "",
+    "image_stats": {
+      "native-ui-applications.png": {
+        "bytes": 107248,
+        "height": 822,
+        "minimum_alpha": 255,
+        "transparent_pixels": 0,
+        "width": 1080
+      },
+      "native-ui-files.png": {
+        "bytes": 204606,
+        "height": 822,
+        "minimum_alpha": 255,
+        "transparent_pixels": 0,
+        "width": 1080
+      },
+      "native-ui-health.png": {
+        "bytes": 85745,
+        "height": 822,
+        "minimum_alpha": 255,
+        "transparent_pixels": 0,
+        "width": 1080
+      },
+      "native-ui-install.png": {
+        "bytes": 119245,
+        "height": 822,
+        "minimum_alpha": 255,
+        "transparent_pixels": 0,
+        "width": 1080
+      },
+      "native-ui-keys.png": {
+        "bytes": 115118,
+        "height": 822,
+        "minimum_alpha": 255,
+        "transparent_pixels": 0,
+        "width": 1080
+      },
+      "native-ui-window.png": {
+        "bytes": 132547,
+        "height": 822,
+        "minimum_alpha": 255,
+        "transparent_pixels": 0,
+        "width": 1080
+      }
+    },
+    "language": "en",
+    "ok": true,
+    "scope": "Production SwiftUI views and AppModel actions with the real Python engine in a temporary home; six offscreen page renders, application discovery/language batch/follow-system/restore, refresh, selection, search, preview, file draft, window settings, close and clean quit. No input events, activation, installation or service changes.",
+    "screenshots": [
+      "native-ui-install.png",
+      "native-ui-keys.png",
+      "native-ui-files.png",
+      "native-ui-health.png",
+      "native-ui-window.png",
+      "native-ui-applications.png"
+    ],
+    "artifact": "source-built acceptance candidate"
+  },
+  "build_place": {
+    "mode": "worktree",
+    "commit": "cac1c226b39ee65335139d5f5345b763e892366e"
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/native_ui/20261018T184049453689+0800-_4zb9t1a",
+    "manifest_sha256": "3fd051aa409d1d5581b04e3b2abd9e59d91743d6a323aa76a018dc732ae1d54c"
+  },
+  "run_id": "run-a77gd76b",
+  "evidence_file": "perf/acceptance/run-a77gd76b/native_ui.json"
+}

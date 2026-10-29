@@ -1,0 +1,18 @@
+{
+  "version": "0.3.7",
+  "artifact": {
+    "version": "0.3.7",
+    "build": "2026101601",
+    "bundle_id": "cyou.tianli.mackit",
+    "sha256": "86611ba16e2e2104ebfe3765b96d2a8a8e75d235a8f7eb38808137177e9dc001"
+  },
+  "build_receipt": "perf/build-receipt.json",
+  "installed_app": "/Applications/MacKit.app",
+  "legacy_migration": {
+    "moved": [],
+    "command_link": "unchanged"
+  },
+  "launched": false,
+  "local_acceptance": false,
+  "notarization_validated": true
+}

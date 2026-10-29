@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "name": "product_basics",
+  "app_id": "mackit",
+  "command": "python3 scripts/accept/product_basics.py",
+  "exit_code": 1,
+  "status": "failed",
+  "started_at": "2026-10-18T18:43:29.978859+08:00",
+  "finished_at": "2026-10-18T18:43:30.442165+08:00",
+  "input_sha256": "1d0ca23a414181b482756c9873f3755727622c13b4751da37e80ab18f19feeff",
+  "log": "perf/acceptance/run-m1d3gok3/product_basics.log",
+  "log_sha256": "6b756cafd452d780fe42d5706db0b953f3ba8206df877119b23d8d163f3c58ca",
+  "summary": "MacKit 基本功能失败；34 项检查（含14项场景汇总）；iCloud 为隔离文件链路，未验苹果跨设备传输",
+  "detail": {
+    "schema_version": 1,
+    "app_id": "mackit",
+    "spec_digest": "fa873c9431fbf006919f60313b57d0fba3c380ae9675bb761ac5046653c487da",
+    "features": {
+      "settings": {
+        "result": "failed",
+        "method": "ui_automation",
+        "evidence": "perf/acceptance/product-basics-25ea1c1df134463aa0889ffc2fdcdc89/settings.json",
+        "evidence_sha256": "ba673715e3fae0b163f906724b0dc75ce5050feb17a7a4ba1c6cd103790c502c",
+        "checks": [
+          "settings.installed_matches_receipt",
+          "settings.source_matches_installed_receipt",
+          "settings.installed_signature_valid",
+          "settings.execution_completed",
+          "settings.production_configuration_and_installed_bytes_unchanged",
+          "settings.interaction",
+          "settings.persisted_readback",
+          "settings.error_preserves_data"
+        ]
+      },
+      "shortcuts": {
+        "result": "failed",
+        "method": "real_product",
+        "evidence": "perf/acceptance/product-basics-25ea1c1df134463aa0889ffc2fdcdc89/shortcuts.json",
+        "evidence_sha256": "6ce692514b55b94ba61256e2aa3c14e57e281607661b84ac9a803d25931a0807",
+        "checks": [
+          "shortcuts.installed_matches_receipt",
+          "shortcuts.source_matches_installed_receipt",
+          "shortcuts.installed_signature_valid",
+          "shortcuts.execution_completed",
+          "shortcuts.production_configuration_and_installed_bytes_unchanged",
+          "shortcuts.action_path",
+          "shortcuts.disable_restore",
+          "shortcuts.conflict_or_reserved_keys"
+        ]
+      },
+      "icloud": {
+        "result": "failed",
+        "method": "real_product",
+        "evidence": "perf/acceptance/product-basics-25ea1c1df134463aa0889ffc2fdcdc89/icloud.json",
+        "evidence_sha256": "4ee3c63a324633f8cef2a115977886aa2c83413901cf5927443d6238d7b108ca",
+        "checks": [
+          "icloud.installed_matches_receipt",
+          "icloud.source_matches_installed_receipt",
+          "icloud.installed_signature_valid",
+          "icloud.execution_completed",
+          "icloud.production_configuration_and_installed_bytes_unchanged",
+          "icloud.push_pull",
+          "icloud.unavailable_local_fallback",
+          "icloud.conflict_or_corrupt_recovery",
+          "icloud.disable_preserves_data"
+        ]
+      },
+      "updates": {
+        "result": "failed",
+        "method": "real_product",
+        "evidence": "perf/acceptance/product-basics-25ea1c1df134463aa0889ffc2fdcdc89/updates.json",
+        "evidence_sha256": "d610da6ef437817102ed6cdb08e7a9fdcf07ffa817ae1162d3c2a91d8762abc2",
+        "checks": [
+          "updates.installed_matches_receipt",
+          "updates.source_matches_installed_receipt",
+          "updates.installed_signature_valid",
+          "updates.execution_completed",
+          "updates.production_configuration_and_installed_bytes_unchanged",
+          "updates.check_result",
+          "updates.failure_recovery",
+          "updates.options_or_store_entry",
+          "updates.data_preservation"
+        ]
+      }
+    },
+    "scope": "Installed binary/engine, private re-identified copy and preference domain; real native views rendered offscreen, actual CLI/action and follow paths. Shortcut configuration/action declarations are exercised without dispatching keys to the desktop. iCloud is a local directory fixture: Apple server/cross-device delivery was not tested. Update release fixture, options and dry-run only; no build, product installation, release or network download.",
+    "summary": "MacKit 基本功能失败；34 项检查（含14项场景汇总）；iCloud 为隔离文件链路，未验苹果跨设备传输",
+    "error": "Installed/source/receipt/signature mismatch; no fixture execution"
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/product_basics/20261018T184329576329+0800-44k7hebo",
+    "manifest_sha256": "303230e8724662aa14e89acc34aeb0428a9d773e040856d8f267407e5c7d87c2"
+  },
+  "run_id": "run-m1d3gok3",
+  "evidence_file": "perf/acceptance/run-m1d3gok3/product_basics.json"
+}

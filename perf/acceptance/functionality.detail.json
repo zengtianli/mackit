@@ -1,0 +1,30 @@
+{
+  "summary": "PASS: real CLI planning/apply/status/doctor/key lookup and GUI preview/apply/edit/read/restore in isolated homes",
+  "version": "0.3.7",
+  "scenarios": [
+    "both profile plans without installation",
+    "CLI apply with original backup",
+    "installed state and generated configuration",
+    "idempotent reapply",
+    "doctor checks installed sources and declarations",
+    "key search and edit-source lookup",
+    "GUI prepared-source preview and token-bound apply",
+    "GUI save/read with editor backup",
+    "GUI explicit transaction restore"
+  ],
+  "external_dependencies_missing": 0,
+  "bundle": {
+    "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+    "engine": "Contents/Resources/core/bin/mackit",
+    "checks": [
+      "version_matches_VERSION",
+      "fresh_status",
+      "developer_plan_isolated",
+      "gui_snapshot"
+    ]
+  },
+  "limitations": [
+    "Does not install dependencies, launch configured applications, or exercise physical hotkeys.",
+    "Temporary homes only; no real user configuration or services are changed."
+  ]
+}

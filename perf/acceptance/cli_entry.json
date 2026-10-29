@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "name": "cli_entry",
+  "app_id": "mackit",
+  "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py",
+  "exit_code": 0,
+  "status": "passed",
+  "started_at": "2026-10-17T05:31:12.289475+08:00",
+  "finished_at": "2026-10-17T05:31:12.957651+08:00",
+  "input_sha256": "7074a5d76359f3ffc94a5fa8fcb07cdcc717d943b8850824404d2596e98e6b6b",
+  "log": "perf/acceptance/run-1fmnhslz/cli_entry.log",
+  "log_sha256": "ae42f8190eaa85a4194730da8050eadbe72bbaad8f32b0f1a4c076958765cb47",
+  "summary": "命令行在 App 里：mackit — Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero.",
+  "detail": {
+    "summary": "命令行在 App 里：mackit — Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero.",
+    "passed": true,
+    "commands": [
+      "mackit"
+    ],
+    "app": "cyou.tianli.mackit",
+    "host_app": "/Applications/MacKit.app",
+    "target": "/Applications/MacKit.app/Contents/Resources/core/bin/mackit",
+    "inside_app": true,
+    "help_summary": "Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero.",
+    "entries": [
+      {
+        "command": "mackit",
+        "link": "~/.local/bin/mackit",
+        "target": "/Applications/MacKit.app/Contents/Resources/core/bin/mackit",
+        "inside_app": true,
+        "executable": true,
+        "exit_code": 0,
+        "summary": "Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero.",
+        "error": null
+      }
+    ]
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/cli_entry/20261017T053111990419+0800-vo1al_yh",
+    "manifest_sha256": "599b59100f23390d9534e92935ccabd17533e405fa15d53d5967c2770d2788fd"
+  },
+  "run_id": "run-1fmnhslz",
+  "evidence_file": "perf/acceptance/run-1fmnhslz/cli_entry.json"
+}

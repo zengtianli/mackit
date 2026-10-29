@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "name": "icon_review",
+  "app_id": "mackit",
+  "command": "/Users/tianli/Dev/.venv/bin/python /Users/tianli/Apps/chapter/engine/acceptors/icon_review.py",
+  "exit_code": 0,
+  "status": "passed",
+  "started_at": "2026-09-28T00:20:07.148629+08:00",
+  "finished_at": "2026-09-28T00:20:07.612371+08:00",
+  "input_sha256": "94711e5ce74a63962f461af645c25dacadbecc00fb7ffa4be159e10ac96b4a80",
+  "log": "perf/acceptance/icon_review.log",
+  "log_sha256": "8533e2ee30c4a36b967aed55cc0984623256b6d6c9dc5820a92fff79f3fea3e4",
+  "summary": "机器审阅：尺寸齐全、非空白（16–1024 px 共 10 个表示，浅色/深色底拼图已存）",
+  "detail": {
+    "summary": "机器审阅：尺寸齐全、非空白（16–1024 px 共 10 个表示，浅色/深色底拼图已存）",
+    "passed": true,
+    "icns": "icon/AppIcon.icns",
+    "icns_sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840",
+    "representations": [
+      {
+        "name": "icon_16x16.png",
+        "expected_px": 16,
+        "present": true,
+        "size": [
+          16,
+          16
+        ],
+        "blank": false,
+        "note": "极差 161，标准差 36.6"
+      },
+      {
+        "name": "icon_16x16@2x.png",
+        "expected_px": 32,
+        "present": true,
+        "size": [
+          32,
+          32
+        ],
+        "blank": false,
+        "note": "极差 194，标准差 37.8"
+      },
+      {
+        "name": "icon_32x32.png",
+        "expected_px": 32,
+        "present": true,
+        "size": [
+          32,
+          32
+        ],
+        "blank": false,
+        "note": "极差 194，标准差 38.0"
+      },
+      {
+        "name": "icon_32x32@2x.png",
+        "expected_px": 64,
+        "present": true,
+        "size": [
+          64,
+          64
+        ],
+        "blank": false,
+        "note": "极差 214，标准差 38.6"
+      },
+      {
+        "name": "icon_128x128.png",
+        "expected_px": 128,
+        "present": true,
+        "size": [
+          128,
+          128
+        ],
+        "blank": false,
+        "note": "极差 245，标准差 39.2"
+      },
+      {
+        "name": "icon_128x128@2x.png",
+        "expected_px": 256,
+        "present": true,
+        "size": [
+          256,
+          256
+        ],
+        "blank": false,
+        "note": "极差 232，标准差 39.3"
+      },
+      {
+        "name": "icon_256x256.png",
+        "expected_px": 256,
+        "present": true,
+        "size": [
+          256,
+          256
+        ],
+        "blank": false,
+        "note": "极差 232，标准差 39.3"
+      },
+      {
+        "name": "icon_256x256@2x.png",
+        "expected_px": 512,
+        "present": true,
+        "size": [
+          512,
+          512
+        ],
+        "blank": false,
+        "note": "极差 231，标准差 39.3"
+      },
+      {
+        "name": "icon_512x512.png",
+        "expected_px": 512,
+        "present": true,
+        "size": [
+          512,
+          512
+        ],
+        "blank": false,
+        "note": "极差 231，标准差 39.3"
+      },
+      {
+        "name": "icon_512x512@2x.png",
+        "expected_px": 1024,
+        "present": true,
+        "size": [
+          1024,
+          1024
+        ],
+        "blank": false,
+        "note": "极差 232，标准差 39.3"
+      }
+    ],
+    "contact_sheet": "perf/acceptance/icon_review.png",
+    "contact_sheet_sha256": "a9516f7c8fc7d1ba7ccd3f551fcc6028bca456152f8af0c627655d9752f25af3",
+    "method": "iconutil 展开 + Pillow 像素检查（机器审阅，非审美判断）"
+  }
+}
