@@ -22,6 +22,8 @@ ctrl + shift - g : $HOME/.config/yabai/scripts/window/position.sh left
 ctrl + shift - 0x29 : $HOME/.config/yabai/scripts/window/position.sh right
 # 全屏
 ctrl + shift - space : $HOME/.config/yabai/scripts/window/position.sh full
+# 窗口移到下一台显示器
+ctrl + shift - return : $HOME/.config/yabai/scripts/window/next-display.sh
 # Finder：在当前目录打开终端
 cmd + ctrl + shift - t : $HOME/.config/yabai/scripts/actions/finder-terminal.sh
 # Music 播放/暂停

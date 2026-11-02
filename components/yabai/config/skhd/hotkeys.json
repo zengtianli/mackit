@@ -44,6 +44,11 @@
     "action": "full"
   },
   {
+    "key": "ctrl+shift+return",
+    "command": "$HOME/.config/yabai/scripts/window/next-display.sh",
+    "note": "窗口移到下一台显示器"
+  },
+  {
     "key": "cmd+ctrl+shift+t",
     "command": "$HOME/.config/yabai/scripts/actions/finder-terminal.sh",
     "note": "Finder：在当前目录打开终端"

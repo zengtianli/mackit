@@ -5286,6 +5286,13 @@
   },
   {
     "component": "yabai",
+    "description": "截图并钉在最上层",
+    "key": "cmd + shift - 6",
+    "mode": "global",
+    "source": "components/yabai/config/skhd/skhdrc"
+  },
+  {
+    "component": "yabai",
     "description": "剪贴板包成代码块粘贴",
     "key": "cmd + shift - v",
     "mode": "global",
@@ -5344,6 +5351,13 @@
     "component": "yabai",
     "description": "上半屏第 4 格",
     "key": "ctrl + shift - o",
+    "mode": "global",
+    "source": "components/yabai/config/skhd/skhdrc"
+  },
+  {
+    "component": "yabai",
+    "description": "窗口移到下一台显示器",
+    "key": "ctrl + shift - return",
     "mode": "global",
     "source": "components/yabai/config/skhd/skhdrc"
   },
