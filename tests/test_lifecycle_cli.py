@@ -1,6 +1,6 @@
 """`mackit config …`, `mackit update check` and `mackit update install`, end to end and off screen.
 
-The command line is the Python engine; the items of the “配置与更新…” window belong to the App bundle (its preference
+The command line is the Python engine; the items of the “设置…” window belong to the App bundle (its preference
 domain, its version, its release channel). So the engine forwards those words to the compiled App binary, which runs
 the shared command layer (macos/Sources/AppLifecycleCLI.swift) on the window's own configuration factory
 (macos/Sources/Lifecycle.swift) and returns before any NSApplication exists. This test drives that chain as real
@@ -34,6 +34,7 @@ import os
 from pathlib import Path
 import platform
 import plistlib
+import re
 import shlex
 import shutil
 import stat
@@ -51,6 +52,8 @@ from mackit import cli  # noqa: E402
 BUNDLE = "test.tianli.mackit.lifecycle." + uuid.uuid4().hex
 PRODUCT = "cyou.tianli.mackit"
 SUITE_PREFIX = "test.tianli.mackit."
+WINDOW_ENTRY = re.search(r'static let defaultWindowEntry = "([^"]+)"',
+                         (ROOT / "macos/Sources/AppLifecycleCLI.swift").read_text()).group(1)  # the shared 设置… constant
 HEADQUARTERS = Path.home() / "Dev/tools/dev/lib/tools/macapp/swift-shared/AppLifecycleCLI.swift"
 SEED = {"profile": "developer", "components": ["nvim", "zsh"]}
 OFF = "iCloud 配置同步已关闭"
@@ -115,6 +118,25 @@ def body_of(done):
 def forget(suite):
     subprocess.run(["/usr/bin/defaults", "delete", suite], capture_output=True, timeout=30)
     (Path.home() / "Library/Preferences" / (suite + ".plist")).unlink(missing_ok=True)
+
+
+def update_domains(support):
+    """The shared layer keeps update options of an isolated run in a domain derived from APP_LIFECYCLE_SUPPORT_DIR
+    (AppUpdatePreferences.isolatedDomain: FNV-1a of the symlink-resolved path). Foundation may or may not keep /private
+    on a resolved /var path, so both spellings are named; forgetting a domain that was never written is harmless."""
+    def domain(path):
+        value = 0xcbf29ce484222325
+        for byte in path.encode():
+            value = ((value ^ byte) * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF
+        return "test.tianli.shared-update." + format(value, "x")
+    real = os.path.realpath(str(support))
+    spellings = {str(support), real, real.removeprefix("/private") if real.startswith("/private/") else real}
+    return sorted({domain(path) for path in spellings})
+
+
+def forget_updates(support):
+    for suite in update_domains(support):
+        forget(suite)
 
 
 class Isolated:
@@ -356,6 +378,7 @@ class LifecycleCommandTests(Isolated, unittest.TestCase):
             process.kill()
             process.wait(timeout=10)
         forget(cls.suite)
+        forget_updates(cls.support)
         cls.folder.cleanup()
         now = cls.real_selection.read_bytes() if cls.real_selection.exists() else None
         assert now == cls.real_before, "a lifecycle test touched the owner's remembered selection"
@@ -363,6 +386,7 @@ class LifecycleCommandTests(Isolated, unittest.TestCase):
     def setUp(self):
         """Every test starts from the same settings: sync off, the seeded selection, no support or cloud folder."""
         subprocess.run(["/usr/bin/defaults", "delete", self.suite], capture_output=True, timeout=30)
+        forget_updates(self.support)  # update options of an isolated run live in the support folder's own domain
         for folder in (self.home, self.support, self.cloud):
             shutil.rmtree(folder, ignore_errors=True)
         self.selection = write_selection(self.home, SEED)
@@ -384,7 +408,7 @@ class LifecycleCommandTests(Isolated, unittest.TestCase):
             self.assertIn(line + "\n", shared.stdout)  # the engine's copy of the line is the shared layer's line
             self.assertIn("\n" + line + "\n", top)     # and it is listed at the start of a line in `mackit --help`
         # Every line the shared layer lists under 读 / 写 is in the engine's copy: none was added there and missed here.
-        listed = shared.stdout.split("查询（update check 记录本机检查时间与结果）:\n")[1].split("--json：")[0].replace("写:\n", "")
+        listed = shared.stdout.split("查询（update check 只读，不记录本机检查时间与结果；窗口里的检查才会记录）:\n")[1].split("--json：")[0].replace("写:\n", "")
         self.assertEqual(listed.splitlines(), list(cli.LIFECYCLE_READS + cli.LIFECYCLE_WRITES))
         self.assertTrue(any(line.startswith("  update install ") for line in cli.LIFECYCLE_WRITES))
         self.assertIn("同步状态", cli.LIFECYCLE_READS[0])
@@ -395,7 +419,7 @@ class LifecycleCommandTests(Isolated, unittest.TestCase):
         self.assertFalse(hasattr(cli, "LIFECYCLE_NO_COMMAND"))
         window_only = top.split("仅在窗口中 Window only")[1].split("Without --home")[0]
         self.assertNotIn("升级到新版", window_only)
-        self.assertIn("配置与更新…", window_only)  # opening the window itself stays a window-only item
+        self.assertIn(WINDOW_ENTRY, window_only)  # opening the window itself stays a window-only item
         for word in ("config", "update"):  # both verbs are listed as commands by argparse too
             self.assertIn("\n    " + word + " ", top)
         for code in ("confirmation_required", "file_exists", "isolated_home", "app_missing", "manual_install", "needs_product_installer",
@@ -550,7 +574,7 @@ class LifecycleCommandTests(Isolated, unittest.TestCase):
 
         newer = publish("2.0", "9")
         self.assertEqual((newer["state"], newer["update_available"], newer["latest"]["version"]), ("update_available", True, "2.0"))
-        self.assertIn("配置与更新…", newer["upgrade"]["how"])
+        self.assertIn(WINDOW_ENTRY, newer["upgrade"]["how"])
         self.assertIn("MacKit · 配置助手", newer["upgrade"]["how"])
         # The window's button here is 升级到新版…, and the answer names the command that does the same.
         self.assertEqual((newer["upgrade"]["in_app"], newer["upgrade"]["button"], newer["upgrade"]["command"]), (True, "升级到新版…", "mackit update install --yes"))
@@ -798,6 +822,7 @@ class AssembledBundleTests(Isolated, unittest.TestCase):
                         MACKIT_LIFECYCLE_SUITE=self.suite, MACKIT_NATIVE=str(self.root / "ignored-by-the-apps-own-command"))
         self.env.pop("APP_LIFECYCLE_FOLLOW_CHANNEL", None)  # isolated and no channel: no running App is signalled
         self.addCleanup(forget, self.suite)
+        self.addCleanup(forget_updates, self.root / "support")
         self.followers = []
         self.addCleanup(self.stop_followers)
         real = Path.home() / ".config/mackit/portable-preferences.json"

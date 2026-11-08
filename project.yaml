@@ -33,7 +33,8 @@ sop:
       command: ["/Users/tianli/Dev/.venv/bin/python", "scripts/accept/localization.py"]
       timeout: 600
       # 配置文件页编辑器显示的是 components/nvim/lua/config/keymaps.lua 原文（用户自己的按键说明），属文件内容而非界面文字。
-      allow_chinese: [保存, 退出, 重做, 运行文件, 文件管理器, 最近文件, 已打开文件, 增加高度, 减少高度, 减少宽度, 增加宽, 上下布局, 左右布局, 选择至行尾, 命令模式, 下移, 上移, 前进跳转, 匹配括号, 操作至行首, 操作至行尾, 复制到系统剪贴板]
+      # 末四项是同一原文的 OCR 误读（増加宽/增加营←增加宽度，心高度←减少高度，理器←文件管理器），2026-11-08 核截图确认。
+      allow_chinese: [保存, 退出, 重做, 运行文件, 文件管理器, 最近文件, 已打开文件, 增加高度, 减少高度, 减少宽度, 增加宽, 上下布局, 左右布局, 选择至行尾, 命令模式, 下移, 上移, 前进跳转, 匹配括号, 操作至行首, 操作至行尾, 复制到系统剪贴板, 増加宽, 增加营, 心高度, 理器]
   platforms:
     mac: {}
     iphone:
@@ -67,8 +68,8 @@ sop:
       human: 只在窗口里有意义（打开主页）
     - name: 菜单「打开在线手册」
       human: 只在窗口里有意义（打开网页）
-    - name: App 菜单「配置与更新…」
-      human: 只在窗口里有意义（打开配置与更新窗口；窗口里的各项另列在下面）
+    - name: App 菜单「设置…」
+      human: 只在窗口里有意义（打开设置窗口；窗口里的各项另列在下面）
     - name: 忙碌进度条与成功、错误横幅
       human: 只在窗口里有意义（窗口自己那次操作的进度与结果）；命令的结果在各自输出的 message、error 和退出码里
     - name: 退出时的「操作进行中 / 继续等待」提示
@@ -145,9 +146,9 @@ sop:
       command: mackit window save
     - name: 只保存（⇧⌘S）
       command: mackit window save
-    - name: 配置与更新窗口里的当前版本与构建号
+    - name: 设置窗口里的当前版本与构建号
       command: mackit status
-    - name: 检查更新（App 菜单「检查更新…」与配置与更新窗口里的按钮）
+    - name: 检查更新（App 菜单「检查更新…」与设置窗口里的按钮）
       command: mackit update check
     - name: 升级到新版…
       command: mackit update install
@@ -172,16 +173,16 @@ sop:
     schema_version: 1
     features:
       settings:
-        entry: App 菜单「配置与更新…」，配置预设与组件选择、导入与导出
+        entry: App 菜单「设置…」，配置预设与组件选择、导入与导出
         readback: mackit config status --json; mackit config export -o -
       shortcuts:
         entry: MacKit 菜单与快捷键页；窗口页的 skhd 快捷键编辑、冲突提示与录制
         readback: mackit keys --json; mackit window status --json
       icloud:
-        entry: 配置与更新窗口「使用 iCloud 记住配置」及同步状态
+        entry: 设置窗口「使用 iCloud 记住配置」及同步状态
         readback: mackit config status --json
       updates:
-        entry: App 菜单「检查更新…」与配置与更新窗口的版本、检查与获取新版入口
+        entry: App 菜单「检查更新…」与设置窗口的版本、检查与获取新版入口
         readback: mackit update check --json; mackit update options --json
     inputs:
     - scripts/accept/product_basics.py

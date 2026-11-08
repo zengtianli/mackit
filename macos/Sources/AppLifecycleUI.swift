@@ -1,6 +1,8 @@
 // Shared macOS settings migration and version UI. Edit the shared source, then vendor.
 #if os(macOS)
 import AppKit
+import SwiftUI
+import Carbon.HIToolbox
 import CryptoKit
 
 final class AppLifecycleUI: NSObject {
@@ -23,6 +25,8 @@ final class AppLifecycleUI: NSObject {
     private var spinner = NSProgressIndicator()
     private var release: AppRelease?
     private var observers: [NSObjectProtocol] = []
+    private var menuObservers: [NSObjectProtocol] = []
+    private var mainMenuWatch: NSKeyValueObservation?
     private var working = false
     var canInstallUpdate: (() -> Bool)?
     private var automaticTimer: Timer?
@@ -38,9 +42,7 @@ final class AppLifecycleUI: NSObject {
     private let intervalPopup = NSPopUpButton()
     private let channelPopup = NSPopUpButton()
     private let updateDetails = AppLifecycleUI.detailLabel()
-    private let languagePopup = NSPopUpButton()
-    private let languageNote = AppLifecycleUI.detailLabel()
-    private let reopenButton = NSButton(title: LifecycleText.pick("Reopen Now", "立即重新打开"), target: nil, action: nil)
+    private let language = LifecycleLanguageRow()
     private let cancelButton = NSButton(title:LifecycleText.pick("Cancel Download/Verification", "取消下载/验证"),target:nil,action:nil)
     private let notesButton = NSButton(title:LifecycleText.pick("What's New…", "更新内容…"),target:nil,action:nil)
     private let skipButton = NSButton(title:LifecycleText.pick("Skip Version", "跳过此版"),target:nil,action:nil)
@@ -58,20 +60,62 @@ final class AppLifecycleUI: NSObject {
         if startConfiguration { configuration?.start() }
         if instance.observers.isEmpty {
             instance.observers.append(NotificationCenter.default.addObserver(forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main) { _ in
-                DispatchQueue.main.async { shared.attachMenu() }
+                DispatchQueue.main.async { AppLifecycleUI.shared.attachMenu() }
             })
             instance.observers.append(NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in shared.attachMenu() })
             instance.observers.append(NotificationCenter.default.addObserver(forName: NSNotification.Name("AppConfigurationStatusChanged"), object: configuration, queue: .main) { _ in shared.refreshConfiguration() })
         }
         instance.attachMenu()
+        instance.keepMenuAttached()
         instance.scheduleAutomaticChecks()
         if instance.observers.count < 4 {
             instance.observers.append(DistributedNotificationCenter.default().addObserver(forName:Notification.Name("cyou.tianli.update-options." + instance.bundleID),object:nil,queue:.main) { _ in shared.refreshUpdateOptions();shared.scheduleAutomaticChecks() })
         }
     }
 
-    static func menuItems() -> [NSMenuItem] {
-        let settings = NSMenuItem(title: LifecycleText.pick("Settings & Updates…", "配置与更新…"), action: #selector(openSettings), keyEquivalent: "")
+    // MARK: Standard settings entry — one module for every Mac app (本人 2026-11-08「cmd , 得是 设置」「搞成一个模块，可以复用」)
+    //
+    // ⌘, always opens 设置… / Settings…, placed in the app menu by this shared layer and re-attached whenever SwiftUI
+    // rebuilds the menu. A product never hand-writes that item:
+    //   · no settings page of its own → nothing to call; ⌘, opens this shared window (language row first).
+    //   · its own settings page → `AppLifecycleUI.useSettings { open it }` once at launch; ⌘, opens that page, and this
+    //     window stays reachable as 配置与更新… (no shortcut). That page puts the language row first
+    //     (`LifecycleLanguageRow.group()` in AppKit, `LifecycleLanguagePicker()` in SwiftUI).
+    //   · a menu bar panel or status menu → `AppLifecycleUI.settingsMenuItem()`, the same 设置… as ⌘,.
+    // Checked on the real running app by menu_settings_check.py (Chapter settings-menu).
+
+    /// The product's own settings page, when it has one (`useSettings`). nil: ⌘, opens this shared window.
+    private var productSettings: (() -> Void)?
+    private static let menuID = NSUserInterfaceItemIdentifier("appLifecycle.menu")
+
+    /// Call once at launch when the product has its own settings page: ⌘, 设置… then opens it.
+    static func useSettings(_ open: @escaping () -> Void) {
+        shared.productSettings = open
+        shared.detachMenu()
+        shared.attachMenu()
+    }
+
+    /// 设置… (⌘,) for a menu bar panel or any extra menu: opens the same page as ⌘, in the app menu.
+    static func settingsMenuItem() -> NSMenuItem {
+        let item = NSMenuItem(title: LifecycleText.pick("Settings…", "设置…"), action: #selector(AppLifecycleUI.openSettingsPage), keyEquivalent: ",")
+        item.keyEquivalentModifierMask = .command
+        item.target = shared
+        return item
+    }
+
+    /// Opens what ⌘, opens: the product's own settings page, or this shared window.
+    static func openStandardSettings() { shared.openSettingsPage() }
+    @objc private func openSettingsPage() {
+        guard let productSettings else { show(); return }
+        if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
+        productSettings()
+    }
+
+    /// The shared window's own two items, for products that still build their menu by hand. `ownsSettings: true` names
+    /// the window 设置… (it is the settings page); false keeps 配置与更新… beside a product's own 设置….
+    static func menuItems(ownsSettings: Bool = false) -> [NSMenuItem] {
+        let title = ownsSettings ? LifecycleText.pick("Settings…", "设置…") : LifecycleText.pick("Settings & Updates…", "配置与更新…")
+        let settings = NSMenuItem(title: title, action: #selector(openSettings), keyEquivalent: "")
         settings.target = shared
         let update = NSMenuItem(title: LifecycleText.pick("Check for Updates…", "检查更新…"), action: #selector(checkUpdates), keyEquivalent: "")
         update.target = shared
@@ -79,12 +123,54 @@ final class AppLifecycleUI: NSObject {
     }
 
     private func attachMenu() {
+        // Ours already there, or a product that still adds `menuItems()` by hand (legacy): leave the menu alone.
         guard let appMenu = NSApp.mainMenu?.items.first?.submenu,
-              !appMenu.items.contains(where: { ($0.target === self && $0.action == #selector(openSettings)) || ["配置与更新…", "Settings & Updates…"].contains($0.title) }) else { return }
-        let items = Self.menuItems()
+              !appMenu.items.contains(where: { $0.identifier == Self.menuID || ($0.target === self && $0.action == #selector(openSettings))
+                  || ["配置与更新…", "Settings & Updates…"].contains($0.title) }) else { return }
+        // A ⌘, the product still binds by hand keeps it (Chapter settings-menu reports that product as not migrated).
+        let taken = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).contains { $0.keyEquivalent == "," && $0.keyEquivalentModifierMask.intersection([.command, .shift, .option, .control]) == .command } ?? false
+        var items: [NSMenuItem]
+        if productSettings != nil {
+            let settings = Self.settingsMenuItem()
+            if taken { settings.keyEquivalent = "" }
+            items = [settings] + Self.menuItems(ownsSettings: false)
+        } else {
+            items = Self.menuItems(ownsSettings: !taken)
+            if !taken { items[0].keyEquivalent = ","; items[0].keyEquivalentModifierMask = .command }
+        }
+        // After About; one separator on each side, never two in a row next to the product's own separators.
         let index = min(1, appMenu.numberOfItems)
-        for (offset, item) in items.enumerated() { appMenu.insertItem(item, at: index + offset) }
-        appMenu.insertItem(.separator(), at: index + items.count)
+        var block = items
+        if index < appMenu.numberOfItems, !appMenu.items[index].isSeparatorItem { block.append(.separator()) }
+        if index > 0, !appMenu.items[index - 1].isSeparatorItem { block.insert(.separator(), at: 0) }
+        for (offset, item) in block.enumerated() { item.identifier = Self.menuID; appMenu.insertItem(item, at: index + offset) }
+    }
+
+    private func detachMenu() {
+        guard let appMenu = NSApp.mainMenu?.items.first?.submenu else { return }
+        appMenu.items.filter { $0.identifier == Self.menuID }.forEach(appMenu.removeItem)
+    }
+
+    /// SwiftUI rebuilds the main menu after launch and on scene updates, dropping the hand-added 设置… (⌘,) item with
+    /// no later launch/activate event (unrevoke 1.0.15 2026-11-08: the app menu had only About/Services/Hide/Quit, so ⌘,
+    /// did nothing). Re-check after every event and when the main menu is replaced; attachMenu is a no-op while attached.
+    private func keepMenuAttached() {
+        guard menuObservers.isEmpty else { return }
+        menuObservers.append(NotificationCenter.default.addObserver(forName: NSApplication.didUpdateNotification, object: nil, queue: .main) { _ in
+            AppLifecycleUI.shared.attachMenu()
+        })
+        // SwiftUI edits the main menu in place (often while the app sits in the background), so watch the main menu
+        // and the app menu themselves; attachMenu's own insertions come back here once and stop at its guard.
+        for name in [NSMenu.didAddItemNotification, NSMenu.didRemoveItemNotification, NSMenu.didChangeItemNotification] {
+            menuObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { note in
+                guard let menu = note.object as? NSMenu, let root = NSApp.mainMenu,
+                      menu === root || menu === root.items.first?.submenu else { return }
+                DispatchQueue.main.async { AppLifecycleUI.shared.attachMenu() }
+            })
+        }
+        mainMenuWatch = NSApp.observe(\.mainMenu, options: [.new]) { _, _ in
+            DispatchQueue.main.async { AppLifecycleUI.shared.attachMenu() }
+        }
     }
 
     @objc private func openSettings() { show() }
@@ -340,15 +426,13 @@ final class AppLifecycleUI: NSObject {
         notesButton.target = self;notesButton.action = #selector(showReleaseNotes);notesButton.isEnabled = false
         skipButton.target = self;skipButton.action = #selector(skipRelease);skipButton.isEnabled = false
         remindButton.target = self;remindButton.action = #selector(remindLater)
-        languagePopup.removeAllItems()
-        languagePopup.addItems(withTitles: LifecycleLanguage.allCases.map(\.title))
-        languagePopup.target = self; languagePopup.action = #selector(changedLanguage)
-        reopenButton.target = self; reopenButton.action = #selector(reopenForLanguage)
-        let languageControls = NSStackView(views: [languagePopup, reopenButton]); languageControls.spacing = 8
-        refreshLanguage()
+        language.refresh()
         // Every app lets the user pick its language here (本人 2026-10-18: a basic requirement for all apps).
-        var groups: [NSView] = [Self.group(LifecycleText.pick("Language", "语言"), rows: [
-            Self.row(LifecycleText.pick("App language", "界面语言"), detail: languageNote, accessory: languageControls)])]
+        var groups: [NSView] = [Self.group(LifecycleText.pick("Language", "语言"), rows: [language.row])]
+        if let hotKey = MenuBarHotKey.shared {
+            groups.append(Self.group(LifecycleText.pick("Menu Bar", "菜单栏"), rows: [
+                Self.row(LifecycleText.pick("Open the menu bar panel", "弹出菜单栏面板"), detail: hotKey.statusLabel, accessory: hotKey.recorder)]))
+        }
         groups += productGroups?() ?? []
         if configuration?.hasSettings == true {
             cloudToggle.target = self; cloudToggle.action = #selector(toggleCloud)
@@ -440,17 +524,6 @@ final class AppLifecycleUI: NSObject {
                 "upgrade_actual_button_target": updateButton.target === self && updateButton.action == #selector(checkUpdates),
                 "upgrade_image_rendered": data.count > 1_000 && bitmap.pixelsWide >= 400]
     }
-    private func refreshLanguage() {
-        languagePopup.selectItem(at: LifecycleLanguage.allCases.firstIndex(of: LifecycleLanguage.current) ?? 0)
-        let pending = LifecycleLanguage.needsRelaunch
-        languageNote.stringValue = pending ? LifecycleText.pick("Takes effect after the app reopens.", "重新打开 App 后生效。")
-            : LifecycleText.pick("Menus, windows and system panels switch together.", "菜单、窗口和系统面板一起切换。")
-        reopenButton.isHidden = !pending
-    }
-    @objc private func changedLanguage() {
-        LifecycleLanguage.set(LifecycleLanguage.allCases[max(0, languagePopup.indexOfSelectedItem)]); refreshLanguage()
-    }
-    @objc private func reopenForLanguage() { LifecycleLanguage.relaunch() }
     @objc private func toggleCloud() {
         configuration?.setEnabled(cloudToggle.state == .on)
         refreshConfiguration()
@@ -859,6 +932,417 @@ enum AppUpgradeInstaller {
         return String(decoding: output, as: UTF8.self)
     }
 }
+/// 常驻菜单栏 (本人 2026-10-20, like Raycast): closing the main window only hides it, the app keeps running in the
+/// menu bar. While a main window (or the settings window) is open the app is in ⌘Tab and the Dock; once the last one
+/// closes it leaves both. ⌘Q only closes the windows; the real quit is 退出 in the menu bar drop-down, which calls
+/// `NSApp.terminate` directly, as do logout and `<app> app quit`. A product calls `MenuBarResident.install()` once at
+/// launch; instances run with `.prohibited` (self-tests, quiet lanes) are left alone. The product's app delegate must also
+/// return false from `applicationShouldTerminateAfterLastWindowClosed`: SwiftUI does not count `MenuBarExtra(isInserted:)`
+/// as keeping the app alive, so closing the last window would otherwise quit it.
+final class MenuBarResident: NSObject {
+    private(set) static var shared: MenuBarResident?
+    private var observers: [NSObjectProtocol] = []
+    private var keyMonitor: Any?
+
+    static func install() {
+        guard shared == nil else { return }
+        let resident = MenuBarResident()
+        shared = resident
+        resident.start()
+    }
+
+    /// A window that makes the app a regular one: titled, open or minimized; not a panel, the menu bar drop-down or a
+    /// status bar window.
+    static func isMainWindow(_ window: NSWindow) -> Bool {
+        let name = String(describing: type(of: window))
+        return (window.isVisible || window.isMiniaturized) && window.styleMask.contains(.titled) && !(window is NSPanel)
+            && !name.contains("MenuBarExtra") && !name.contains("StatusBar")
+    }
+    static var hasMainWindow: Bool { NSApp.windows.contains(where: isMainWindow) }
+
+    /// ⌘Q: close the main windows instead of quitting.
+    static func closeMainWindows() {
+        for window in NSApp.windows where isMainWindow(window) { window.performClose(nil) }
+    }
+
+    private func start() {
+        for name in [NSWindow.didBecomeKeyNotification, NSWindow.didChangeOcclusionStateNotification, NSWindow.willCloseNotification,
+                     NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification] {
+            // After the run loop turn, so a closing window is already gone from the count.
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                DispatchQueue.main.async { self?.update() }
+            })
+        }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+                  event.charactersIgnoringModifiers?.lowercased() == "q" else { return event }
+            Self.closeMainWindows()
+            return nil
+        }
+        // A normal launch opens the main window a moment after this runs; decide once it had the chance.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.update() }
+    }
+
+    func update() {
+        let current = NSApp.activationPolicy()
+        guard current != .prohibited else { return }
+        let wanted: NSApplication.ActivationPolicy = Self.hasMainWindow ? .regular : .accessory
+        guard current != wanted else { return }
+        NSApp.setActivationPolicy(wanted)
+        // Leaving .accessory drops the app behind the others; the window that just opened should be in front.
+        if wanted == .regular { NSApp.activate(ignoringOtherApps: true) }
+    }
+}
+/// One global shortcut that opens this app's menu bar drop-down from anywhere, like Itsycal (本人 2026-10-20: the
+/// drop-down had no shortcut; the main window is called up by Initials, not by this). Carbon `RegisterEventHotKey`, so no Accessibility permission. A product
+/// calls `MenuBarHotKey.install(default:)` once at launch; the shared settings window then shows a "Menu Bar" row
+/// where the shortcut is recorded again or cleared. Without `action` the app's own status item is clicked, which works
+/// for an `NSStatusItem` (menu or popover) and for SwiftUI `MenuBarExtra` alike. Main thread only, like the settings window.
+final class MenuBarHotKey: NSObject {
+    struct Chord: Equatable {
+        var code: UInt32
+        var modifiers: UInt32
+        static let allowed = UInt32(cmdKey | controlKey | optionKey | shiftKey)
+        /// "⌃⌥T", "⌘⇧Space" or "ctrl+opt+t"; nil when a key or modifier is not known.
+        init?(_ text: String) {
+            var rest = Substring(text.trimmingCharacters(in: .whitespaces)), mods = 0
+            let names: [String: Int] = ["⌘": cmdKey, "cmd": cmdKey, "command": cmdKey, "⌃": controlKey, "ctrl": controlKey, "control": controlKey,
+                                        "⌥": optionKey, "opt": optionKey, "option": optionKey, "alt": optionKey, "⇧": shiftKey, "shift": shiftKey]
+            while let first = rest.first, let flag = names[String(first)] { mods |= flag; rest = rest.dropFirst() }
+            var parts = rest.split(separator: "+").map { String($0) }
+            guard let last = parts.popLast() else { return nil }
+            for part in parts { guard let flag = names[part.lowercased()] else { return nil }; mods |= flag }
+            guard let code = Self.keys.first(where: { $0.value.uppercased() == last.uppercased() })?.key else { return nil }
+            self.code = code; self.modifiers = UInt32(mods)
+        }
+        init(code: UInt32, modifiers: UInt32) { self.code = code; self.modifiers = modifiers & Self.allowed }
+        init(_ event: NSEvent) {
+            var mods = 0
+            if event.modifierFlags.contains(.command) { mods |= cmdKey }
+            if event.modifierFlags.contains(.control) { mods |= controlKey }
+            if event.modifierFlags.contains(.option) { mods |= optionKey }
+            if event.modifierFlags.contains(.shift) { mods |= shiftKey }
+            self.init(code: UInt32(event.keyCode), modifiers: UInt32(mods))
+        }
+        var label: String {
+            [(controlKey, "⌃"), (optionKey, "⌥"), (shiftKey, "⇧"), (cmdKey, "⌘")].filter { modifiers & UInt32($0.0) != 0 }.map(\.1).joined()
+                + (Self.keys[code] ?? "?")
+        }
+        /// The chord as an NSMenuItem key equivalent (US-layout characters, matching `keys`).
+        var keyEquivalent: String? {
+            guard let name = Self.keys[code] else { return nil }
+            func scalar(_ value: Int) -> String { String(Character(UnicodeScalar(UInt16(value))!)) }
+            switch name {
+            case "Space": return " "
+            case "Return": return "\r"
+            case "←": return scalar(NSLeftArrowFunctionKey)
+            case "→": return scalar(NSRightArrowFunctionKey)
+            case "↓": return scalar(NSDownArrowFunctionKey)
+            case "↑": return scalar(NSUpArrowFunctionKey)
+            default:
+                if name.count > 1, name.hasPrefix("F"), let n = Int(name.dropFirst()) { return scalar(NSF1FunctionKey + n - 1) }
+                return name.lowercased()
+            }
+        }
+        var modifierFlags: NSEvent.ModifierFlags {
+            var flags: NSEvent.ModifierFlags = []
+            if modifiers & UInt32(cmdKey) != 0 { flags.insert(.command) }
+            if modifiers & UInt32(controlKey) != 0 { flags.insert(.control) }
+            if modifiers & UInt32(optionKey) != 0 { flags.insert(.option) }
+            if modifiers & UInt32(shiftKey) != 0 { flags.insert(.shift) }
+            return flags
+        }
+        /// Needs ⌘, ⌃ or ⌥ so plain typing is never taken, and a key this table can name.
+        var isUsable: Bool { Self.keys[code] != nil && modifiers & UInt32(cmdKey | controlKey | optionKey) != 0 }
+        /// Key codes are positions on the US layout.
+        static let keys: [UInt32: String] = [
+            0: "A", 1: "S", 2: "D", 3: "F", 4: "H", 5: "G", 6: "Z", 7: "X", 8: "C", 9: "V", 11: "B", 12: "Q", 13: "W", 14: "E", 15: "R",
+            16: "Y", 17: "T", 18: "1", 19: "2", 20: "3", 21: "4", 22: "6", 23: "5", 24: "=", 25: "9", 26: "7", 27: "-", 28: "8", 29: "0",
+            30: "]", 31: "O", 32: "U", 33: "[", 34: "I", 35: "P", 37: "L", 38: "J", 39: "'", 40: "K", 41: ";", 42: "\\", 43: ",", 44: "/",
+            45: "N", 46: "M", 47: ".", 50: "`", 49: "Space", 36: "Return", 123: "←", 124: "→", 125: "↓", 126: "↑",
+            122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6", 98: "F7", 100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12"]
+    }
+
+    static let bindingKey = "menuBarHotKey.binding"
+    static let portableKeys = [bindingKey]
+    private(set) static var shared: MenuBarHotKey?
+    let defaults: UserDefaults
+    let fallback: Chord?
+    private let action: () -> Void
+    private var ref: EventHotKeyRef?
+    private var handler: EventHandlerRef?
+    private var monitor: Any?
+    private var trackedMenu: NSMenu?
+    private var closeItem: NSMenuItem?
+    private var menuObservers: [NSObjectProtocol] = []
+    private var windowObservers: [NSObjectProtocol] = []
+    private var retries = 0
+    private(set) var error: String?
+    lazy var recorder: NSButton = {
+        let button = NSButton(title: "", target: self, action: #selector(startRecording))
+        button.bezelStyle = .rounded; button.widthAnchor.constraint(greaterThanOrEqualToConstant: 96).isActive = true
+        return button
+    }()
+    let statusLabel = AppLifecycleUI.detailLabel()
+
+    /// The stored chord; "" in defaults means the owner cleared it. Missing means the product default.
+    var chord: Chord? {
+        guard let text = defaults.string(forKey: Self.bindingKey) else { return fallback }
+        return text.isEmpty ? nil : Chord(text)
+    }
+
+    /// Registers the shortcut now and adds its row to the settings window. `default` is a label such as "⌃⌥T".
+    @discardableResult
+    static func install(default label: String?, defaults: UserDefaults = .standard, action: (() -> Void)? = nil) -> MenuBarHotKey {
+        if let shared { return shared }
+        let hotKey = MenuBarHotKey(fallback: label.flatMap(Chord.init), defaults: defaults, action: action ?? { Self.openStatusItem() })
+        shared = hotKey
+        hotKey.register()
+        hotKey.watchStatusMenu()
+        return hotKey
+    }
+
+    private init(fallback: Chord?, defaults: UserDefaults, action: @escaping () -> Void) {
+        self.fallback = fallback; self.defaults = defaults; self.action = action
+        super.init()
+    }
+
+    /// Saves a new chord (nil clears it) and registers it; returns the reason when the system refused it.
+    @discardableResult
+    func set(_ chord: Chord?) -> String? {
+        defaults.set(chord?.label ?? "", forKey: Self.bindingKey)
+        retries = 0
+        register()
+        return error
+    }
+
+    func register() {
+        unregister()
+        error = nil
+        if let chord = chord {
+            if !chord.isUsable {
+                error = LifecycleText.pick("Use ⌘, ⌃ or ⌥ with a letter, digit or F-key.", "请用 ⌘、⌃ 或 ⌥ 加字母、数字或 F 键。")
+            } else {
+                installHandler()
+                var hotKey: EventHotKeyRef?
+                // Exclusive: an app already holding this chord makes registration fail, so the conflict is shown here.
+                let rc = RegisterEventHotKey(chord.code, chord.modifiers, EventHotKeyID(signature: Self.signature, id: 1),
+                                             GetApplicationEventTarget(), OptionBits(kEventHotKeyExclusive), &hotKey)
+                if rc == noErr { ref = hotKey; retries = 0 } else if rc == OSStatus(eventHotKeyExistsErr), retries < 15 {
+                    // Usually this app's previous instance, still quitting after a relaunch or install: try again shortly.
+                    retries += 1
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in if self?.ref == nil, self?.monitor == nil { self?.register() } }
+                    error = LifecycleText.pick("\(chord.label) is taken by another app or the system; record another.",
+                                               "\(chord.label) 已被别的 App 或系统占用，请换一个组合。")
+                } else {
+                    error = LifecycleText.pick("\(chord.label) is taken by another app or the system; record another.",
+                                               "\(chord.label) 已被别的 App 或系统占用，请换一个组合。")
+                }
+            }
+        }
+        refreshRow()
+    }
+
+    private func unregister() {
+        if let ref { UnregisterEventHotKey(ref); self.ref = nil }
+    }
+
+    private static let signature: OSType = 0x4D42_484B // "MBHK"
+
+    private func installHandler() {
+        guard handler == nil else { return }
+        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: OSType(kEventHotKeyPressed))
+        InstallEventHandler(GetApplicationEventTarget(), { _, event, context in
+            guard let event, let context else { return OSStatus(eventNotHandledErr) }
+            var key = EventHotKeyID()
+            let rc = GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
+                                       MemoryLayout<EventHotKeyID>.size, nil, &key)
+            guard rc == noErr, key.signature == MenuBarHotKey.signature else { return OSStatus(eventNotHandledErr) }
+            let hotKey = Unmanaged<MenuBarHotKey>.fromOpaque(context).takeUnretainedValue()
+            // After the Carbon dispatch returns: a menu click blocks for the whole menu session, and the begin-tracking
+            // observer releases this very hot key.
+            if hotKey.monitor == nil { DispatchQueue.main.async { hotKey.action() } }
+            return noErr
+        }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), &handler)
+    }
+
+    /// This app's own status item (each display has a replica window; only the real one owns the button).
+    static func ownStatusItem() -> NSStatusItem? {
+        let key = NSSelectorFromString("statusItem")
+        for window in NSApp.windows where String(describing: type(of: window)).contains("StatusBarWindow") && window.responds(to: key) {
+            guard let item = window.value(forKey: "statusItem") as? NSStatusItem, let button = item.button, button.window === window else { continue }
+            return item
+        }
+        return nil
+    }
+
+    /// Opens this app's own menu bar drop-down the way a click on its icon does; a second press closes it. macOS 27 drives
+    /// SwiftUI `MenuBarExtra(.window)` through the status item's expanded-interface session (its button has no
+    /// target/action, so a simulated click does nothing). An `NSStatusItem` menu takes the button click, which tracks the
+    /// menu modally; while it is open the chord is handled by `watchStatusMenu()`, since Carbon hot keys wait until the
+    /// menu closes. The app is not activated, matching a real click.
+    @discardableResult
+    static func openStatusItem() -> Bool {
+        guard let item = ownStatusItem(), let button = item.button, item.isVisible else { return false }
+        if #available(macOS 27.0, *), item.expandedInterfaceDelegate != nil {
+            if let session = item.expandedInterfaceSession {
+                _ = (session as AnyObject).perform(NSSelectorFromString("cancel"))
+                return true
+            }
+            let request = NSSelectorFromString("_requestExpandedInterfaceSession")
+            guard item.responds(to: request) else { return false }
+            _ = item.perform(request)
+            return true
+        }
+        button.performClick(nil)
+        return true
+    }
+
+    /// While this app's NSMenu drop-down is open, the chord is released (the window server would otherwise hold the press
+    /// until the menu closes and then reopen it) and a hidden item with the same key equivalent closes the menu; the
+    /// registration comes back when tracking ends. Covers a drop-down opened by mouse as well.
+    private func watchStatusMenu() {
+        guard menuObservers.isEmpty else { return }
+        let center = NotificationCenter.default
+        menuObservers.append(center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { [weak self] note in
+            guard let self, self.ref != nil, self.monitor == nil, let chord = self.chord, let menu = note.object as? NSMenu,
+                  menu === Self.ownStatusItem()?.menu, let equivalent = chord.keyEquivalent else { return }
+            self.trackedMenu = menu
+            self.unregister()
+            let item = NSMenuItem(title: "", action: #selector(self.closeFromMenu(_:)), keyEquivalent: equivalent)
+            item.keyEquivalentModifierMask = chord.modifierFlags
+            item.target = self; item.isHidden = true; item.allowsKeyEquivalentWhenHidden = true
+            self.closeItem = item
+            self.ensureCloseItem()
+        })
+        // A product that rebuilds its menu as it opens (menuNeedsUpdate / menuWillOpen) drops the item; put it back.
+        for name in [NSMenu.didRemoveItemNotification, NSMenu.didAddItemNotification] {
+            menuObservers.append(center.addObserver(forName: name, object: nil, queue: nil) { [weak self] note in
+                guard let self, let menu = note.object as? NSMenu, menu === self.trackedMenu else { return }
+                RunLoop.main.perform(inModes: [.common]) { [weak self] in self?.ensureCloseItem() }
+            })
+        }
+        menuObservers.append(center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: nil) { [weak self] note in
+            guard let self, let menu = note.object as? NSMenu, menu === self.trackedMenu else { return }
+            if let item = self.closeItem, item.menu === menu { menu.removeItem(item) }
+            self.closeItem = nil; self.trackedMenu = nil
+            if self.monitor == nil { self.register() }
+        })
+    }
+
+    private func ensureCloseItem() {
+        guard let menu = trackedMenu, let item = closeItem, item.menu == nil else { return }
+        menu.addItem(item)
+    }
+
+    /// Choosing the hidden item is what closes the menu; nothing else to do.
+    @objc private func closeFromMenu(_ sender: Any?) {}
+
+    private func refreshRow() {
+        if monitor != nil {
+            recorder.title = LifecycleText.pick("Press keys…", "请按组合键…")
+            statusLabel.stringValue = LifecycleText.pick("Esc cancels, Delete clears.", "Esc 取消，Delete 清除。")
+            return
+        }
+        recorder.title = chord?.label ?? LifecycleText.pick("Record", "录制")
+        if let error { statusLabel.stringValue = error; statusLabel.textColor = .systemRed; return }
+        statusLabel.textColor = .secondaryLabelColor
+        statusLabel.stringValue = chord == nil
+            ? LifecycleText.pick("Off. Click to record a shortcut.", "未设置。点按钮录制一个组合。")
+            : LifecycleText.pick("Works from any app; press again to close. Click to change.", "在任何 App 里都能按；再按一次收起。点按钮可改。")
+    }
+
+    @objc private func startRecording() {
+        guard monitor == nil else { return }
+        unregister()
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, event.window === self.recorder.window else { return event }
+            switch event.keyCode {
+            case 53: self.stopRecording(nil, keep: true)
+            case 51, 117: self.stopRecording(nil, keep: false)
+            default:
+                let chord = Chord(event)
+                guard chord.isUsable else { NSSound.beep(); return nil }
+                self.stopRecording(chord, keep: false)
+            }
+            return nil
+        }
+        if let window = recorder.window {
+            windowObservers = [NSWindow.willCloseNotification, NSWindow.didResignKeyNotification].map {
+                NotificationCenter.default.addObserver(forName: $0, object: window, queue: .main) { [weak self] _ in self?.stopRecording(nil, keep: true) }
+            }
+        }
+        refreshRow()
+    }
+
+    private func stopRecording(_ chord: Chord?, keep: Bool) {
+        guard monitor != nil else { return }
+        windowObservers.forEach(NotificationCenter.default.removeObserver); windowObservers = []
+        if let monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }
+        if keep { register() } else { set(chord) }
+    }
+}
+/// The 界面语言 row — the one implementation every settings page uses: the shared window, and a product's own AppKit
+/// settings page via `LifecycleLanguageRow.group()` (put it first). SwiftUI pages use `LifecycleLanguagePicker`.
+final class LifecycleLanguageRow: NSObject {
+    let popup = NSPopUpButton()
+    let note = AppLifecycleUI.detailLabel()
+    let reopen = NSButton(title: LifecycleText.pick("Reopen Now", "立即重新打开"), target: nil, action: nil)
+    /// The finished row (title, note, picker and Reopen Now); it keeps this controller alive.
+    private(set) var row: NSView = NSView()
+
+    override init() {
+        super.init()
+        popup.addItems(withTitles: LifecycleLanguage.allCases.map(\.title))
+        popup.target = self; popup.action = #selector(changed)
+        popup.setAccessibilityIdentifier("appLanguage")
+        reopen.target = self; reopen.action = #selector(reopenNow)
+        let controls = NSStackView(views: [popup, reopen]); controls.spacing = 8
+        let built = AppLifecycleUI.row(LifecycleText.pick("App language", "界面语言"), detail: note, accessory: controls)
+        objc_setAssociatedObject(built, Unmanaged.passUnretained(self).toOpaque(), self, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        row = built
+        refresh()
+    }
+    /// The whole 语言 group (caption and card) for a product's own AppKit settings page.
+    static func group() -> NSView {
+        AppLifecycleUI.group(LifecycleText.pick("Language", "语言"), rows: [LifecycleLanguageRow().row])
+    }
+    func refresh() {
+        popup.selectItem(at: LifecycleLanguage.allCases.firstIndex(of: LifecycleLanguage.current) ?? 0)
+        let pending = LifecycleLanguage.needsRelaunch
+        note.stringValue = pending ? LifecycleText.pick("Takes effect after the app reopens.", "重新打开 App 后生效。")
+            : LifecycleText.pick("Menus, windows and system panels switch together.", "菜单、窗口和系统面板一起切换。")
+        reopen.isHidden = !pending
+    }
+    @objc private func changed() { LifecycleLanguage.set(LifecycleLanguage.allCases[max(0, popup.indexOfSelectedItem)]); refresh() }
+    @objc private func reopenNow() { LifecycleLanguage.relaunch() }
+}
+
+/// The 界面语言 row for a SwiftUI settings page (put it first, inside the page's own Form/Section):
+/// the same choice, note and Reopen Now as `LifecycleLanguageRow`.
+@available(macOS 11.0, *)
+struct LifecycleLanguagePicker: SwiftUI.View {
+    @SwiftUI.State private var choice = LifecycleLanguage.current
+    @SwiftUI.State private var pending = LifecycleLanguage.needsRelaunch
+    var body: some SwiftUI.View {
+        SwiftUI.VStack(alignment: .leading, spacing: 4) {
+            SwiftUI.HStack {
+                SwiftUI.Picker(LifecycleText.pick("App language", "界面语言"), selection: SwiftUI.Binding(get: { choice }, set: { value in
+                    choice = value; LifecycleLanguage.set(value); pending = LifecycleLanguage.needsRelaunch
+                })) {
+                    SwiftUI.ForEach(LifecycleLanguage.allCases, id: \.self) { option in SwiftUI.Text(option.title).tag(option) }
+                }
+                .accessibilityIdentifier("appLanguage")
+                if pending { SwiftUI.Button(LifecycleText.pick("Reopen Now", "立即重新打开")) { LifecycleLanguage.relaunch() } }
+            }
+            SwiftUI.Text(pending ? LifecycleText.pick("Takes effect after the app reopens.", "重新打开 App 后生效。")
+                 : LifecycleText.pick("Menus, windows and system panels switch together.", "菜单、窗口和系统面板一起切换。"))
+                .font(.caption).foregroundColor(.secondary)
+        }
+        .onAppear { choice = LifecycleLanguage.current; pending = LifecycleLanguage.needsRelaunch }
+    }
+}
+
 /// The app's own language choice: Follow System, 简体中文 or English. Stored as this app's `AppleLanguages`
 /// override, which macOS applies at the next launch (the same mechanism as System Settings → Language & Region
 /// → Applications), so menus, windows and system panels switch together. Follow System removes the override.

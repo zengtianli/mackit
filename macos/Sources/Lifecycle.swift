@@ -3,7 +3,7 @@ import SwiftUI
 import Combine
 import Darwin
 
-// MacKit's side of the shared「配置与更新…」layer (AppLifecycle*.swift are byte copies of swift-shared). This file is the
+// MacKit's side of the shared「设置…」layer (AppLifecycle*.swift are byte copies of swift-shared). This file is the
 // one place that names the product, its release channel and its portable settings. The window (MacKitApp.init) and
 // the commands `mackit config …` / `mackit update check` / `mackit update install` are both built from it, so they
 // read and write one thing and upgrade through one installer.
@@ -40,7 +40,7 @@ enum Lifecycle {
             case .isolationIncomplete:
                 return "APP_LIFECYCLE_SUPPORT_DIR 已设置（隔离运行）：还需要 \(Lifecycle.suiteVariable)（以 \(Lifecycle.suitePrefix) 开头的一次性偏好域）和 --home <临时目录>（不能是你自己的 HOME）。更新命令还要求测试 bundle ID 与该偏好域相同；只设置支持目录不会隔离 UserDefaults。"
             case .sandboxHome:
-                return "「配置与更新…」里的几项属于 App 本身：开关在 App 的偏好域，备份在 Application Support，副本在 iCloud Drive，都不在 --home 目录里，所以沙盒 HOME 没有这组设置（演示目录下的 App 也不装这个窗口）。去掉 --home 在本机运行；隔离试跑另设 APP_LIFECYCLE_SUPPORT_DIR、APP_LIFECYCLE_CLOUD_DIR 和 \(Lifecycle.suiteVariable)。"
+                return "「设置…」里的几项属于 App 本身：开关在 App 的偏好域，备份在 Application Support，副本在 iCloud Drive，都不在 --home 目录里，所以沙盒 HOME 没有这组设置（演示目录下的 App 也不装这个窗口）。去掉 --home 在本机运行；隔离试跑另设 APP_LIFECYCLE_SUPPORT_DIR、APP_LIFECYCLE_CLOUD_DIR 和 \(Lifecycle.suiteVariable)。"
             }
         }
     }

@@ -27,7 +27,7 @@ struct MacKitApp: App {
         _model=StateObject(wrappedValue:model)
         if !model.demo {
             model.seedPortablePreferences()
-            // The「配置与更新…」window, re-reading after an import or a sync, and following `mackit config …`:
+            // The「设置…」window, re-reading after an import or a sync, and following `mackit config …`:
             // one factory (Lifecycle.swift) that the command line uses too.
             Lifecycle.installApp(model:model,store:Lifecycle.Store(defaults:Lifecycle.hostDefaults,home:URL(fileURLWithPath:home)))
         }

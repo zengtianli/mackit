@@ -168,30 +168,15 @@ struct ApplicationSettingsPage: View {
     }
 }
 
-/// MacKit's own interface language, on the page people open to change languages. Logic is the shared
-/// LifecycleLanguage (the same choice as the 界面语言 row in「配置与更新…」); this card only shows it.
+/// MacKit's own interface language, on the page people open to change languages: the shared language row
+/// (LifecycleLanguagePicker, the same choice as ⌘, 设置…) inside this page's card; no hand-written picker.
 private struct OwnLanguageCard: View {
     let accent: Color
-    @State private var choice = LifecycleLanguage.current
-    @State private var pending = LifecycleLanguage.needsRelaunch
     var body: some View {
         HStack(spacing:14) {
-            VStack(alignment:.leading, spacing:5) {
-                Label(LifecycleText.pick("MacKit language", "MacKit 界面语言"), systemImage:"globe").font(.headline)
-                Text(pending ? LifecycleText.pick("Takes effect after reopening the app", "重新打开 App 后生效")
-                             : LifecycleText.pick("Follow System, 简体中文 or English for MacKit itself", "MacKit 自己的界面：跟随系统、简体中文或 English"))
-                    .font(.caption).foregroundStyle(pending ? Color.orange : Color.secondary)
-            }
-            Spacer()
-            if pending {
-                Button(LifecycleText.pick("Reopen", "重新打开")) { LifecycleLanguage.relaunch() }.accessibilityIdentifier("own-language-reopen")
-            }
-            Picker(LifecycleText.pick("MacKit language", "MacKit 界面语言"), selection:Binding(get:{ choice }, set:{ value in
-                choice = value; LifecycleLanguage.set(value); pending = LifecycleLanguage.needsRelaunch
-            })) {
-                ForEach(LifecycleLanguage.allCases, id:\.self) { option in Text(option.title).tag(option) }
-            }.labelsHidden().frame(width:200).accessibilityIdentifier("own-language")
-        }.padding(18).background(accent.opacity(0.07), in:RoundedRectangle(cornerRadius:12))
-        .onAppear { choice = LifecycleLanguage.current; pending = LifecycleLanguage.needsRelaunch }
+            Image(systemName:"globe").font(.headline)
+            LifecycleLanguagePicker()
+        }.padding(18).frame(maxWidth:.infinity, alignment:.leading)
+        .background(accent.opacity(0.07), in:RoundedRectangle(cornerRadius:12))
     }
 }

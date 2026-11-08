@@ -6,11 +6,13 @@ answers, so no test renames a real generation, re-points the real ~/.config/kara
 being installed here. Whether a re-read is due is decided from the log line's own time against the time the
 fixture's link and file changed, so the lines are stamped in the past or the future on purpose.
 """
-import hashlib, json, os, subprocess, sys, tempfile, time, unittest
+import hashlib, json, os, re, subprocess, sys, tempfile, time, unittest
 from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+WINDOW_ENTRY = re.search(r'static let defaultWindowEntry = "([^"]+)"',
+                         (ROOT / "macos/Sources/AppLifecycleCLI.swift").read_text()).group(1)  # the shared 设置… constant
 sys.path.insert(0, str(ROOT))
 from mackit import karabiner  # noqa: E402
 
@@ -340,7 +342,7 @@ class CliTests(unittest.TestCase):
                      "karabiner reload", "select", "already_current", "not_confirmed", "app.appBuild",
                      # every human entry of project.yaml's sop.agent_cli is named under 仅在窗口中
                      "switch pages", "使用帮助", "打开在线手册", "Karabiner installer", "install Homebrew", "Input Monitoring", "shortcut's source",
-                     "config file in Finder", "backup folder", "record a key", "unsaved draft", "操作进行中", "progress bar", "配置与更新…"):
+                     "config file in Finder", "backup folder", "record a key", "unsaved draft", "操作进行中", "progress bar", WINDOW_ENTRY):
             self.assertIn(text, top)
         self.assertNotIn("暂无命令", top)  # every item of the App has a command or is listed under 仅在窗口中: project.yaml has no missing entry
         for args in (["karabiner"], ["karabiner", "rule"], ["karabiner", "rule", "add"], ["karabiner", "rule", "enable"], ["select"]):

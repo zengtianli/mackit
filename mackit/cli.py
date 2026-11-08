@@ -79,7 +79,7 @@ def bundled_cli():
  exe=Path(sys.executable).resolve()
  return exe if getattr(sys,"frozen",False) and ".app/Contents/" in str(exe) else None
 def bundle_build():
- """CFBundleVersion of the App this command ships in (what its 配置与更新 window shows); "" from a source checkout."""
+ """CFBundleVersion of the App this command ships in (what its 设置… window shows); "" from a source checkout."""
  exe=bundled_cli();app=next((p for p in exe.parents if p.suffix==".app"),None) if exe else None
  try:return str(plistlib.loads((app/"Contents/Info.plist").read_bytes()).get("CFBundleVersion","")) if app else ""
  except (OSError,ValueError,TypeError,AttributeError):return ""
@@ -582,7 +582,7 @@ def status_command(args,home,payload):
  value["commandLink"]=command_link(home)
  print(json.dumps(value,ensure_ascii=False,indent=2))
 
-# `config …`, `update check` and `update install` are the items of the App's 配置与更新… window. They belong to the App
+# `config …`, `update check` and `update install` are the items of the App's 设置… window. They belong to the App
 # itself (its preference domain, its version, its release channel, the bundle on disk), so the App executable runs
 # them: the shared command layer macos/Sources/AppLifecycleCLI.swift, entered in MacKitMain.main before any window
 # exists (Lifecycle.command). This command only forwards. The shared layer waits at most 30 seconds for one sync pass
@@ -597,7 +597,7 @@ LIFECYCLE_INSTALL_SECONDS=30+330+20+330+40
 # tests/test_lifecycle_cli.py looks each of them up in what the compiled App prints for `config --help`.
 LIFECYCLE_READS=(
  "  config status              「使用 iCloud 记住配置」开关、开关下面那句同步状态、当前可迁移的配置项、App 是否在运行（只读）",
- "  update check               检查更新：当前版本、此渠道最新版本、有没有新版、怎么升级（不改配置或安装；记录本机检查结果；私有渠道读 iCloud Drive 里的发行记录，公开渠道联网读发行记录）")
+ "  update check               检查更新：当前版本、此渠道最新版本、有没有新版、怎么升级（只读：不改配置、不安装、不记录检查结果；私有渠道读 iCloud Drive 里的发行记录，公开渠道联网读发行记录）")
 LIFECYCLE_WRITES=(
  "  config export -o <file>        导出配置：与窗口「导出配置…」同一份文件；不改设置，只写你指定的那个文件（--force 覆盖；-o - 输出到标准输出，不写文件）",
  "  config import <file> --yes     导入配置：先备份原配置再覆盖，与窗口「导入配置…」相同",
@@ -692,10 +692,10 @@ class Parser(argparse.ArgumentParser):
   if Parser.json_errors:print(json.dumps({"ok":False,"error":{"code":"usage","message":message} if Parser.coded else "usage: "+message},ensure_ascii=False))
   super().error(message)
 HELP_EPILOG="""\
-查询命令 Query commands (update check records local history):
+查询命令 Query commands (update check is read-only; only the window's check is recorded):
   status · plan · doctor · deps (without --install) · keys · file list · file read · window status ·
   karabiner status · karabiner rule list · karabiner rule show · edit (no id, or --print) · apps list
-  From the App's 配置与更新… window (the App itself answers; shapes and codes: mackit config --help):
+  From the App's 设置… window (the App itself answers; shapes and codes: mackit config --help):
 @LIFECYCLE_READS@
 写命令 Write commands:
   prepare · select · apply · restore · link · deps --install · file write ·
@@ -703,7 +703,7 @@ HELP_EPILOG="""\
   karabiner rule add|remove|enable|disable · karabiner reload · action · update · apps language set|office|restore
   Saves check a digest (window status / file read / karabiner rule list --json), keep a copy of what
   they replace, and print where it is. apply and restore are one recorded transaction each.
-  From the App's 配置与更新… window (sync, import and update install need --yes; import backs up what
+  From the App's 设置… window (sync, import and update install need --yes; import backs up what
   it replaces; update install replaces MacKit.app itself and can take minutes: --dry-run first):
 @LIFECYCLE_WRITES@
 
@@ -764,7 +764,7 @@ HELP_EPILOG="""\
   discard an unsaved draft, and the unsaved-changes prompt on quit (commands hold no draft)
   the 操作进行中 prompt when quitting during an operation (a command runs to its own exit)
   the progress bar and the success / error banners (a command prints its result and exit code)
-  menu 配置与更新… (opens that window; its items are config … and update check / update install above)
+  menu 设置… (opens that window; its items are config … and update check / update install above)
 
 Without --home, commands act on this Mac and its recorded configuration source. Try writes on a
 sandbox first: mackit --home /tmp/demo prepare
@@ -875,7 +875,7 @@ def run(argv,payload):
  s=subs.add_parser("action",help="Run an optional action configured in ~/.config/mackit/actions.json");s.add_argument("name");s.add_argument("args",nargs=argparse.REMAINDER)
  subs.add_parser("update",help="git pull --ff-only a clean source checkout; update check asks the App's release channel for a newer version (read-only); update install --yes upgrades the installed App to it",
   epilog="mackit update check [--json] is answered by the App: current and latest version, whether there is a newer one, how to upgrade. mackit update install --yes [--dry-run] [--json] is the window's 升级到新版…: it verifies the release and its signature, replaces MacKit.app (a running one quits first and is reopened), keeps the configuration and rolls back when the replacement fails. See mackit config --help.")
- s=subs.add_parser("config",help="The App's 配置与更新… window as commands: status (with the sync status sentence), export, import, sync on|off (answered by the App; mackit config --help)")
+ s=subs.add_parser("config",help="The App's 设置… window as commands: status (with the sync status sentence), export, import, sync on|off (answered by the App; mackit config --help)")
  s.add_argument("words",nargs=argparse.REMAINDER)
  subs.add_parser("gui")  # the App's stdin JSON bridge; deliberately not listed
  args=parser.parse_args(argv);home=args.home.expanduser().absolute()
