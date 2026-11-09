@@ -14,7 +14,7 @@
   ],
   "external_dependencies_missing": 0,
   "bundle": {
-    "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+    "app": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-0/build/local/app/MacKit.app",
     "engine": "Contents/Resources/core/bin/mackit",
     "checks": [
       "version_matches_VERSION",

@@ -1,6 +1,6 @@
 """Assemble from the public source archive and the frozen, relocatable engine."""
 from pathlib import Path
-import os, plistlib, shutil, tarfile, subprocess
+import os, plistlib, shutil, tarfile, subprocess, sys
 ROOT=Path(__file__).resolve().parents[1]
 version=(ROOT/"VERSION").read_text().strip()
 # MACKIT_APP_DIR / MACKIT_RELEASE_DIR: set by build-app.sh --local so a development build never touches dist/releases.
@@ -32,7 +32,7 @@ libpython=next((core/"bin/_internal").glob("libpython*.dylib"))
 subprocess.run(["strip","-x",str(libpython)],check=True)
 identity=os.environ.get("MACKIT_SIGN_IDENTITY","-")
 if identity!="-":subprocess.run(["codesign","--force","--options","runtime","--timestamp","--sign",identity,str(libpython)],check=True)
-python_license=subprocess.check_output([str(ROOT/"build/app-venv/bin/python"),"-c","import sys;from pathlib import Path;print(Path(sys.base_prefix)/'lib/python3.12/LICENSE.txt')"],text=True).strip()
+python_license=subprocess.check_output([sys.executable,"-c","import sys;from pathlib import Path;print(Path(sys.base_prefix)/f'lib/python{sys.version_info.major}.{sys.version_info.minor}/LICENSE.txt')"],text=True).strip()
 shutil.copy2(python_license,resources/"Python-LICENSE.txt")
 plist=plistlib.loads((ROOT/"macos/Info.plist").read_text().replace("__VERSION__",version).encode())
 # A local acceptance build can retain the public semantic version without replacing its release assets.

@@ -3,8 +3,7 @@
 从 GitHub 克隆完整源码，使用 macOS、Xcode/Command Line Tools 和 uv。App 原生界面使用 SwiftUI；内置 CLI 使用 PyInstaller 打包。发布的 arm64 版本在 Apple Silicon 构建。
 
 ```sh
-uv venv --python 3.12 build/app-venv
-uv pip install --python build/app-venv/bin/python pyinstaller==6.22.0
+# 构建入口自动准备 build/app-venv（Python 3.12、PyInstaller 6.22.0），含 Chapter APFS 副本。
 python3 -m unittest discover -s tests -v
 bash scripts/build-app.sh --local   # 开发构建：build/local/app/MacKit.app，不改 dist/releases
 bash scripts/build-app.sh           # 发行构建

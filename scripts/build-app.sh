@@ -19,8 +19,18 @@ if [ -f "$HOME/Dev/tools/dev/lib/tools/macapp/xcode_env.sh" ]; then
   xcode_env_use macosx
 fi
 PYTHON="${MACKIT_BUILD_PYTHON:-$MACKIT_DIR/build/app-venv/bin/python}"
+if [ -z "${MACKIT_BUILD_PYTHON:-}" ]; then
+  # Chapter's APFS source copies omit gitignored build environments. Prepare
+  # the same pinned toolchain as a fresh checkout, using uv's shared cache.
+  if [ ! -x "$PYTHON" ]; then
+    uv venv --python 3.12 "$MACKIT_DIR/build/app-venv"
+  fi
+  if ! "$PYTHON" -c 'import PyInstaller; assert PyInstaller.__version__ == "6.22.0"' >/dev/null 2>&1; then
+    uv pip install --python "$PYTHON" pyinstaller==6.22.0
+  fi
+fi
 if [ ! -x "$PYTHON" ]; then
-  echo 'Create the build environment first: uv venv --python 3.12 build/app-venv && uv pip install --python build/app-venv/bin/python pyinstaller==6.22.0' >&2
+  echo "Build interpreter is not executable: $PYTHON" >&2
   exit 1
 fi
 VERSION="$(cat VERSION)"

@@ -49,6 +49,15 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def next_build(build):
+    """Advance an integer or dotted build for the isolated update fixture only."""
+    parts = build.split('.')
+    if not all(part.isascii() and part.isdigit() for part in parts):
+        raise ValueError(f'Unsupported fixture build: {build!r}')
+    parts[-1] = str(int(parts[-1]) + 1)
+    return '.'.join(parts)
+
+
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
@@ -243,7 +252,7 @@ def main():
         # A genuine local asset/digest, for check and dry-run only; it is never downloaded or installed.
         asset = feed.parent / 'fixture.txt'
         asset.write_text('Product basics check-only release fixture\n')
-        fixture_release = {'version': installed['version'], 'build': str(int(installed['build']) + 1), 'bundle_id': suite,
+        fixture_release = {'version': installed['version'], 'build': next_build(installed['build']), 'bundle_id': suite,
                            'channel': 'isolated', 'filename': asset.name, 'sha256': sha(asset), 'size_bytes': asset.stat().st_size}
         write(feed, fixture_release)
         call('updates', 'test_feed_update_and_get_entry', ['update', 'check'],
