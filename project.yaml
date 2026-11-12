@@ -210,6 +210,8 @@ sop:
   capture: ~/Dev/.venv/bin/python scripts/capture-media.py  # 离屏重录 App 截图（窗口在所有屏幕之外、不激活）；装机版本≠VERSION 时 exit 75
   # 验收测当前源码候选包（契约 ~/Apps/chapter/docs/PRD-foundation-20261019.md R1）：build-app.sh --local 只构建不装机、
   # 每次重出 build/local/app/MacKit.app（不碰 dist/releases）；回执由 Chapter 引擎写，验收脚本经 SOP_INSTALLED_APP 拿到被测包。
+  # 本机直装：按当前源码构建、写构建回执并装进 /Applications（Developer ID 签名，不公证）；给别人的包走 appship。
+  install: bash scripts/install-local.sh
   candidate:
     build: bash scripts/build-app.sh --local
     app: build/local/app/MacKit.app
