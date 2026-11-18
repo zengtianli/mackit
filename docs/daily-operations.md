@@ -160,3 +160,7 @@ Launch Essential Apps 读这份清单：Ghostty、Finder、WeChat、Raycast、BL
 - Raycast 自身配置（脚本目录、热键、别名、扩展）在加密库里，未迁：Air 上 Export Settings & Data 导出，Mini 上 Import Settings & Data 导入；脚本目录是 `~/Dev/tools/raycast/commands`。
 - 同日扩成整机比对（应用、菜单栏、Homebrew、系统偏好、命令入口、自启项），结果、已处理项和待本人事项见 `~/mac-pair/tasks/mini-parity-20261010/output/report.md`。清单里新增“菜单栏常驻”一段（LiteGauge、Clip、Sift、MonitorControl）。
 - 23:40 收口：Mini 装上与 Air 等价的免密规则（`/etc/sudoers.d/` 三份，原稿在 mac-pair 任务目录 `input/sudoers/`）；截图取字两台原用 TextSniper，Mini 改用开源 TRex（⌥⇧C）；两台 zsh-z 换成上游修复版。同一台机器不要同时跑两个 `brew install`，会互相删包。
+
+## 未解决：BLEUnlock 锁屏后不自动填密码（2026-10-03，Air）
+
+本人报：普通锁屏或睡眠唤醒后，BLEUnlock 不再自动填密码解锁（以前正常）。当时已排除：辅助功能授权仍是允许、自动解锁开关没关、钥匙串里的密码条目还在、授权记录与当前程序签名一致；日志里的蓝牙信号读取警告从源码看可能是程序自己的兼容处理，不能当根因。没查完的是蓝牙实际连接状态和钥匙串读取授权，根因未定、没有改任何设置。Mini 上的 BLEUnlock 配对与蓝牙权限也还待本人操作（见上节）。
