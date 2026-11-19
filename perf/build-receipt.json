@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-12T16:46:49+08:00",
+  "built_at": "2026-11-19T14:34:54+08:00",
   "artifact": {
     "bundle_id": "cyou.tianli.mackit",
     "version": "0.3.7",
-    "build": "2026111200",
+    "build": "2026111822",
     "executable": "Contents/MacOS/MacKit",
-    "sha256": "24c8849a2515f91be70d989c2c2d91aad1c8fe70f048e3a489acf5398d1f4e77",
+    "sha256": "f4239603802e4864cc244566ec038032162ec2b2731947c1da06609c821039f5",
     "icon": {
       "path": "Contents/Resources/AppIcon.icns",
       "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
@@ -90,9 +90,9 @@
       "scripts/assemble-app.py": "5d4289a5b19511672966a785e6ef9f583d055624bc751fe9580a854557852729",
       "scripts/localization_resources.py": "e4bf12cab82753cbadefd5695de61138ca7601b690b5cdf8a1c3c8e1ddf404de"
     },
-    "commit": "32df01ca3858db3579594fddd7928e20e0029829",
+    "commit": "4321ac4be94ec04750380bb35534ce8736453d6a",
     "dirty_scope": "组件当前 Git 工作树；跨仓/软链输入的实际内容由 sha256 核验",
     "dirty": false
   },
-  "build_command_sha256": "7c5690bfe74b627093f2218256692d68f773314d24fe877916b90c6e0abc1a84"
+  "build_command_sha256": "ffd101f49833951aba4e25e71489c0176c06362f6eb76e805827b25dd8c83dce"
 }

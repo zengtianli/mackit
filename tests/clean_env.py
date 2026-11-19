@@ -10,8 +10,8 @@ CFFIXED_USER_HOME 都指过去：没有本人的 ~/.config、~/.local/share/mack
   1. 第一次打开：包内引擎与 VERSION 一致；App 首屏那一调（gui snapshot）说没装过、预设 developer、14 个组件、快捷键表有内容、
      配置源将放在她的 ~/.local/share/mackit；status 同样说没装过、没有命令链接；不准备配置源也能预览（plan 读包里那份，
      source_ready=false）；这几条读命令一个文件都不写。「设置…」那组（mackit config status）：iCloud 记住配置默认关、没设过。
-  2. 检查更新（mackit update check，App 主程序答，不起窗口）：读 GitHub zengtianli/mackit 的 Releases；读到要说当前与最新版本，
-     读不到给“检查未完成：原因”。另在断网的一步（共享 offline: true）再跑一次，读不到那条路每次都走到、几秒内返回。
+  2. 检查更新（mackit update check，App 主程序答，不起窗口）：读 GitHub zengtianli/mackit 的 Releases；读到要说当前与最新版本
+     （标签 v0.3.7 不带 build：同版本要说“已是最新”，不写 (0)），读不到给“检查未完成：原因”（原因是中文人话）。另在断网的一步（共享 offline: true）再跑一次，读不到那条路每次都走到、几秒内返回。
   3. 预览：mackit prepare 从包里那份建配置源（她的 ~/.local/share/mackit），App 的「预览配置变化」（gui preview）给出计划、
      确认令牌与各软件是否已装；plan 的每个目标都在她家目录里；select、keys、deps --json、file list、doctor 照常答。
   4. 安装与使用：按预览令牌 apply（developer 预设，不含 Karabiner/Hammerspoon/yabai，不碰正在跑的服务）→ status 说已装、
@@ -19,7 +19,8 @@ CFFIXED_USER_HOME 都指过去：没有本人的 ~/.config、~/.local/share/mack
      读配置文件、写一份她自己的 local.zsh（file write 带摘要校验）再读回。
   5. 恢复：mackit restore 撤掉这次安装，链接都不在了，她写的 local.zsh 留着（恢复只撤安装，不删她的覆盖）。
   6. 离屏自检（offscreen：只这一步放开窗口服务器，activation policy prohibited，不出窗口、不抢焦点）：主程序 --ui-self-test
-     在一次性演示目录里跑真实界面与引擎，六页离屏截图、预设、搜索、预览、文件草稿、窗口设置、应用语言批改与恢复。
+     在一次性演示目录里跑真实界面与引擎，六页离屏截图、预设、搜索、预览、文件草稿、窗口设置、应用语言批改与恢复；
+     演示目录里的假 Office 包（真实微软包名）一个都没登记进这台 Mac 的 LaunchServices（ui.demo_apps_not_registered）。
 结果写 build/clean-env/report.json（build 是 build.noindex 的链接）；有一步不对退出码 1。
 
     cd ~/Apps/mackit && python3 tests/clean_env.py [--app build/local/app/MacKit.app] [--keep]
@@ -86,16 +87,22 @@ def under(path, root) -> bool:
 def check_update(ce, name: str, got: dict):
     got = got or {}
     if got.get("ok"):
-        ok = bool((got.get("latest") or {}).get("version")) and bool(got.get("state") or got.get("message"))
+        latest = got.get("latest") or {}
+        ok = bool(latest.get("version")) and bool(got.get("state") or got.get("message"))
+        # GitHub 标签 v0.3.7 不带 build（读回 "0"）：同版本要说“已是最新”，不能说“本机比渠道新”、也不写 (0)
+        if latest.get("version") == (got.get("current") or {}).get("version"):
+            ok = ok and got.get("state") == "up_to_date" and "(0)" not in str(got.get("message"))
         ce.check(f"{name}.read_release", ok, json.dumps({k: got.get(k) for k in ("state", "message", "current", "latest")},
                                                        ensure_ascii=False, default=str)[:600])
     else:
         error = got.get("error") or {}
         message = str(error.get("message") if isinstance(error, dict) else error)
         reason = message.split("：", 1)[-1].strip()
-        ok = isinstance(error, dict) and error.get("code") == "check_incomplete" and len(reason) >= 4 and "Traceback" not in message
+        # 原因是人话（中文），系统原话只放 detail
+        plain = any("\u4e00" <= ch <= "\u9fff" for ch in reason)
+        ok = isinstance(error, dict) and error.get("code") == "check_incomplete" and len(reason) >= 4 and plain and "Traceback" not in message
         ce.check(f"{name}.unreachable_says_why", ok, json.dumps(error, ensure_ascii=False)[:600])
-    ce.notes.setdefault("update", {})[name] = {k: got.get(k) for k in ("ok", "state", "message", "error", "latest")}
+    ce.notes.setdefault("update", {})[name] = {k: got.get(k) for k in ("ok", "state", "message", "error", "latest", "detail")}
 
 
 def steps(ce):
@@ -185,6 +192,14 @@ def steps(ce):
     ui = ce.run({"name": "ui.self_test_offscreen", "run": ["{exe}", "--ui-self-test", "--demo-home", str(demo)],
                  "env": {"SOP_OUT_DIR": str(shots)}, "offscreen": True, "timeout": 180,
                  "expect": {"ok": True, "screenshots": {"$len_ge": 6}, "checks.never_visible_or_key": True}})
+    # 演示目录里的假 Word/Excel/PowerPoint 用真实微软包名：App 不能把它们登记进这台 Mac 的 LaunchServices
+    # （退出时共享原版会把临时目录里的登记全注销再核 launchservices.clean；这里核的是 App 自己根本没登记）
+    import clean_env as shared
+    try:
+        registered = shared.ls_registered_under([demo])
+        ce.check("ui.demo_apps_not_registered", not registered, "、".join(registered[:3]))
+    except Exception as e:  # 读不了登记表也判失败，不当“没登记”
+        ce.check("ui.demo_apps_not_registered", False, f"读不了 LaunchServices 登记，判不了：{e}")
     failed = sorted(k for k, v in ((ui or {}).get("checks") or {}).items() if not v)
     ce.notes["ui_self_test"] = {"checks": len((ui or {}).get("checks") or {}), "failed": failed, "language": (ui or {}).get("language"),
                                 "error": (ui or {}).get("error") or None}
