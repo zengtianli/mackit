@@ -1,6 +1,7 @@
 import AppKit
 import Darwin
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ApplicationLanguage: Decodable, Identifiable { let id: String; let label: String }
 struct ApplicationRow: Decodable, Identifiable {
@@ -90,6 +91,13 @@ struct ApplicationSettingsPage: View {
     private var rows: [ApplicationRow] { (model.applications?.apps ?? []).filter { $0.matches(query) } }
     private var office: [ApplicationRow] { (model.applications?.apps ?? []).filter(\.office) }
     private func copy(_ key: String, _ fallback: String) -> String { L10n.text(model.applications?.copy[key] ?? fallback) }
+    /// Asking LaunchServices for a bundle's icon registers that bundle on this Mac. Apps found in an isolated home (the
+    /// self-test's demo folder, a clean-environment run) are not this Mac's apps: they get the generic app icon, so the
+    /// demo's Word/Excel/PowerPoint, which carry Microsoft's real bundle ids, never land in the owner's LaunchServices
+    /// (2026-11-18: every self-test left three such entries behind).
+    private func icon(_ row: ApplicationRow) -> NSImage {
+        model.applications?.isolated == true ? NSWorkspace.shared.icon(for:.applicationBundle) : NSWorkspace.shared.icon(forFile:row.path)
+    }
     var body: some View {
         VStack(alignment:.leading, spacing:18) {
             VStack(alignment:.leading, spacing:8) {
@@ -125,7 +133,7 @@ struct ApplicationSettingsPage: View {
                     LazyVStack(spacing:10) {
                         ForEach(rows) { row in
                             HStack(alignment:.center, spacing:14) {
-                                Image(nsImage:NSWorkspace.shared.icon(forFile:row.path)).resizable().frame(width:36,height:36).accessibilityHidden(true)
+                                Image(nsImage:icon(row)).resizable().frame(width:36,height:36).accessibilityHidden(true)
                                 VStack(alignment:.leading, spacing:5) {
                                     Text(row.name).font(.headline)
                                     Label(L10n.text(row.status), systemImage:row.running ? "clock" : row.selected == "system" ? "globe" : "checkmark.circle.fill")
