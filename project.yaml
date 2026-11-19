@@ -28,7 +28,7 @@ sop:
     model_key:
       not_applicable: 没有模型或助手功能，不用密钥
     updates: GitHub Releases zengtianli/mackit（核过：v0.3.7，2026-10-16，DMG、ZIP、源码包与 SHA256SUMS）；App 里“检查更新…”就读它
-    clean_env: Chapter 验收记录 perf/acceptance/functionality.json（2026-11-09 通过：隔离 --home 空目录里命令行规划、安装、状态、恢复与界面预览、应用、编辑）；没在空家目录从装到用整装走过
+    clean_env: python3 tests/clean_env.py（共享 clean_env.py 原生模式：候选包 build/local/app/MacKit.app 拷进临时目录只跑拷贝，空家目录、系统 PATH、不带本人环境变量，沙箱拦本人家目录、偏好、钥匙串、登录项、窗口服务器；跑包里冻结的引擎 core/bin/mackit，不带 --home＝她自己的家目录：第一次打开 App 首屏那一调 gui snapshot 与 status 说没装过、plan 不准备配置源也能预览、读命令一个文件不写、config status 同步默认关 → update check 读 GitHub zengtianli/mackit Releases，断网一步给“检查未完成：原因”、不卡住 → prepare 在她的 ~/.local/share/mackit 建配置源、App 的 gui preview 给计划与令牌、select、keys、deps --json 只读、file list、doctor → 按令牌 apply developer 预设（不装软件、不碰 Karabiner/yabai 等系统服务）→ status 已装、链接指向她的配置源、~/.local/bin/mackit 指包内命令、读配置、写她自己的 local.zsh → restore 撤掉安装、她的覆盖留着 → 离屏 --ui-self-test 真实界面与引擎 46 项；记录 build/clean-env/report.json，2026-11-18 候选 0.3.7 (2026111200，回执 perf/build-receipt.json 绑 32df01c、与现提交源码一致) 42 项全过；Chapter 隔离验收 perf/acceptance/functionality.json 照旧）
     guide:
       not_applicable: 打开即用的小工具：左栏各页就是流程（安装配置 → 预览 → 应用），README 有中英步骤；本人 2026-11-18 选小工具不加首次引导
   account:
