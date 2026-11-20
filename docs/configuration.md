@@ -6,7 +6,8 @@ MacKit links native component sources into the usual application locations. `mac
 
 | File under ~/.config/mackit | Purpose |
 |---|---|
-| local.zsh | private shell environment and workflows, loaded before final standard aliases and keymaps |
+| environment.zsh | private environment for every shell that reads zshrc, interactive or not: variables, PATH, the few wrappers a tool must also get |
+| local.zsh | private aliases, functions and workflows for interactive shells only, loaded before final standard aliases and keymaps |
 | keymaps.zsh | explicit final local shell key override |
 | local.lua | final Neovim override after plugins and standard keymaps |
 | hammerspoon.lua | Lua table of local Hammerspoon preferences and optional command paths |
@@ -15,6 +16,8 @@ MacKit links native component sources into the usual application locations. `mac
 | actions.json | named argv arrays for optional external document actions |
 | paths.json | optional local OCR module path |
 | karabiner-device-settings.json | local devices and machine_specific overrides merged during apply |
+
+A shell that reads `~/.zshrc` without being interactive — a coding agent taking its shell snapshot (Claude Code sources the file once per session and replays every alias, function and option before each command), a script, a launchd job — gets `components/zsh/environment.zsh` and your `environment.zsh`, then stops. Plugins, aliases, key bindings and interactive options load for interactive shells only, so standard commands keep their standard meaning for tools. Put what a tool also needs in `environment.zsh` and everything you type by hand in `local.zsh`.
 
 `hammerspoon.lua` returns a table whose keys override the portable defaults. Optional system behavior stays off unless enabled there: `return {ac_awake=true}` keeps the Mac awake while it is on AC power (`sudo -n pmset -a disablesleep 1`, restored to `0` on battery; a manual change holds until the next plug or unplug). It needs a passwordless sudo rule for `/usr/bin/pmset`; without one Hammerspoon logs the failure and sleep settings stay unchanged.
 

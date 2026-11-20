@@ -1,16 +1,33 @@
-# MacKit shell entry: plugins -> options/actions -> private additions -> keys.
+# MacKit shell entry.
+#   every shell:        environment (PATH, editor) -> private environment
+#   interactive shells: plugins -> options/actions -> private additions -> aliases -> keys
 # MACKIT_ROOT is set by the installer-generated ~/.zshrc.
+typeset -g MACKIT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/mackit"
+typeset -g MACKIT_PROFILE="${MACKIT_PROFILE:-developer}"
+[[ -r "$MACKIT_CONFIG/profile.zsh" ]] && source "$MACKIT_CONFIG/profile.zsh"
+source "$MACKIT_ROOT/components/zsh/environment.zsh"
+[[ -r "$MACKIT_CONFIG/environment.zsh" ]] && source "$MACKIT_CONFIG/environment.zsh"
+
+# A shell that reads this file without being interactive is a tool, not a person: a coding
+# agent taking its shell snapshot (Claude Code sources ~/.zshrc once per session and replays
+# every alias, function and option it found before each command), a script, a launchd job.
+# It gets the environment above and nothing else. Aliases, plugin functions and interactive
+# options change what standard commands mean there (`ps` aliased to another tool, `>` under
+# NO_CLOBBER, `HEAD^` under EXTENDED_GLOB) and the caller cannot see why.
+[[ -o interactive ]] || return 0
+
 # A terminal started from inside a Claude Code session (`open` hands the app the
 # caller's environment) passes that session's markers to every tab: Claude then
 # runs as a child session and saves no transcript, and git gets a no-op editor.
-# Keep them only when a Claude process really is an ancestor of this shell.
+# Keep them only when a Claude process really is an ancestor of this shell. Its
+# executable is ~/.local/share/claude/versions/<version>, so match the path too.
 if [[ -n ${CLAUDECODE-}${CLAUDE_CODE_CHILD_SESSION-} ]]; then
   () {
     local pid=$PPID ppid comm
     while (( pid > 1 )); do
       (( pid == ${CLAUDE_PID:-0} )) && return
-      read -r ppid comm <<<"$(ps -o ppid=,comm= -p $pid 2>/dev/null)"
-      [[ ${comm:t} == claude ]] && return
+      read -r ppid comm <<<"$(/bin/ps -o ppid=,comm= -p $pid 2>/dev/null)"
+      [[ ${comm:t} == claude || $comm == */claude/versions/* ]] && return
       pid=${ppid:-0}
     done
     unset CLAUDECODE CLAUDE_PID AI_AGENT NoDefaultCurrentDirectoryInExePath COREPACK_ENABLE_AUTO_PIN \
@@ -18,9 +35,6 @@ if [[ -n ${CLAUDECODE-}${CLAUDE_CODE_CHILD_SESSION-} ]]; then
     [[ ${GIT_EDITOR-} == true ]] && unset GIT_EDITOR
   }
 fi
-typeset -g MACKIT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/mackit"
-typeset -g MACKIT_PROFILE="${MACKIT_PROFILE:-developer}"
-[[ -r "$MACKIT_CONFIG/profile.zsh" ]] && source "$MACKIT_CONFIG/profile.zsh"
 if [[ -r "${ZIM_HOME:-$HOME/.zim}/init.zsh" ]]; then
   source "${ZIM_HOME:-$HOME/.zim}/init.zsh"
 else

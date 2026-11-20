@@ -34,6 +34,24 @@ vim.cmd("qa!")
    self.assertIn("beginning-of-line",r.stdout)
    self.assertIn("components/nvim/lua/config/keymaps.lua",r.stdout)
    self.assertNotIn("no such file",r.stderr)
+ def test_noninteractive_shell_gets_environment_only(self):
+  # A coding agent's shell snapshot, a script or a launchd job sources ~/.zshrc without being interactive:
+  # it gets PATH, editor and the private environment, and none of the aliases, widgets or interactive options.
+  with tempfile.TemporaryDirectory() as t:
+   subprocess.run([str(ROOT/"bin/mackit"),"--home",t,"apply","--components","zsh"],check=True,capture_output=True)
+   config=Path(t)/".config/mackit";config.mkdir(parents=True,exist_ok=True)
+   (config/"environment.zsh").write_text("export MACKIT_TEST_ENV=seen\n")
+   (config/"local.zsh").write_text("alias ps=echo\n")
+   env={"HOME":t,"ZDOTDIR":t,"MACKIT_PROFILE":"developer","PATH":"/usr/bin:/bin","TERM":"xterm-256color","LANG":"en_US.UTF-8"}
+   probe='source ~/.zshrc; print -r -- "$MACKIT_TEST_ENV|${+aliases[ps]}|${+aliases[ll]}|${+functions[_mackit_file]}|$EDITOR|$path[1]"; setopt'
+   r=subprocess.run(["zsh","-c",probe],env=env,text=True,capture_output=True,timeout=20)
+   self.assertEqual(r.returncode,0,r.stderr)
+   first,_,options=r.stdout.partition("\n")
+   self.assertEqual(first,f"seen|0|0|0|nvim|{t}/.local/bin")
+   for option in ("autocd","sharehistory","noclobber","extendedglob"):self.assertNotIn(option,options)
+   # The same home, interactive: the private alias and the widgets are there.
+   r=subprocess.run(["zsh","-ic",'print -r -- "$MACKIT_TEST_ENV|${+aliases[ps]}|${+functions[_mackit_file]}"'],env=env,text=True,capture_output=True,timeout=20)
+   self.assertIn("seen|1|1",r.stdout,r.stderr)
  def karabiner_manipulators(self):
   data=json.loads((ROOT/"components/karabiner/karabiner.json").read_text())
   return [m for p in data["profiles"] for r in p["complex_modifications"]["rules"] if r.get("enabled",True) for m in r["manipulators"]]
