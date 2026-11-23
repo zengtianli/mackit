@@ -2,9 +2,9 @@
   "version": "0.3.7",
   "artifact": {
     "version": "0.3.7",
-    "build": "2026111822",
+    "build": "2026112304",
     "bundle_id": "cyou.tianli.mackit",
-    "sha256": "f4239603802e4864cc244566ec038032162ec2b2731947c1da06609c821039f5"
+    "sha256": "3acb136f9b77af09383e159efcfeec4afb2112ab40541269d6488fc77c8c8b1b"
   },
   "build_receipt": "/Users/tianli/Apps/mackit/perf/build-receipt.json",
   "installed_app": "/Applications/MacKit.app",
