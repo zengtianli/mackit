@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-19T14:34:54+08:00",
+  "built_at": "2026-11-23T20:59:06+08:00",
   "artifact": {
     "bundle_id": "cyou.tianli.mackit",
     "version": "0.3.7",
-    "build": "2026111822",
+    "build": "2026112304",
     "executable": "Contents/MacOS/MacKit",
-    "sha256": "f4239603802e4864cc244566ec038032162ec2b2731947c1da06609c821039f5",
+    "sha256": "3acb136f9b77af09383e159efcfeec4afb2112ab40541269d6488fc77c8c8b1b",
     "icon": {
       "path": "Contents/Resources/AppIcon.icns",
       "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
@@ -15,6 +15,7 @@
   "source": {
     "input_globs": [
       "macos/Info.plist",
+      "macos/LidBar",
       "macos/Resources",
       "macos/Sources",
       "mackit/**/*.py",
@@ -56,17 +57,18 @@
       "scripts/assemble-app.py",
       "scripts/localization_resources.py"
     ],
-    "sha256": "e2aa33660c2cdfd62c1f4724d5d136cc1cf9f557bbd8eb27f7f53269839d729a",
-    "file_count": 30,
+    "sha256": "ff0cf04d548e40d698dd2127d9172df6d281e590b31efea310d81ea665a8952e",
+    "file_count": 31,
     "files": {
       "macos/Info.plist": "46a3fd9a7faf6f27d57068bc3526ae6b8498eacd42e99632bae21f4f7006ab07",
       "mackit/window.py": "3225519a84c4782bfae47a05c549a41b716039ab2eb42246feb877d07dfe117f",
       "mackit/karabiner.py": "7fb51e92d078d3b98204f702c8bd0f567e6540004b31cbf254456ae764987739",
       "mackit/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
-      "mackit/cli.py": "acde3e893329a2559fd6c2f52cb0dc9012030e24da96a87b56cfcc7889796910",
+      "mackit/cli.py": "d791aaef3d7b810e4df5c2bb8a6f4239c87c2486da53a24ef65a21964ee90c9c",
       "mackit/localkeys.py": "9ed732020c86ca9deb4190c90a091b6ca8d50a5ce2c47b95031e34eb28719374",
       "mackit/gui.py": "42fc15e37b32f925a413dd9d1a742441def94f5a45bcea90da8d6cc2c3f11abf",
       "mackit/application_settings.py": "d684369d8a7038ad58560dcc11b7620a85aafdba7cc89d1708ca7999d7ba10a3",
+      "mackit/lid.py": "ed821662bc479f702a4a5226a4af968c9adf716e5429fd2dd740fb6d0adc758e",
       "bin/mackit": "a99e4ed373b8ecbce25b121c9e7db195277b1555211041e1d15727c77d73ed5b",
       "profiles/developer.json": "80d926a8e00985d9dce81d2d3cba4d4bbf3b472cbec348e9f852b7abab470ff4",
       "profiles/tianli.json": "2b5df26ece0f5976c91e9b13be0800e7b9829de2bc74039d687ed3a00f94cf88",
@@ -85,14 +87,14 @@
       "LICENSE": "32d956a78128aab2c92a84743d0762ad9ae831597a6099796526af7232dc25ad",
       "THIRD_PARTY.md": "d80a0f2dbdc2df240bd8f337a12ab78741ce42800cc332c231567d9e78e38beb",
       "install.sh": "f1171c9bd8a1e3324ad375fb4aa2e697bfb6bbf6372f50bf2bf762890d1f7a1e",
-      "scripts/build-app.sh": "c635ba76018bf5b66e416fe3b21f44a8c7edb9217c681f49a01c2ca702f155ab",
+      "scripts/build-app.sh": "cc49577fddd458017acb454967c874df51e85b0f887035debb8d022c0a802836",
       "scripts/build-release.py": "edb3998fd63f8ac11a8d391f980fb52d16c3dc1625485ed87a44cd8d0b2303af",
-      "scripts/assemble-app.py": "5d4289a5b19511672966a785e6ef9f583d055624bc751fe9580a854557852729",
+      "scripts/assemble-app.py": "829b2c5661ebf46ecc885fcbe475efd15c4b037fb0a007347898c88085207d9d",
       "scripts/localization_resources.py": "e4bf12cab82753cbadefd5695de61138ca7601b690b5cdf8a1c3c8e1ddf404de"
     },
-    "commit": "4321ac4be94ec04750380bb35534ce8736453d6a",
+    "commit": "f2f4ca8822423aeb993681de089027126207bbb7",
     "dirty_scope": "组件当前 Git 工作树；跨仓/软链输入的实际内容由 sha256 核验",
     "dirty": false
   },
-  "build_command_sha256": "ffd101f49833951aba4e25e71489c0176c06362f6eb76e805827b25dd8c83dce"
+  "build_command_sha256": "630449a0e1b4aef2139fe4d11979a41039a61f57bf3fe0a54e6156af32e7c342"
 }
