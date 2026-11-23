@@ -13,6 +13,9 @@ from pathlib import Path
 PMSET = "/usr/bin/pmset"
 LAUNCHCTL = "/bin/launchctl"
 LABEL = "cyou.tianli.mackit.lid"
+# Posted after every switch (notifyutil -p): the icon refreshes at once. powerd writes its plist late and not every
+# time (11-23: seconds later, two quick switches in one write), so the plist watch only catches other tools, late.
+NOTIFY = "cyou.tianli.mackit.lid"
 HELPER = "Contents/Helpers/MacKit Lid.app/Contents/MacOS/MacKitLid"
 INSTALLED_APP = Path("/Applications/MacKit.app")
 SUDO_RULE = "%admin ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1"
@@ -57,6 +60,7 @@ def set_awake(home, on):
     r = _run(["/usr/bin/sudo", "-n", PMSET, "-a", "disablesleep", "1" if on else "0"])
     if r.returncode != 0:
         raise LidError("sudo_required", SUDO_HINT)
+    _run(["/usr/bin/notifyutil", "-p", NOTIFY])
     return state()
 
 

@@ -3,13 +3,16 @@
 //
 // Reads pmset -g and IOKit's power sources itself. Switching goes through the App's own engine
 // (`mackit lid on|off --json`, Contents/Resources/core/bin/mackit) so the icon, the window and an agent share one path.
-// No polling: pmset keeps the setting in /Library/Preferences/com.apple.PowerManagement.plist, so an FSEvents watch
-// there follows any change (a hotkey, a terminal, another tool); wake and opening the menu read it again.
+// No polling. `mackit lid on|off` and the ⌃⌥⌘L script post the Darwin notification cyou.tianli.mackit.lid after a
+// switch, so the icon changes at once. powerd writes /Library/Preferences/com.apple.PowerManagement.plist late and
+// not after every change, so the FSEvents watch there only catches other tools, seconds later; wake and opening
+// the menu read pmset again.
 // Started at login by the LaunchAgent `mackit lid menubar on` writes. Quits by itself on a Mac without a battery.
 //   MacKitLid --print-state   one JSON line (awake, power, percent, language, engine) and exit; no icon
 import AppKit
 import CoreServices
 import IOKit.ps
+import notify
 import os
 
 private let log = Logger(subsystem: "cyou.tianli.mackit.lid", category: "lid")
@@ -62,6 +65,7 @@ final class LidBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var item: NSStatusItem!
     private var stream: FSEventStreamRef?
     private var switching = false
+    private var notifyToken: Int32 = 0
 
     func applicationDidFinishLaunching(_ note: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -69,6 +73,7 @@ final class LidBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         item.menu = menu
         watch()
+        notify_register_dispatch("cyou.tianli.mackit.lid", &notifyToken, .main) { [weak self] _ in self?.refresh("notify") }
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.refresh("wake") }
         refresh("launch")

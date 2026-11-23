@@ -75,6 +75,7 @@ class LidTests(unittest.TestCase):
         with mock.patch.object(lid, "_run", runner), mock.patch.object(lid, "isolated", lambda home: False):
             self.assertTrue(lid.set_awake(self.home, True)["awake"])
         self.assertEqual(calls[0], ["/usr/bin/sudo", "-n", "/usr/bin/pmset", "-a", "disablesleep", "1"])
+        self.assertEqual(calls[1], ["/usr/bin/notifyutil", "-p", "cyou.tianli.mackit.lid"], "the icon hears about it at once")
         self.assertIn("disablesleep 1", lid.SUDO_RULE)
         self.assertIn("disablesleep 0", lid.SUDO_RULE)
 
@@ -111,6 +112,7 @@ class LidTests(unittest.TestCase):
         source = (ROOT / "macos/LidBar/main.swift").read_text()
         self.assertIn('"lid", on ? "on" : "off", "--json"', source, "the icon switches through the same command")
         self.assertIn("Resources/core/bin/mackit", source)
+        self.assertIn('notify_register_dispatch("cyou.tianli.mackit.lid"', source)
 
 
 if __name__ == "__main__":
