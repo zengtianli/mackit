@@ -39,4 +39,10 @@ plist=plistlib.loads((ROOT/"macos/Info.plist").read_text().replace("__VERSION__"
 if os.environ.get("MACKIT_BUILD_NUMBER"):
     plist["CFBundleVersion"] = os.environ["MACKIT_BUILD_NUMBER"]
 (app/"Contents/Info.plist").write_bytes(plistlib.dumps(plist))
+# MacKit Lid (menu bar helper): same version and build; build-app.sh copies its binary into Contents/MacOS.
+lid=app/"Contents/Helpers/MacKit Lid.app/Contents"
+(lid/"MacOS").mkdir(parents=True)
+helper=plistlib.loads((ROOT/"macos/LidBar/Info.plist").read_text().replace("__VERSION__",version).encode())
+if os.environ.get("MACKIT_BUILD_NUMBER"):helper["CFBundleVersion"]=os.environ["MACKIT_BUILD_NUMBER"]
+(lid/"Info.plist").write_bytes(plistlib.dumps(helper))
 print(app)

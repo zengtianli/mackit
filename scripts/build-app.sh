@@ -39,6 +39,8 @@ APP="${MACKIT_APP_DIR:-$MACKIT_DIR/build/app}/MacKit.app"
 IDENTITY="${MACKIT_SIGN_IDENTITY:--}"
 mkdir -p build/native "${MACKIT_RELEASE_DIR:-dist/releases}"
 xcrun swiftc -swift-version 5 -O -parse-as-library -target "$ARCH-apple-macos14.0" -sdk "$(xcrun --sdk macosx --show-sdk-path)" macos/Sources/*.swift -o build/native/MacKit
+# MacKit Lid: the menu bar helper (main.swift with top-level code, so no -parse-as-library); it lives at Contents/Helpers.
+xcrun swiftc -swift-version 5 -O -target "$ARCH-apple-macos14.0" -sdk "$(xcrun --sdk macosx --show-sdk-path)" macos/LidBar/*.swift -o build/native/MacKitLid
 # Keep the array nonempty: macOS Bash 3.2 treats an empty array as unset under -u.
 PYINSTALLER_ARGS=(--noconfirm --clean --onedir --name mackit --paths "$MACKIT_DIR" --distpath build/frozen --workpath build/pyinstaller --specpath build --target-arch "$ARCH")
 if [ "$IDENTITY" != '-' ]; then PYINSTALLER_ARGS+=(--codesign-identity "$IDENTITY"); fi
@@ -46,10 +48,13 @@ if [ "$IDENTITY" != '-' ]; then PYINSTALLER_ARGS+=(--codesign-identity "$IDENTIT
 "$PYTHON" scripts/build-release.py
 "$PYTHON" scripts/assemble-app.py
 cp build/native/MacKit "$APP/Contents/MacOS/MacKit"
+LID="$APP/Contents/Helpers/MacKit Lid.app"
+cp build/native/MacKitLid "$LID/Contents/MacOS/MacKitLid"
 cp icon/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 if [ "$IDENTITY" = '-' ]; then
   codesign --force --deep --sign - "$APP"
 else
+  codesign --force --options runtime --timestamp --sign "$IDENTITY" "$LID"
   codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP/Contents/MacOS/MacKit"
   codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
 fi

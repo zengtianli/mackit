@@ -134,7 +134,12 @@ mackit config import selection.json --yes     # 导入配置：先备份原配�
 mackit config sync on --yes                   # 拨动「使用 iCloud 记住配置」（off 关闭；--dry-run 只看会不会变）；config status 读回
 mackit update check --json                    # 检查更新：当前版本与构建号、正式发行的最新版本、有没有新版、怎么升级（只读，不记录检查结果；窗口里的检查才记录；联网读发行记录）
 mackit update install --dry-run --json        # 升级到新版会做什么（只读）；去掉 --dry-run 换成 --yes 才执行：验证发行包与签名、替换 MacKit.app，update check 读回
+mackit lid status --json                      # 合盖睡不睡（pmset 的 SleepDisabled）、电源与电量、菜单栏图标（只读）
+mackit lid on                                 # 合盖不睡眠：盖上继续运行（sudo -n pmset -a disablesleep 1；off 恢复系统默认，toggle 切换；仅真实 HOME）
+mackit lid menubar on                         # 菜单栏图标 MacKit Lid：现在显示并随登录启动（LaunchAgent）；off 去掉，status 读回
 ```
+
+合盖开关要一条只放行这两条命令的免密 sudo 规则（`sudo visudo -f /etc/sudoers.d/mackit-lid`）：`%admin ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1`。没有这条规则时命令和图标都会把它原样提示出来。菜单栏图标是 App 里自带的小程序（`MacKit.app/Contents/Helpers/MacKit Lid.app`）：杯子＝盖上继续运行，月亮＝盖上睡眠；点开切换，走的就是 `mackit lid on|off`；热键、终端改了设置图标也跟着变（盯 pmset 的设置文件，不轮询）。没有电池的 Mac（mini、iMac、Studio）没有盖子，不显示。
 
 `--home <目录>`（不是你自己的主目录时）就是沙盒：不安装软件、不启停服务、不对运行中的 yabai/skhd 生效，也不写目录以外的文件。无论用 App 内命令还是源码目录的 `bin/mackit`，配置源都与 App 一样准备在 `<目录>/.local/share/mackit`：`plan` 只报告、不创建，`prepare` 或 `apply` 才从内置副本创建，所以窗口与配置文件的写入只落在沙盒里。沙盒若记录了目录外的配置源（0.3.5 以前的源码命令会这样），该来源只读，写入会被拒绝，换一个新目录即可。
 

@@ -141,6 +141,14 @@ sop:
       command: mackit window status
     - name: 启动、停止 yabai 与 skhd
       command: mackit window service
+    - name: 菜单栏 MacKit Lid：合盖不睡眠勾选、电源与电量
+      command: mackit lid status
+    - name: 菜单栏 MacKit Lid：切换合盖不睡眠
+      command: mackit lid toggle
+    - name: 菜单栏 MacKit Lid：显示、去掉图标（登录时启动）
+      command: mackit lid menubar
+    - name: 菜单栏 MacKit Lid：退出
+      human: 只退出图标本身，下次登录再出现；mackit lid menubar off 才是去掉
     - name: yabai 设置（布局、间隙与边距、鼠标、外观共 19 项）
       command: mackit window set
     - name: skhd 快捷键（添加、改动作或命令、备注、删除）

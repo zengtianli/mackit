@@ -25,3 +25,6 @@ if [ "$WAS_RUNNING" = 1 ]; then
 fi
 "$PY" scripts/install-app.py --local --source build/local/app/MacKit.app
 [ "$WAS_RUNNING" = 1 ] && /usr/bin/open -g -j /Applications/MacKit.app || true
+# 菜单栏小程序 MacKit Lid 开着（mackit lid menubar on）就重启它，换上新装的那份。
+LID_JOB="gui/$(id -u)/cyou.tianli.mackit.lid"
+/bin/launchctl print "$LID_JOB" >/dev/null 2>&1 && /bin/launchctl kickstart -k "$LID_JOB" || true

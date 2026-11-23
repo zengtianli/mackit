@@ -126,7 +126,12 @@ mackit config import selection.json --yes     # import: backs up the current set
 mackit config sync on --yes                   # the 使用 iCloud 记住配置 switch (off turns it off; --dry-run only says whether it would change); read back with config status
 mackit update check --json                    # check for updates: current version and build, the latest release, whether it is newer, how to upgrade (records local check history; reads the release record online)
 mackit update install --dry-run --json        # what upgrading would do (read-only); replace --dry-run with --yes to do it: verifies the release and its signature, replaces MacKit.app; read back with update check
+mackit lid status --json                      # does closing the lid sleep (pmset SleepDisabled), power source and battery, the menu bar icon (read-only)
+mackit lid on                                 # keep running with the lid closed (sudo -n pmset -a disablesleep 1; off restores the macOS default, toggle switches; real HOME only)
+mackit lid menubar on                         # the MacKit Lid menu bar icon: shown now and at every login (LaunchAgent); off removes it, status reads it back
 ```
+
+Switching needs a passwordless sudo rule for exactly these two commands (`sudo visudo -f /etc/sudoers.d/mackit-lid`): `%admin ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1`. Without it, the command and the icon show that line. The icon is a small helper inside the app (`MacKit.app/Contents/Helpers/MacKit Lid.app`): a cup means the Mac keeps running with the lid closed, a moon means it sleeps; click to switch, through `mackit lid on|off`. It follows changes made elsewhere (a hotkey, a terminal) by watching pmset's settings file, without polling. Macs without a battery (mini, iMac, Studio) have no lid and show nothing.
 
 `--home <dir>` (any folder other than your own home) is a sandbox: no software installs, no service start/stop, nothing applied to running yabai/skhd, and no file written outside the folder. Whether you run the app's command or a source checkout's `bin/mackit`, the configuration source is prepared as the app prepares it, in `<dir>/.local/share/mackit`: `plan` reports it without creating it, and `prepare` or `apply` creates it from the built-in copy, so window and file writes land inside the sandbox. If a sandbox recorded a source outside itself (source commands before 0.3.5 did), that source is read-only there and writes are refused; start from a new folder.
 

@@ -463,6 +463,19 @@ def karabiner_source(home):
  raw=path.read_bytes()
  return path,raw.decode("utf-8"),hashlib.sha256(raw).hexdigest(),ready and gui.writable(root,home)
 
+def lid_command(args,home):
+ from mackit import lid
+ if args.lid_command=="menubar":
+  value=lid.menubar_status(home) if args.state=="status" else lid.set_menubar(home,args.state=="on")
+  where=" · 演示目录：只写了它自己的 LaunchAgents，没有启动" if lid.isolated(home) and value["enabled"] else ""
+  text=("菜单栏图标：开" + ("（正在运行）" if value["running"] else "") if value["enabled"] else "菜单栏图标：关")+where
+  emit(args,{"ok":True,"menubar":value},text);return 0
+ if args.lid_command=="status":
+  value=lid.state();value["menubar"]=lid.menubar_status(home)
+ else:
+  on=args.lid_command=="on" or (args.lid_command=="toggle" and not lid.state()["awake"])
+  value=lid.set_awake(home,on)
+ emit(args,{"ok":True,"lid":value},lid.sentence(value));return 0
 def karabiner_command(args,home):
  """Karabiner rules: read, add, remove, enable, disable. Saves go through the 配置文件 page's own save for the id
  karabiner (path guard, digest check, lock, editor-backups); --apply then runs the same apply as the App."""
@@ -671,7 +684,7 @@ class Failure(ValueError):
  """A refused or unconfirmed operation with a stable code, and facts to report: they join the --json answer."""
  def __init__(self,message,code="refused",**extra):super().__init__(message);self.code=code;self.extra=extra
 # Commands written under the shared convention answer {"error": {"code", "message"}}; the older ones keep the string their readers parse.
-CODED_ERRORS=("karabiner","select","apps")
+CODED_ERRORS=("karabiner","select","apps","lid")
 def error_code(exc):
  if getattr(exc,"code",None):return exc.code
  if str(exc)==NOT_PREPARED:return "not_prepared"
@@ -851,6 +864,14 @@ def run(argv,payload):
  u.add_argument("--replace",action="store_true",help="Change the app's existing rule");saving(u)
  u=r.add_parser("remove",help="Remove the app's rule");u.add_argument("--app",required=True);saving(u)
  t=w.add_parser("service",help="Start or stop yabai or skhd (real HOME only)");t.add_argument("state",choices=["start","stop"]);t.add_argument("service",choices=["yabai","skhd"]);t.add_argument("--json",action="store_true")
+ s=subs.add_parser("lid",help="Whether closing the lid sleeps the Mac (pmset disablesleep), and the MacKit Lid menu bar icon that shows and switches it")
+ d=s.add_subparsers(dest="lid_command",required=True,metavar="ACTION")
+ t=d.add_parser("status",help="Lid setting, power source, battery and the menu bar icon (read-only)");t.add_argument("--json",action="store_true")
+ for name,text in (("on","Keep running with the lid closed: sudo -n pmset -a disablesleep 1 (real HOME only; needs a passwordless sudo rule for that command)"),
+                   ("off","Sleep when the lid closes, the macOS default: disablesleep 0 (real HOME only)"),
+                   ("toggle","Switch to the other setting (real HOME only)")):
+  t=d.add_parser(name,help=text);t.add_argument("--json",action="store_true")
+ t=d.add_parser("menubar",help="on: show the MacKit Lid icon now and at every login (LaunchAgent); off: remove it; status: report it");t.add_argument("state",choices=["on","off","status"]);t.add_argument("--json",action="store_true")
  s=subs.add_parser("karabiner",help="Karabiner key-to-key rules: status, rule list/show/add/remove/enable/disable, reload")
  k=s.add_subparsers(dest="karabiner_command",required=True,metavar="ACTION")
  t=k.add_parser("status",help="Installed/running, source file and digest, rule counts, active generation, last re-read, and whether the active file was loaded since it last changed (read-only)");t.add_argument("--json",action="store_true")
@@ -905,6 +926,7 @@ def run(argv,payload):
   if args.command=="file":return file_command(args,home) or 0
   if args.command=="prepare":return prepare_command(args,home,payload) or 0
   if args.command=="karabiner":return karabiner_command(args,home) or 0
+  if args.command=="lid":return lid_command(args,home) or 0
   if args.command=="select":return select_command(args,home) or 0
   if getattr(sys,"frozen",False) or isolated(home):prepare_root(home,args.command)
   if args.command=="plan":
