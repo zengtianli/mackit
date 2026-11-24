@@ -173,6 +173,14 @@ sop:
       command: mackit update options
     - name: 跳过指定版本与稍后提醒
       command: mackit update options
+    - name: 软件更新组的「更新内容…」（此渠道最新版的发行说明与发布时间）
+      command: mackit update check
+    # 设置窗口第一组「语言 › 界面语言」是 MacKit 自己的界面语言（本 App 偏好域的 AppleLanguages），与应用设置页顶部卡片同一选择。
+    # 装着的版本用 apps 命令读改同一个值；源码里另有共用层的 mackit config language / config language set，装机后可改登记成它们。
+    - name: 设置窗口「语言 › 界面语言」：MacKit 自己的当前选择（跟随系统 / 简体中文 / English）
+      command: mackit apps list
+    - name: 设置窗口「语言 › 界面语言」：改选择
+      command: mackit apps language set
     - name: 使用 iCloud 记住配置
       command: mackit config sync
     - name: 使用 iCloud 记住配置旁那句实时同步状态

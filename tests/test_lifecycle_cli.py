@@ -391,6 +391,24 @@ class LifecycleCommandTests(Isolated, unittest.TestCase):
             shutil.rmtree(folder, ignore_errors=True)
         self.selection = write_selection(self.home, SEED)
 
+    def test_interface_language_reads_and_sets_through_the_engine(self):
+        """The window's 界面语言 row: `mackit config language` reads it, `config language set` changes it the row's own way.
+        Isolated (APP_LIFECYCLE_SUPPORT_DIR) the choice is a file of the support folder; the App's domain is untouched."""
+        state = self.call("config", "language")
+        self.assertEqual((state["language"], [c["id"] for c in state["choices"]], state["app_running"]),
+                         ("system", ["system", "zh-Hans", "en"], False))
+        self.assertEqual(self.call("config", "language", "set", "en", expect=2)["error"]["code"], "confirmation_required")
+        self.assertEqual(self.call("config", "language", "set", "xx", "--yes", expect=2)["error"]["code"], "usage")
+        self.assertFalse((self.support / "language.plist").exists())
+        done = self.call("config", "language", "set", "en", "--yes")
+        self.assertEqual((done["changed"], done["previous"], done["language"], done["check_with"]),
+                         (True, "system", "en", "mackit config language"))
+        self.assertEqual(self.call("config", "language")["language"], "en")
+        self.assertTrue((self.support / "language.plist").is_file())
+        defaults = subprocess.run(["/usr/bin/defaults", "read", self.suite, "AppleLanguages"], capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(defaults.returncode, 0, defaults.stdout)  # nothing written to the App's own domain
+        self.assertEqual(self.call("config", "language", "set", "system", "--yes")["language"], "system")
+
     # The command as an agent types it: the engine from source, which forwards to the binary named by MACKIT_NATIVE.
     def mackit(self, *words, env=None, home=None, cwd=None):
         return subprocess.run([sys.executable, str(ROOT / "bin/mackit"), "--home", str(home or self.home), *words], env=env or self.env,

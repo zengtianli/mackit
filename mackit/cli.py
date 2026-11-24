@@ -606,15 +606,17 @@ LIFECYCLE_SECONDS=60
 # quit, upgradeTimeout 330 again for the replacement) and answers by itself when one of them runs out. The forwarding
 # waits longer than all of them together, so that answer always arrives; it is a last resort, not the limit.
 LIFECYCLE_INSTALL_SECONDS=30+330+20+330+40
-# The shared layer's own help lines for `mackit` (AppLifecycleCLI.helpRead / helpWrite), verbatim.
+# The shared layer's own help lines for `mackit` (AppLifecycleCLI.helpRead / helpWrite, helpLanguage / helpLanguageSet), verbatim.
 # tests/test_lifecycle_cli.py looks each of them up in what the compiled App prints for `config --help`.
 LIFECYCLE_READS=(
  "  config status              「使用 iCloud 记住配置」开关、开关下面那句同步状态、当前可迁移的配置项、App 是否在运行（只读）",
+ "  config language            「界面语言」：当前选择、可选值、运行中的 App 要不要重新打开才生效（只读）",
  "  update check               检查更新：当前版本、此渠道最新版本、有没有新版、怎么升级（只读：不改配置、不安装、不记录检查结果；私有渠道读 iCloud Drive 里的发行记录，公开渠道联网读发行记录）")
 LIFECYCLE_WRITES=(
  "  config export -o <file>        导出配置：与窗口「导出配置…」同一份文件；不改设置，只写你指定的那个文件（--force 覆盖；-o - 输出到标准输出，不写文件）",
  "  config import <file> --yes     导入配置：先备份原配置再覆盖，与窗口「导入配置…」相同",
  "  config sync on|off --yes       拨动「使用 iCloud 记住配置」（--dry-run 只看会不会变；用 mackit config status 回读）",
+ "  config language set system|zh-Hans|en --yes  改「界面语言」（跟随系统/简体中文/English）：与窗口同一处；App 重新打开后生效，命令不重开它（--dry-run 只看会不会变；用 mackit config language 回读）",
  "  update install --yes           升级到新版：与窗口「升级到新版…」同一条路——验证发行包与签名、替换当前 App，运行中的先退出、换好再重开；配置保留，替换失败回滚（--dry-run 只看会做什么；用 mackit update check 回读）",
  "  update options [--yes]     查看或保存自动检查/下载/安装、间隔、渠道、跳过与延后选项（--dry-run 只预演）")
 def lifecycle_seconds(words):
@@ -716,7 +718,7 @@ HELP_EPILOG="""\
   karabiner rule add|remove|enable|disable · karabiner reload · action · update · apps language set|office|restore
   Saves check a digest (window status / file read / karabiner rule list --json), keep a copy of what
   they replace, and print where it is. apply and restore are one recorded transaction each.
-  From the App's 设置… window (sync, import and update install need --yes; import backs up what
+  From the App's 设置… window (sync, import, language set and update install need --yes; import backs up what
   it replaces; update install replaces MacKit.app itself and can take minutes: --dry-run first):
 @LIFECYCLE_WRITES@
 
@@ -730,7 +732,7 @@ HELP_EPILOG="""\
            config, update check and update install (answered by the App): {"ok": false,
            "command": "<verb sub>", "error": {"code", "message"}} (codes: usage,
            confirmation_required, file_exists, not_found, import_rejected, export_failed,
-           sync_incomplete, check_incomplete, no_settings, failed; update install adds manual_install,
+           language_not_saved, sync_incomplete, check_incomplete, no_settings, failed; update install adds manual_install,
            needs_product_installer, upgrade_failed, app_busy, replace_failed, cleanup_failed;
            MacKit's own: isolated_home, isolation_incomplete; when the forwarding itself fails:
            app_missing, app_failed, timeout)
@@ -738,6 +740,9 @@ HELP_EPILOG="""\
     problem. sync_status is the sentence under the window's switch; from is app (the running App
     shows it now, live true), record (the App is not running: the last pass left it, at says when)
     or derived (no usable record: what a window shows before its first pass).
+  config language: language (system | zh-Hans | en), choices [{id, title}], opens_in, app_running, app_shows,
+    needs_reopen; set adds action, changed, previous, check_with; --dry-run adds to, would_change. It is the
+    window's 界面语言 row (MacKit's own AppleLanguages, the same value apps language set cyou.tianli.mackit writes).
   update install: installed, state (installed | up_to_date | ahead_of_channel), message, current,
     latest, source, app_running; once installed also previous, backup (null), old_app_cleanup
     (trashed: the replaced App is in the Trash), relaunched; --dry-run gives would_install {from, to},
@@ -757,7 +762,7 @@ HELP_EPILOG="""\
      deps --check found something missing, karabiner reload not confirmed. apply and --apply still
      exit 0 when the install itself worked: read karabiner.reloaded / karabiner.current / reason.
   2  usage error (unknown command or argument)
-     also config import / config sync / update install without --yes (confirmation_required), and
+     also config import / config sync / config language set / update install without --yes (confirmation_required), and
      config export onto an existing file without --force (file_exists)
      update install exits 0 when there is nothing newer (installed false); 1 with one of its codes
      above when it did not finish (the current App is kept or rolled back; cleanup_failed: the new
