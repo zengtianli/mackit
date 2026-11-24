@@ -1,8 +1,8 @@
 {
-  "summary": "界面功能对照 57 项：命令 43 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status",
+  "summary": "界面功能对照 60 项：命令 46 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status",
   "passed": true,
   "registered": true,
-  "digest": "0dbe3d2e64ccad043411e6011d1b53dc7ccc70855ead46f27bc7096f24b5aff3",
+  "digest": "cff0d5716518fb2985c75094cb8a8a265308850eba6fb3be44e4c96cfa3a8b70",
   "form": "mac",
   "readback": "mackit status",
   "readback_found": true,
@@ -10,8 +10,8 @@
     "exit_code": 0
   },
   "counts": {
-    "total": 57,
-    "command": 43,
+    "total": 60,
+    "command": 46,
     "human": 14,
     "device": 0,
     "missing": 0
@@ -31,8 +31,8 @@
       "reason": "只在窗口里有意义（打开网页）"
     },
     {
-      "name": "App 菜单「配置与更新…」",
-      "reason": "只在窗口里有意义（打开配置与更新窗口；窗口里的各项另列在下面）"
+      "name": "App 菜单「设置…」",
+      "reason": "只在窗口里有意义（打开设置窗口；窗口里的各项另列在下面）"
     },
     {
       "name": "忙碌进度条与成功、错误横幅",
@@ -140,9 +140,9 @@
       "value": "只在窗口里有意义（打开网页）"
     },
     {
-      "name": "App 菜单「配置与更新…」",
+      "name": "App 菜单「设置…」",
       "kind": "human",
-      "value": "只在窗口里有意义（打开配置与更新窗口；窗口里的各项另列在下面）"
+      "value": "只在窗口里有意义（打开设置窗口；窗口里的各项另列在下面）"
     },
     {
       "name": "忙碌进度条与成功、错误横幅",
@@ -363,13 +363,13 @@
       "found": true
     },
     {
-      "name": "配置与更新窗口里的当前版本与构建号",
+      "name": "设置窗口里的当前版本与构建号",
       "kind": "command",
       "value": "mackit status",
       "found": true
     },
     {
-      "name": "检查更新（App 菜单「检查更新…」与配置与更新窗口里的按钮）",
+      "name": "检查更新（App 菜单「检查更新…」与设置窗口里的按钮）",
       "kind": "command",
       "value": "mackit update check",
       "found": true
@@ -390,6 +390,24 @@
       "name": "跳过指定版本与稍后提醒",
       "kind": "command",
       "value": "mackit update options",
+      "found": true
+    },
+    {
+      "name": "软件更新组的「更新内容…」（此渠道最新版的发行说明与发布时间）",
+      "kind": "command",
+      "value": "mackit update check",
+      "found": true
+    },
+    {
+      "name": "设置窗口「语言 › 界面语言」：MacKit 自己的当前选择（跟随系统 / 简体中文 / English）",
+      "kind": "command",
+      "value": "mackit apps list",
+      "found": true
+    },
+    {
+      "name": "设置窗口「语言 › 界面语言」：改选择",
+      "kind": "command",
+      "value": "mackit apps language set",
       "found": true
     },
     {
