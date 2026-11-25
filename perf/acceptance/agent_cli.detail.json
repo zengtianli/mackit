@@ -1,8 +1,8 @@
 {
-  "summary": "界面功能对照 60 项：命令 46 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status",
+  "summary": "界面功能对照 64 项：命令 49 项，只能真人或只在窗口 15 项，暂缺 0 项；读回 mackit status",
   "passed": true,
   "registered": true,
-  "digest": "cff0d5716518fb2985c75094cb8a8a265308850eba6fb3be44e4c96cfa3a8b70",
+  "digest": "42d186b0ea71f51cf09efebc382a94ba62a25b3d99405783cd61f5d80c867048",
   "form": "mac",
   "readback": "mackit status",
   "readback_found": true,
@@ -10,9 +10,9 @@
     "exit_code": 0
   },
   "counts": {
-    "total": 60,
-    "command": 46,
-    "human": 14,
+    "total": 64,
+    "command": 49,
+    "human": 15,
     "device": 0,
     "missing": 0
   },
@@ -69,6 +69,10 @@
     {
       "name": "打开备份目录",
       "reason": "只在窗口里有意义；目录是 ~/.local/state/mackit"
+    },
+    {
+      "name": "菜单栏 MacKit Lid：退出",
+      "reason": "只退出图标本身，下次登录再出现；mackit lid menubar off 才是去掉"
     },
     {
       "name": "录制一个组合键",
@@ -320,6 +324,29 @@
       "kind": "command",
       "value": "mackit window service",
       "found": true
+    },
+    {
+      "name": "菜单栏 MacKit Lid：合盖不睡眠勾选、电源与电量",
+      "kind": "command",
+      "value": "mackit lid status",
+      "found": true
+    },
+    {
+      "name": "菜单栏 MacKit Lid：切换合盖不睡眠",
+      "kind": "command",
+      "value": "mackit lid toggle",
+      "found": true
+    },
+    {
+      "name": "菜单栏 MacKit Lid：显示、去掉图标（登录时启动）",
+      "kind": "command",
+      "value": "mackit lid menubar",
+      "found": true
+    },
+    {
+      "name": "菜单栏 MacKit Lid：退出",
+      "kind": "human",
+      "value": "只退出图标本身，下次登录再出现；mackit lid menubar off 才是去掉"
     },
     {
       "name": "yabai 设置（布局、间隙与边距、鼠标、外观共 19 项）",

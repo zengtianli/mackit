@@ -5,17 +5,17 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-11-25T10:52:27.831496+08:00",
-  "finished_at": "2026-11-25T10:52:28.277386+08:00",
-  "input_sha256": "1b390afa2db411733f28cfde53a7eb313a2b63d98c8a7af9b4c11f7c0e95f9a0",
-  "log": "perf/acceptance/run-b5yiumdz/agent_cli.log",
-  "log_sha256": "645dd5058c35b3e5c15e5684afc9595530604342bcd3cfc53504ca5036105c86",
-  "summary": "界面功能对照 60 项：命令 46 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status",
+  "started_at": "2026-11-25T12:22:32.328574+08:00",
+  "finished_at": "2026-11-25T12:22:32.567321+08:00",
+  "input_sha256": "2681e4bd594a1445f1f26efecc761caf21d828a5b7ef7a7f268ded58993f6128",
+  "log": "perf/acceptance/run-pqzp1tab/agent_cli.log",
+  "log_sha256": "71ce599a00f403cbea281cc11bbbdacda4481d1dff08968b6885dcd415d5d4c7",
+  "summary": "界面功能对照 64 项：命令 49 项，只能真人或只在窗口 15 项，暂缺 0 项；读回 mackit status",
   "detail": {
-    "summary": "界面功能对照 60 项：命令 46 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status",
+    "summary": "界面功能对照 64 项：命令 49 项，只能真人或只在窗口 15 项，暂缺 0 项；读回 mackit status",
     "passed": true,
     "registered": true,
-    "digest": "cff0d5716518fb2985c75094cb8a8a265308850eba6fb3be44e4c96cfa3a8b70",
+    "digest": "42d186b0ea71f51cf09efebc382a94ba62a25b3d99405783cd61f5d80c867048",
     "form": "mac",
     "readback": "mackit status",
     "readback_found": true,
@@ -23,9 +23,9 @@
       "exit_code": 0
     },
     "counts": {
-      "total": 60,
-      "command": 46,
-      "human": 14,
+      "total": 64,
+      "command": 49,
+      "human": 15,
       "device": 0,
       "missing": 0
     },
@@ -82,6 +82,10 @@
       {
         "name": "打开备份目录",
         "reason": "只在窗口里有意义；目录是 ~/.local/state/mackit"
+      },
+      {
+        "name": "菜单栏 MacKit Lid：退出",
+        "reason": "只退出图标本身，下次登录再出现；mackit lid menubar off 才是去掉"
       },
       {
         "name": "录制一个组合键",
@@ -335,6 +339,29 @@
         "found": true
       },
       {
+        "name": "菜单栏 MacKit Lid：合盖不睡眠勾选、电源与电量",
+        "kind": "command",
+        "value": "mackit lid status",
+        "found": true
+      },
+      {
+        "name": "菜单栏 MacKit Lid：切换合盖不睡眠",
+        "kind": "command",
+        "value": "mackit lid toggle",
+        "found": true
+      },
+      {
+        "name": "菜单栏 MacKit Lid：显示、去掉图标（登录时启动）",
+        "kind": "command",
+        "value": "mackit lid menubar",
+        "found": true
+      },
+      {
+        "name": "菜单栏 MacKit Lid：退出",
+        "kind": "human",
+        "value": "只退出图标本身，下次登录再出现；mackit lid menubar off 才是去掉"
+      },
+      {
         "name": "yabai 设置（布局、间隙与边距、鼠标、外观共 19 项）",
         "kind": "command",
         "value": "mackit window set",
@@ -450,9 +477,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/agent_cli/20261125T105227639211+0800-nqtky1ah",
-    "manifest_sha256": "8c83453252a20ab44375c55869cc719dbfc8390708bd2797d1e57661926fcec9"
+    "path": "perf/acceptance/attempts/agent_cli/20261125T122232268852+0800-t9a8ote3",
+    "manifest_sha256": "1e08ba445b6c9cea6e948ca9472bce6f5d6f154ccb324671a39770a4ff4f3c15"
   },
-  "run_id": "run-b5yiumdz",
-  "evidence_file": "perf/acceptance/run-b5yiumdz/agent_cli.json"
+  "run_id": "run-pqzp1tab",
+  "evidence_file": "perf/acceptance/run-pqzp1tab/agent_cli.json"
 }
