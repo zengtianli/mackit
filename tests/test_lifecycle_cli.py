@@ -121,9 +121,11 @@ def forget(suite):
 
 
 def update_domains(support):
-    """The shared layer keeps update options of an isolated run in a domain derived from APP_LIFECYCLE_SUPPORT_DIR
-    (AppUpdatePreferences.isolatedDomain: FNV-1a of the symlink-resolved path). Foundation may or may not keep /private
-    on a resolved /var path, so both spellings are named; forgetting a domain that was never written is harmless."""
+    """Where a copy of the shared layer older than swift-shared 7c60e53 (2026-11-24) keeps update options of an isolated
+    run: a domain in ~/Library/Preferences derived from APP_LIFECYCLE_SUPPORT_DIR (AppUpdatePreferences.isolatedDomain,
+    then FNV-1a of the symlink-resolved path). Foundation may or may not keep /private on a resolved /var path, so both
+    spellings are named. A current copy keeps them in the support folder itself (`shared-update.plist`, a domain named
+    by an absolute path), which goes away with the folder; then none of these names exists."""
     def domain(path):
         value = 0xcbf29ce484222325
         for byte in path.encode():
@@ -135,8 +137,21 @@ def update_domains(support):
 
 
 def forget_updates(support):
+    """Nothing of an isolated run's update options stays in ~/Library/Preferences. With a current copy of the shared
+    layer there is nothing to do here (the options are a file of the support folder, removed with it); the former
+    names are still forgotten for a binary built from an older copy, and that is harmless when they were never written."""
     for suite in update_domains(support):
         forget(suite)
+
+
+LSREGISTER = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+
+
+def unregister(app):
+    """Starting a bundle's executable as the App itself (the follow probe) makes LaunchServices register that bundle, and
+    the entry outlives the temporary folder: every run left one mackit-lifecycle-* and one mackit-lifecycle-app-* entry
+    pointing at a deleted MacKit.app. Taken out again once the processes are gone; a path that is no longer there works too."""
+    subprocess.run([LSREGISTER, "-u", str(app)], capture_output=True, timeout=60)
 
 
 class Isolated:
@@ -379,6 +394,7 @@ class LifecycleCommandTests(Isolated, unittest.TestCase):
             process.wait(timeout=10)
         forget(cls.suite)
         forget_updates(cls.support)
+        unregister(cls.root / "MacKit.app")
         cls.folder.cleanup()
         now = cls.real_selection.read_bytes() if cls.real_selection.exists() else None
         assert now == cls.real_before, "a lifecycle test touched the owner's remembered selection"
@@ -386,7 +402,7 @@ class LifecycleCommandTests(Isolated, unittest.TestCase):
     def setUp(self):
         """Every test starts from the same settings: sync off, the seeded selection, no support or cloud folder."""
         subprocess.run(["/usr/bin/defaults", "delete", self.suite], capture_output=True, timeout=30)
-        forget_updates(self.support)  # update options of an isolated run live in the support folder's own domain
+        forget_updates(self.support)  # update options of an isolated run: a file of the support folder removed below, or (older shared copy) its own domain
         for folder in (self.home, self.support, self.cloud):
             shutil.rmtree(folder, ignore_errors=True)
         self.selection = write_selection(self.home, SEED)
@@ -826,6 +842,7 @@ class AssembledBundleTests(Isolated, unittest.TestCase):
         self.addCleanup(self.folder.cleanup)
         self.root = Path(self.folder.name).resolve()
         self.app = self.root / "MacKit.app"
+        self.addCleanup(unregister, self.app)  # cleanups run last-in first-out: after the followers below are stopped
         shutil.copytree(Path(ASSEMBLED), self.app, symlinks=True)
         self.info = plistlib.loads((self.app / "Contents/Info.plist").read_bytes())
         self.probe_binary = self.app / "Contents/MacOS" / self.info["CFBundleExecutable"]
