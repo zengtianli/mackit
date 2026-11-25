@@ -129,11 +129,11 @@
       "result": "passed",
       "scope": "agent_cli",
       "method": "real_product",
-      "checked_at": "2026-10-17T05:35:51.784365+08:00",
-      "input_sha256": "7ed9ce50a2110562c182647e4ec5e787f20e857bcce7524ba76e7c7fca6ed216",
-      "evidence": "perf/acceptance/run-2u1lrbi5/agent_cli.json",
-      "evidence_sha256": "3faa6146cb81dca9d1493b40b31da232a2c767aae7b428d69cc23f0a3adfa9ce",
-      "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 57 项：命令 43 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status"
+      "checked_at": "2026-11-25T09:37:24.910877+08:00",
+      "input_sha256": "1b390afa2db411733f28cfde53a7eb313a2b63d98c8a7af9b4c11f7c0e95f9a0",
+      "evidence": "perf/acceptance/run-21xqfh6p/agent_cli.json",
+      "evidence_sha256": "10b762f8e18538f361809f032613ff22e3a6a265d7005977cc816241b2cda2dd",
+      "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 60 项：命令 46 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status"
     },
     "product_basics": {
       "result": "failed",
@@ -156,5 +156,5 @@
       "detail": "builtin:localization：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py → 英文与简体中文资源及当前输入截图齐全"
     }
   },
-  "updated_at": "2026-10-19T02:22:00.997112+08:00"
+  "updated_at": "2026-11-25T09:37:24.946116+08:00"
 }
