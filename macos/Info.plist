@@ -4,7 +4,7 @@
 <key>CFBundleName</key><string>MacKit</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string></array>
-<key>CFBundleDisplayName</key><string>MacKit · 配置助手</string>
+<key>CFBundleDisplayName</key><string>MacKit</string>
 <key>CFBundleIdentifier</key><string>cyou.tianli.mackit</string>
 <key>CFBundleExecutable</key><string>MacKit</string>
 <key>CFBundlePackageType</key><string>APPL</string>

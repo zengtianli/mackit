@@ -24,5 +24,5 @@ def install(resources):
         folder.mkdir(exist_ok=True)
         (folder / "Localizable.strings").write_bytes(plistlib.dumps(values, fmt=plistlib.FMT_BINARY))
         (folder / "InfoPlist.strings").write_bytes(plistlib.dumps({
-            "CFBundleDisplayName": "MacKit" if language == "en" else "MacKit · 配置助手"
+            "CFBundleDisplayName": "MacKit · 配置助手"  # 两种语言都写双名：显示名中英都带，Spotlight 搜中文、英文都出来（规则见 ~/Dev/tools/dev/lib/tools/macapp/display_name.py）
         }, fmt=plistlib.FMT_BINARY))
