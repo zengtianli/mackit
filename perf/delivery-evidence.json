@@ -129,10 +129,10 @@
       "result": "passed",
       "scope": "agent_cli",
       "method": "real_product",
-      "checked_at": "2026-11-25T09:37:24.910877+08:00",
+      "checked_at": "2026-11-25T10:52:28.277386+08:00",
       "input_sha256": "1b390afa2db411733f28cfde53a7eb313a2b63d98c8a7af9b4c11f7c0e95f9a0",
-      "evidence": "perf/acceptance/run-21xqfh6p/agent_cli.json",
-      "evidence_sha256": "10b762f8e18538f361809f032613ff22e3a6a265d7005977cc816241b2cda2dd",
+      "evidence": "perf/acceptance/run-b5yiumdz/agent_cli.json",
+      "evidence_sha256": "efee1593175293373b4dbf15816d804d9db45585cc54daabe4a09f98bc4c6751",
       "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 60 项：命令 46 项，只能真人或只在窗口 14 项，暂缺 0 项；读回 mackit status"
     },
     "product_basics": {
@@ -156,5 +156,5 @@
       "detail": "builtin:localization：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py → 英文与简体中文资源及当前输入截图齐全"
     }
   },
-  "updated_at": "2026-11-25T09:37:24.946116+08:00"
+  "updated_at": "2026-11-25T10:52:28.353171+08:00"
 }
