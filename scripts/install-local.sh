@@ -9,7 +9,8 @@ SOP="${CHAPTER_APP_SOP:-$HOME/Apps/chapter/engine/app_sop.py}"
 IDENTITY="${MACKIT_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk '/Developer ID Application/ {print $2; exit}')}"
 [ -n "$IDENTITY" ] || { echo "没有 Developer ID Application 签名身份" >&2; exit 1; }
 BUILD_NUMBER="${MACKIT_BUILD_NUMBER:-$(date +%Y%m%d%H)}"
-GLOBS=(macos/** 'mackit/**/*.py' 'bin/*' components/** profiles/** data/** icon/** VERSION LICENSE THIRD_PARTY.md install.sh
+# 通配要加引号原样交给回执生产器：不加引号时 shell 先把 macos/** 展开成一层目录名，回执就没把 macos/Sources 下的 Swift 算进源码（2026-11-24 回执绑错提交）。
+GLOBS=('macos/**' 'mackit/**/*.py' 'bin/*' 'components/**' 'profiles/**' 'data/**' 'icon/**' VERSION LICENSE THIRD_PARTY.md install.sh
        scripts/build-app.sh scripts/build-release.py scripts/assemble-app.py scripts/localization_resources.py)
 ARGS=()
 for g in "${GLOBS[@]}"; do ARGS+=(--source-glob "$g"); done
