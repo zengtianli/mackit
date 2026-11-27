@@ -118,6 +118,7 @@ struct ApplicationSettingsPage: View {
             HStack {
                 TextField(L10n.text("搜索软件，例如：Office、Word、中文"), text:$query)
                     .textFieldStyle(.roundedBorder).focused($searchFocused).accessibilityIdentifier("application-search")
+                    .onExitCommand { query = "" }   // Esc 清空搜索框
                 Button(L10n.text("重新读取"), action:model.loadApplications).disabled(model.busy)
             }
             HStack {
@@ -172,7 +173,8 @@ struct ApplicationSettingsPage: View {
         .onChange(of:model.busy) { _, busy in
             if !busy && refreshPending { refreshPending = false; model.loadApplications() }
         }
-        .onReceive(NotificationCenter.default.publisher(for:Notification.Name("MacKitFind"))) { _ in searchFocused = true }
+        // ⌘F 在这一页就是光标进本页搜索框（FindInPage.swift 的 PageFindHandoff），不换页
+        .onChange(of:model.searchFocusTick) { _, _ in DispatchQueue.main.async { searchFocused = true } }
     }
 }
 

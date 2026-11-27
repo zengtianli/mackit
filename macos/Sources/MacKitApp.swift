@@ -43,9 +43,10 @@ struct MacKitApp: App {
                     Button(L10n.text(page.rawValue)) { model.page=page }.keyboardShortcut(KeyEquivalent(Character(String(index+1))))
                 }
                 Divider()
-                Button(L10n.text("搜索")) { NotificationCenter.default.post(name:Notification.Name("MacKitFind"),object:nil) }.keyboardShortcut("f")
                 Button(L10n.text("打开在线手册")) { model.open("https://mackit.tianli.cyou/keys.html") }
             }
+            // 编辑菜单：查找… ⌘F（当前这一页）、查找下一个 ⌘G、查找上一个 ⇧⌘G、全部里查找… ⌥⌘F（= 搜快捷键）。共享 PageFind，见 FindInPage.swift。
+            PageFindCommands(model:model.find,searchAll:{ model.findAll() })
         }
     }
 }

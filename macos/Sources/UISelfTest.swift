@@ -125,9 +125,15 @@ import SwiftUI
             checks["dirty_state"] = model.dirty
             model.editor = model.file?.content ?? ""
             checks["discard_draft"] = !model.dirty
+            // 第 6 条：快捷键页的清单，每个键喂给窗口里同一个分派（GestureSelfTest.swift）
+            for (key, value) in try await GestureSelfTest.keys(model) { checks["gesture." + key] = value }
+            model.page = .keys; model.fileID = "nvim-keys"; model.readFile()
+            try await idle(model)
             model.loadWindow()
             try await idle(model)
             checks["window_settings"] = model.window?.settingSpecs.isEmpty == false && !model.windowDirty
+            // ⌘F 每页找的是谁（共享 PageFind 的菜单函数 + 本款各页的目标）
+            for (key, value) in GestureSelfTest.find(model) { checks["gesture." + key] = value }
             // The 窗口 page's clash hint compares against the engine's per-row "clash" key (localkeys.clash_key).
             if let held = model.snapshot?.keys.first(where: { $0.clash != nil }), let key = held.clash {
                 let shown = model.profile
@@ -202,6 +208,11 @@ import SwiftUI
                 }
                 checks["applications_follow_external_restore"] = model.applications?.apps.first(where: { $0.id == word.id })?.selected == "zh-Hans"
             }
+            // 窗口里真画出来的编辑器：系统查找条、⌘F 转给它或交接过去；再并入共享 PageFind、BatchList 自己的自检
+            for (key, value) in try await GestureSelfTest.editor(model, window: window) { checks["gesture." + key] = value }
+            checks["gesture.never_visible_or_key"] = !window.isVisible && !window.isKeyWindow && !NSApp.isActive
+            for (key, value) in PageFind.selfTest() { checks[key] = value }
+            for (key, value) in BatchSelection.selfTest() { checks[key] = value }
             if Lifecycle.isolated, case .success(let store) = Lifecycle.store(home: home.path) {
                 guard Lifecycle.hostBundle.bundleIdentifier == ProcessInfo.processInfo.environment[Lifecycle.suiteVariable],
                       Lifecycle.hostBundle.bundleIdentifier?.hasPrefix(Lifecycle.suitePrefix) == true else {
@@ -234,7 +245,7 @@ import SwiftUI
         } catch { failure = error.localizedDescription }
         let passed = failure.isEmpty && !checks.isEmpty && checks.values.allSatisfy { $0 }
         let result: [String: Any] = ["ok": passed, "language": L10n.language, "checks": checks, "screenshots": images, "image_stats": imageStats, "error": failure,
-            "scope": "Production SwiftUI views and AppModel actions with the real Python engine in a temporary home; six offscreen page renders, application discovery/language batch/follow-system/restore, refresh, selection, search, preview, file draft, window settings, close and clean quit. No input events, activation, installation or service changes."]
+            "scope": "Production SwiftUI views and AppModel actions with the real Python engine in a temporary home; six offscreen page renders, application discovery/language batch/follow-system/restore, refresh, selection, search, preview, file draft, window settings, close and clean quit; rule 6 gestures: every keys-page key fed to the window's own dispatch (shared BatchCursor.press + AppModel.keyHandlers) with a private pasteboard and recorded reveal/open, ⌘F targets per page through the shared PageFind menu function, the rendered editor's system find bar, plus the shared PageFind and BatchList self-tests. No input events, activation, installation or service changes."]
         if let data = try? JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]) {
             print(String(decoding: data, as: UTF8.self))
         }

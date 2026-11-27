@@ -3841,6 +3841,22 @@
         }
       }
     },
+    "在 GitHub 看": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 GitHub 看"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View on GitHub"
+          }
+        }
+      }
+    },
     "在系统安装器完成 Homebrew 安装后，回到这里点“刷新”。管理员密码只在系统安装器输入。": {
       "localizations": {
         "en": {
@@ -3869,6 +3885,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "在这里读取与编辑。每次保存前备份，并检查其他程序是否改过文件。"
+          }
+        }
+      }
+    },
+    "在配置文件里打开": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在配置文件里打开"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Configuration Files"
           }
         }
       }
@@ -5485,6 +5517,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "拖到另一窗口上"
+          }
+        }
+      }
+    },
+    "拷贝按键": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝按键"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Key"
+          }
+        }
+      }
+    },
+    "拷贝说明": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝说明"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Description"
           }
         }
       }
@@ -15133,6 +15197,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "配置文件"
+          }
+        }
+      }
+    },
+    "配置文件页还有未保存修改，先保存或放弃，再打开别的文件。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置文件页还有未保存修改，先保存或放弃，再打开别的文件。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Configuration Files page has unsaved changes. Save or discard them before opening another file."
           }
         }
       }

@@ -45,9 +45,10 @@ struct ContentView: View {
             Button(L10n.text("取消"),role:.cancel) { }
             Button(L10n.text("恢复配置"),role:.destructive) { model.restore() }
         } message: { Text(L10n.text("\(model.newest?.id ?? "")\n恢复最近一次仍有效的安装，保留软件本体与个人覆盖。若文件后来被其他程序替换，会先停止并提示。")) }
-        .onAppear { if model.snapshot == nil { model.refresh() } }
-        .onReceive(NotificationCenter.default.publisher(for:Notification.Name("MacKitFind"))) { _ in
-            if model.page != .applications { model.page = .keys; searchFocused = true }
+        .onAppear { if model.snapshot == nil { model.refresh() }; model.retargetFind() }
+        // ⌘F 在快捷键页、⌥⌘F 在任何页：光标进本页搜索框（FindInPage.swift）。应用设置页自己盯着同一个信号。
+        .onChange(of:model.searchFocusTick) { _,_ in
+            if model.page == .keys { DispatchQueue.main.async { searchFocused = true } }
         }
     }
     private func banner(_ text:String,icon:String,color:Color) -> some View {
@@ -147,6 +148,7 @@ struct ContentView: View {
             title("02 / FIND A KEY",L10n.text("忘了按什么？搜一下。"),L10n.text("输入用途、按键或文件名，直接找到原生配置来源。"))
             HStack {
                 TextField(L10n.text("搜索，例如：编号、分屏、历史"),text:$model.query).textFieldStyle(.roundedBorder).focused($searchFocused)
+                    .onExitCommand { model.query = "" }   // Esc 清空搜索框
                 Picker(L10n.text("组件"),selection:$model.keyComponent) {
                     Text(L10n.text("全部组件")).tag("all")
                     ForEach(model.snapshot?.components ?? []) { Text($0.id).tag($0.id) }
@@ -154,29 +156,11 @@ struct ContentView: View {
             }
             HStack { Toggle(L10n.text("显示编码跳行"),isOn:$model.showAdvanced); Spacer(); Text(L10n.text("\(model.filteredKeys.count) 条 · \(model.profile)")).foregroundStyle(.secondary) }.font(.caption)
             HStack { Image(systemName:"lightbulb").foregroundStyle(accent); Text(L10n.text("行编号：V 选行 → 空格 n l → 01_、02_。leader = 空格，M = Option。")).font(.callout) }
-            ScrollView {
-                LazyVStack(alignment:.leading,spacing:10) {
-                    ForEach(model.filteredKeys) { key in
-                        HStack(alignment:.top,spacing:16) {
-                            Text(key.key).font(.system(.body,design:.monospaced).bold()).frame(width:150,alignment:.leading).textSelection(.enabled)
-                            VStack(alignment:.leading,spacing:6) {
-                                Text(L10n.text(key.description))
-                                Text("\(key.component) · \(key.mode)").font(.caption).foregroundStyle(.secondary)
-                                // Catalog rows point into the public repo; keys.d rows are local files; Keyboard Maestro rows name a macro group.
-                                if key.source.hasPrefix("components/") {
-                                    Button(key.source) { model.open("https://github.com/zengtianli/mackit/blob/main/"+key.source) }.buttonStyle(.link).font(.caption.monospaced())
-                                } else if key.source.hasPrefix("/") {
-                                    Button(key.source) { model.reveal(key.source) }.buttonStyle(.link).font(.caption.monospaced()).help(L10n.text("在 Finder 中显示"))
-                                } else {
-                                    Text(key.source).font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
-                                }
-                            }
-                            Spacer(minLength:0)
-                        }.padding(14).frame(maxWidth:.infinity,alignment:.leading).background(.background,in:RoundedRectangle(cornerRadius:10))
-                    }
-                    if model.filteredKeys.isEmpty { ContentUnavailableView.search(text:model.query) }
-                }
-            }
+            // 一行一个键：点选、↑↓ 走、回车或双击在配置文件页打开、⌘C 拷贝按键、右键（KeyList.swift，共享 BatchList）。
+            // 来源链接（GitHub、在 Finder 显示）挪进了右键菜单。
+            let rows = model.filteredKeys
+            if rows.isEmpty { ContentUnavailableView.search(text:model.query).frame(maxHeight:.infinity) }
+            else { KeyListView(rows:rows) }
             Text(L10n.text("来自原生键位声明。插件内建键和其他应用抢键，需要在对应应用中检查。")).font(.caption).foregroundStyle(.secondary)
         }.padding(28)
     }
@@ -190,7 +174,8 @@ struct ContentView: View {
             }
             if let file = model.file {
                 Text(shortPath(file.path)).font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
-                TextEditor(text:$model.editor).font(.system(size:13,design:.monospaced)).border(Color.secondary.opacity(0.2)).disabled(model.busy)
+                // 系统文本视图：⌘F 开它自己的查找条、⌘G / ⇧⌘G 下一处 / 上一处（FindInPage.swift）
+                ConfigEditor(text:$model.editor,editable:!model.busy) { [weak model] view in model?.editorView = view }.border(Color.secondary.opacity(0.2))
                 HStack {
                     Button(L10n.text("备份并保存"),action:model.saveFile).buttonStyle(.borderedProminent).disabled(model.busy || !model.dirty).keyboardShortcut("s")
                     Button(L10n.text("放弃未保存修改")) { model.editor = file.content }.disabled(model.busy || !model.dirty)

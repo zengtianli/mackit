@@ -43,7 +43,8 @@ sop:
       timeout: 600
       # 配置文件页编辑器显示的是 components/nvim/lua/config/keymaps.lua 原文（用户自己的按键说明），属文件内容而非界面文字。
       # 末四项是同一原文的 OCR 误读（増加宽/增加营←增加宽度，心高度←减少高度，理器←文件管理器），2026-11-08 核截图确认。
-      allow_chinese: [保存, 退出, 重做, 运行文件, 文件管理器, 最近文件, 已打开文件, 增加高度, 减少高度, 减少宽度, 增加宽, 上下布局, 左右布局, 选择至行尾, 命令模式, 下移, 上移, 前进跳转, 匹配括号, 操作至行首, 操作至行尾, 复制到系统剪贴板, 増加宽, 增加营, 心高度, 理器]
+      # 行首、行尾：同一文件第 25 行的 {"H","0","行首"},{"L","$","行尾"}；2026-11-27 编辑器换成系统文本视图（⌘F 用它的查找条）后这一行进了截图，核截图确认。
+      allow_chinese: [保存, 退出, 重做, 运行文件, 文件管理器, 最近文件, 已打开文件, 增加高度, 减少高度, 减少宽度, 增加宽, 上下布局, 左右布局, 选择至行尾, 命令模式, 下移, 上移, 前进跳转, 匹配括号, 操作至行首, 操作至行尾, 复制到系统剪贴板, 増加宽, 增加营, 心高度, 理器, 行首, 行尾]
   platforms:
     mac: {}
     iphone:
@@ -83,7 +84,9 @@ sop:
       human: 只在窗口里有意义（窗口自己那次操作的进度与结果）；命令的结果在各自输出的 message、error 和退出码里
     - name: 退出时的「操作进行中 / 继续等待」提示
       human: 只在窗口里有意义；命令在前台跑到自己退出，没有可拦的退出
-    - name: 菜单「搜索」（⌘F，应用设置页搜索软件，其他页搜索快捷键）
+    - name: 编辑菜单「查找…」（⌘F 在当前这一页找：快捷键、应用设置两页光标进本页搜索框，配置文件页开编辑器的系统查找条，窗口页在设置、热键、规则里逐处跳；⌘G / ⇧⌘G 下一处 / 上一处；另两页变灰）
+      human: 只在窗口里有意义（找的是窗口里这一页正显示的内容）；各页的内容各有读命令
+    - name: 编辑菜单「全部里查找…」（⌥⌘F，去快捷键页搜快捷键）
       command: mackit keys
     - name: 使用预设
       command: mackit select
@@ -113,7 +116,11 @@ sop:
       command: mackit keys
     - name: 显示编码跳行
       command: mackit keys
-    - name: 点快捷键来源（打开 GitHub 源文件或在 Finder 显示）
+    - name: 快捷键页的行：⌘C 与右键「拷贝按键」「拷贝说明」
+      command: mackit keys
+    - name: 快捷键页的行：回车、双击与右键「在配置文件里打开」（在配置文件页读出这一行所在的文件）
+      command: mackit file read
+    - name: 快捷键页的行：右键「在 Finder 显示」「在 GitHub 看」（不在文件清单里的本机文件，回车也是在 Finder 显示）
       human: 只在窗口里有意义；来源路径在 mackit keys 的结果里
     - name: 配置文件列表
       command: mackit file list
@@ -229,6 +236,9 @@ sop:
   - macos/Sources/AppModel.swift
   - macos/Sources/EngineClient.swift
   - macos/Sources/UISelfTest.swift
+  - macos/Sources/KeyList.swift
+  - macos/Sources/FindInPage.swift
+  - macos/Sources/GestureSelfTest.swift
   media:
   - site/media
   media_meta: site/media/manifest.json

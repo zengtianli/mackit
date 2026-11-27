@@ -93,14 +93,23 @@ struct KeyRecorder: View {
 struct WindowPage: View {
     @EnvironmentObject var model: AppModel
     let accent: Color
-    private let groups: [(String, [String])] = [
-        (L10n.text("布局"), ["layout","auto_balance","split_ratio","window_placement"]),
-        (L10n.text("间隙与边距"), ["window_gap","top_padding","bottom_padding","left_padding","right_padding"]),
-        (L10n.text("鼠标"), ["mouse_modifier","mouse_action1","mouse_action2","mouse_drop_action","focus_follows_mouse","mouse_follows_focus"]),
-        (L10n.text("外观（需要脚本附加组件）"), ["window_shadow","window_opacity","active_window_opacity","normal_window_opacity"]),
+    /// 设置分四组，组内顺序就是页面上的顺序（⌘F 也按它从上往下找）。
+    static let settingKeys: [[String]] = [
+        ["layout","auto_balance","split_ratio","window_placement"],
+        ["window_gap","top_padding","bottom_padding","left_padding","right_padding"],
+        ["mouse_modifier","mouse_action1","mouse_action2","mouse_drop_action","focus_follows_mouse","mouse_follows_focus"],
+        ["window_shadow","window_opacity","active_window_opacity","normal_window_opacity"],
     ]
+    private var groups: [(String, [String])] {
+        zip([L10n.text("布局"), L10n.text("间隙与边距"), L10n.text("鼠标"), L10n.text("外观（需要脚本附加组件）")], Self.settingKeys).map { ($0, $1) }
+    }
+    /// ⌘F 停着的那一项：淡黄整块（照系统查找的标亮色）。
+    private func found(_ id: String) -> Color { model.windowFindHit == id ? Color.yellow.opacity(0.28) : .clear }
 
     var body: some View {
+        VStack(spacing: 0) {
+        // ⌘F：共享查找条，在设置、热键、规则里逐处跳（FindInPage.swift）
+        PageFindBar(model: model.find)
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -123,6 +132,10 @@ struct WindowPage: View {
         // 验证通道：`-section hotkeys|rules|save` 读到数据后直接滚到该区块（生产路径上为空）。
         .onChange(of: model.window?.digest) { _, _ in
             if let target = UserDefaults.standard.string(forKey: "section") { proxy.scrollTo(target, anchor: .top) }
+        }
+        .onChange(of: model.windowFindHit) { _, hit in
+            if let hit { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(hit, anchor: .center) } }
+        }
         }
         }
         .onAppear { if model.window == nil { model.loadWindow() } }
@@ -188,6 +201,7 @@ struct WindowPage: View {
             }
             Text(live.map { L10n.text("当前 \($0)") } ?? L10n.text("未运行")).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1).frame(width: 150, alignment: .leading)
         }.padding(.vertical, 2)
+        .background(RoundedRectangle(cornerRadius: 6).fill(found("setting.\(spec.key)")).padding(-4)).id("setting.\(spec.key)")
     }
 
     private func fmt(_ v: Double) -> String { v == v.rounded() ? String(Int(v)) : String(v) }
@@ -221,6 +235,7 @@ struct WindowPage: View {
                         Label(L10n.text("与 \(c.component) 冲突：\(c.description)"), systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
                     }
                 }
+                .background(RoundedRectangle(cornerRadius: 6).fill(found(row.uid.uuidString)).padding(-4)).id(row.uid.uuidString)
                 Divider()
             }
         }
@@ -241,6 +256,7 @@ struct WindowPage: View {
                     Spacer(minLength: 0)
                     Button(role: .destructive) { model.windowDraft.rules.removeAll { $0.id == rule.id } } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
                 }
+                .background(RoundedRectangle(cornerRadius: 6).fill(found("rule.\(rule.uid.uuidString)")).padding(-4)).id("rule.\(rule.uid.uuidString)")
             }
         }
     }

@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 
 @MainActor final class AppModel: ObservableObject {
-    @Published var page: Page = .install
-    @Published var snapshot: Snapshot?
+    @Published var page: Page = .install { didSet { if page != oldValue { retargetFind() } } }
+    @Published var snapshot: Snapshot? { didSet { keyIndex = Dictionary((snapshot?.keys ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }) } }
     @Published var profile = "developer"
     @Published var selected = Set<String>()
     @Published var preview: Preview?
@@ -18,14 +18,34 @@ import SwiftUI
     @Published var keyComponent = "all"
     @Published var showAdvanced = false
     @Published var fileID = "nvim-keys"
-    @Published var file: FileResponse?
+    @Published var file: FileResponse? { didSet { if (file == nil) != (oldValue == nil) { retargetFind() } } }
     @Published var editor = ""
     @Published var confirmInstall = false
     @Published var confirmRestore = false
-    @Published var window: WindowSnapshot?
+    @Published var window: WindowSnapshot? { didSet { if (window == nil) != (oldValue == nil) { retargetFind() } } }
     @Published var windowDraft = WindowDraft()
     @Published var windowSaved = WindowDraft()
     @Published var applications: ApplicationSnapshot?
+    // 第 6 条（照苹果的直觉）：⌘F 页内查找（FindInPage.swift）与快捷键页的行（KeyList.swift）。
+    /// ⌘F / ⌘G / ⇧⌘G 的那一条（共享 PageFind）；现在找的是谁由 retargetFind 按页定。
+    let find = PageFindModel()
+    /// 快捷键页：选中的那一行、键盘停着的那一行（共享 BatchList 不带方框的清单）。
+    let keySelection = BatchSelection()
+    @Published var keyFocus: String?
+    /// 本页搜索框要接键盘时加一（快捷键页、应用设置页各自盯着它）。
+    @Published private(set) var searchFocusTick = 0
+    /// 配置文件页的编辑器（ConfigEditor 报上来的），⌘F 交给它自己的系统查找条。
+    weak var editorView: NSTextView?
+    /// 窗口页查找停在哪一项（WindowPage 滚到它并标亮）。
+    @Published var windowFindHit: String?
+    private(set) var keyIndex: [String: KeyBinding] = [:]
+    private(set) lazy var searchHandoff = makeSearchHandoff()
+    private(set) lazy var editorHandoff = makeEditorHandoff()
+    private(set) lazy var windowFind = makeWindowFind()
+    /// 快捷键页拷贝写到哪个剪贴板、在访达显示和打开网页怎么办：默认是系统的；自检换成私有剪贴板和记录器，不碰本人的剪贴板、不开访达。
+    var pasteboard: NSPasteboard = .general
+    var revealHook: ((String) -> Void)?
+    var openHook: ((URL) -> Void)?
     let client: EngineClient
     let demo: Bool
     let readOnly: Bool
@@ -198,8 +218,17 @@ import SwiftUI
             row.clash == key && (row.profile == nil || row.profile == profile)
         }
     }
-    func reveal(_ path: String) { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath:path)]) }
-    func open(_ url: String) { if let value = URL(string:url) { NSWorkspace.shared.open(value) } }
+    func reveal(_ path: String) {
+        if let revealHook { revealHook(path); return }
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath:path)])
+    }
+    func open(_ url: String) {
+        guard let value = URL(string:url) else { return }
+        if let openHook { openHook(value); return }
+        NSWorkspace.shared.open(value)
+    }
+    /// 本页搜索框接键盘（⌘F 在快捷键页、应用设置页就是它）。
+    func focusSearch() { searchFocusTick += 1 }
     func installHomebrew() {
         run(L10n.text("下载 Homebrew 官方安装包…")) {
             if self.demo { throw EngineError.message(L10n.text("演示目录不会安装本机软件。")) }
