@@ -22,6 +22,11 @@ key_scripts:
 - scripts/build-app.sh
 homepage: https://mackit.tianli.cyou
 sop:
+  # 第 6 条“照苹果系统 App 的直觉来”的登记（格式见 ~/Dev/tools/dev/lib/tools/macapp/swift-shared/README.md 的 lint-gestures.py 一条；chapter sop 的 gestures 一行和验收 gestures 读它）
+  gestures:
+    handoff: handoffs/apple-gestures-20261127.md
+    keys: handoffs/apple-gestures-20261127.md#给本人按一遍
+    self_test: python3 scripts/accept/native_ui.py
   shareable:
     data: 第一次安装把配置源放 ~/.local/share/mackit（App 自带公开组件与 developer、tianli 两种预设，本人的私有覆盖 local/ 不进包）；设置里导出、导入预设与组件选择，iCloud 记住配置可选
     runtime: App 自带冻结的 Python 引擎（_internal 与 libpython，不用装 Python）；它要管的 Homebrew 与各软件缺了在“依赖”页按官方安装包装
