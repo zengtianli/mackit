@@ -657,7 +657,8 @@ struct BatchCursor: Equatable {
         let at = here(stops)
         let plain = !style.boxes
         let row: String? = { if case .row(let id)? = at { return id }; return nil }()
-        // 不带方框的清单里，办事的键（回车、空格、⌘↓）按住不连发，移动照走；带方框的照旧。
+        // 不带方框的清单里，办事的键（回车、空格、⌘↓）按住不连发，移动照走。带方框的回车、⌘↩ 也不连发（按住只算第一下，
+        // 主会话 2026-11-28 定，和 WeChatUnrevoke、不带方框的一致）；带方框的空格、⌘↓ 照旧。
         let held = plain && key.isRepeat
         switch key.name {
         case .up, .down:
@@ -679,7 +680,7 @@ struct BatchCursor: Equatable {
             return .handled
         case .enter:
             guard let at else { return .ignored }
-            if held { return .handled }
+            if key.isRepeat { return .handled }
             if case .group(let id) = at {
                 guard !key.command, groups.contains(where: { $0.id == id && $0.foldable }) else { return .ignored }
                 toggle(id); return .handled
@@ -888,7 +889,9 @@ struct BatchCursor: Equatable {
             let copy = p(.init(.text("c"), command: true)) == .run(.copy(["a", "b", "c"]))
             let quiet = p(.init(.left)) == .ignored && p(.init(.home)) == .ignored && p(.init(.text("b"))) == .ignored
                 && p(.init(.delete, command: true)) == .ignored && p(.init(.text("c"), command: true, option: true)) == .ignored
-            let repeats = p(.init(.enter, isRepeat: true)) == .run(.open("b"))  // 带方框的照旧连发
+            // 回车、⌘↩ 按住只算第一下（2026-11-28 起和不带方框的一致）；空格照旧
+            let repeats = p(.init(.enter, isRepeat: true)) == .handled && p(.init(.enter, command: true, isRepeat: true)) == .handled
+                && p(.init(.enter)) == .run(.open("b")) && p(.init(.space, isRepeat: true)) == .run(.preview("b"))
             out["batch.nav.boxes_unchanged"] = first && clamped && shiftIsMove && commandIsMove && space && spacePrimary && enter && busy && pick && esc && all && copy && quiet && repeats
         }
         // 2. 不带方框、单选：走到哪选到哪；⌘⌫ 删的、⌘C 拷的是这一行；回车按住不连发
@@ -995,6 +998,11 @@ struct BatchCursor: Equatable {
             var hc = BatchCursor(); hc.clickHeader("g1", groups: groups, headers: true); let headerClick = hc.open == ["g1"] && hc.group == "g1"
             hc.clickHeader("g2", groups: groups, headers: true); let plainHeader = hc.group == "g1"
             out["batch.rows.follow"] = keepsMany && moves && boxStays && headerClick && plainHeader
+            // 产品换的那行滚过去：看得见的行才滚；收着的组里的、没有的、nil 不滚（离屏真窗口里滚没滚见 ../test_batch_scroll.swift）
+            let shut = BatchGroup.stops(groups, open: [], headers: true), opened = BatchGroup.stops(groups, open: ["g1"], headers: true)
+            out["batch.rows.reveal"] = BatchKeysModifier.revealTarget("c", stops: shut) == "c" && BatchKeysModifier.revealTarget("a", stops: shut) == nil
+                && BatchKeysModifier.revealTarget("a", stops: opened) == "a" && BatchKeysModifier.revealTarget("zz", stops: opened) == nil
+                && BatchKeysModifier.revealTarget(nil, stops: opened) == nil
         }
         // 5. 按键映射：AppKit 的 NSEvent、SwiftUI 的键都变成同一个 BatchKey；文本框打字时不接
         #if os(macOS)
@@ -1008,7 +1016,8 @@ struct BatchCursor: Equatable {
             && BatchKey(key: .downArrow, characters: "", modifiers: .shift) == BatchKey(.down, shift: true)
             && BatchKey(key: "x", characters: "x", modifiers: []) == BatchKey(.text("x")) && BatchKey(key: .tab, characters: "\t", modifiers: []) == nil
             && BatchKey(key: "\u{7f}", characters: "\u{7f}", modifiers: .command) == BatchKey(.delete, command: true)
-            && BatchKey(key: .deleteForward, characters: "\u{f728}", modifiers: [.function]) == BatchKey(.forwardDelete)
+            // SwiftUI 对 ⌦、方向键这类功能键带着 function 那一位（1 << 6；这个名字 macOS 12 起弃用，写名字会报弃用警告），BatchKey 不看它
+            && BatchKey(key: .deleteForward, characters: "\u{f728}", modifiers: SwiftUI.EventModifiers(rawValue: 1 << 6)) == BatchKey(.forwardDelete)
         out["batch.nav.typing"] = BatchKey.typing(NSTextView()) && !BatchKey.typing(NSView()) && !BatchKey.typing(nil)
         #endif
         out["batch.rows.keys_hint"] = !BatchText.keys(pick: false).contains("X") && BatchText.keys(pick: false, all: true).contains("⌘A")
@@ -1084,6 +1093,12 @@ struct BatchKeysModifier: ViewModifier {
         case .group(let id): return "batch.header." + id
         }
     }
+    /// 产品自己换了停的那行（查找跳到第几处、点了搜索结果、加完一条停在新的那条）：滚到哪。
+    /// 那行现在看得见（不在收着的组里）才滚，滚的是让它整行露出来的最小距离；看不见的、换成没有的不滚。
+    static func revealTarget(_ focus: String?, stops: [BatchStop]) -> String? {
+        guard let focus, stops.contains(.row(focus)) else { return nil }
+        return scrollID(.row(focus))
+    }
 
     private func press(_ key: BatchKey, _ proxy: ScrollViewProxy) -> KeyPress.Result {
         #if os(macOS)
@@ -1144,6 +1159,8 @@ struct BatchKeysModifier: ViewModifier {
                         if !style.boxes, next.group == nil, let now, rows.contains(now), !selection.contains(now) { selection.set([now]) }
                     } else { next.follow(now, selection: selection, style: style) }
                     adopt(next)
+                    // 产品自己换的行滚过去（IPSafer 原来外面包一层 ScrollViewReader 自己滚）；刚出现时不滚，照旧停在原处
+                    if !first, let target = Self.revealTarget(now, stops: stops) { proxy.scrollTo(target) }
                 }
                 .environment(\.batchRows, context(bind))
         }

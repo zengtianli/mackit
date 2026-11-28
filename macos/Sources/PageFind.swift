@@ -10,6 +10,8 @@
 //   find.target = PageFindWeb(webView)                       // 网页（WKWebView）：高亮全部、当前那处换色并滚到中间
 //   find.target = PageFindRows(matches: { q in 命中几处 }, show: { i in 滚到并选中第 i 处；i < 0 = 清掉 })   // 原生列表、对话
 //   find.target = nil                                         // 这一页没有可找的：菜单变灰
+//   find.target = PageFindHandover(field: { 光标进本页搜索框 })    // 本页自己就是边打边筛的搜索框：⌘F、⌘G 都是光标进去，不开共享查找条
+//   find.target = PageFindHandover(textView: { 编辑器 })          // 文字编辑器（usesFindBar）用它自己的系统查找条：直接转给它，不挪光标
 // 查找条：
 //   SwiftUI   PageFindBar(model: find) 放在页面顶上（find.active 时显示）
 //   AppKit    PageFindAccessory.install(in: window, model: find)   // 标题栏下面一条，开着才占地方
@@ -17,10 +19,14 @@
 //   AppKit    let c = PageFindController(model: find, window: window); c.searchAll = { … }
 //             editMenu.addItem(.separator()); c.menuItems().forEach(editMenu.addItem)   // 查找… ⌘F、查找下一个 ⌘G、查找上一个 ⇧⌘G、（全部里查找… ⌥⌘F）
 //   SwiftUI   .commands { PageFindCommands(model: find, searchAll: { … }) }
+//   ⌥⌘F 那一项要叫别的字（Chapter“搜索全部产品…”）：PageFindController(model:window:searchAllTitle:) 或 c.searchAllTitle = …；
+//             SwiftUI PageFindCommands(model:searchAll:searchAllTitle:)。不给照旧是“全部里查找…”，不要拿到菜单项再改字。
 // 菜单和键只管查找条所在的那个窗口：设置窗口、另一个窗口在前面时按 ⌘F，不会把后面主窗口的查找条打开
 // （查找条自己记下所在窗口 `model.window`；那个窗口里有用系统查找条的文本框就转给它，没有就不做事）。
 // 纯文字编辑器（NSTextView）用系统自己的查找条：textView.usesFindBar = true、isIncrementalSearchingEnabled = true；
-// 焦点在这样的文本框里时，上面的菜单项自动转给它（performTextFinderAction），不用产品分两套菜单。
+// 焦点在这样的文本框里、或在它的系统查找条的输入框里（刚按过 ⌘F 正在打字）时，上面的菜单项自动转给它（performTextFinderAction，
+// 不挪光标：在查找条里按 ⌘G 光标还在查找条里），不用产品分两套菜单。焦点在别处（侧栏）时按 ⌘F 也要开编辑器的查找条，
+// 就把这一页的 target 设成 PageFindHandover(textView:)。
 // ⌘G 因此是保留键：产品自己的功能不要占（AppShortcuts 录制时拒收）。
 // 产品 `--self-test` 里并入 `PageFind.selfTest()`；网页那一层另有 `PageFind.selfTestWeb { checks in … }`（离屏 WKWebView，不上屏）。
 import AppKit
@@ -41,6 +47,8 @@ enum PageFindText {
     static var next: String { pick("查找下一个", "Find Next") }
     static var previous: String { pick("查找上一个", "Find Previous") }
     static var all: String { pick("全部里查找…", "Find in All…") }
+    /// ⌥⌘F 那一项菜单上的字：产品给了（非空）就用产品的（Chapter“搜索全部产品…”），不给是“全部里查找…”
+    static func allTitle(_ custom: String?) -> String { custom.flatMap { $0.isEmpty ? nil : $0 } ?? all }
     static var none: String { pick("没有找到", "Not found") }
     static var done: String { pick("完成", "Done") }
     static var closeHelp: String { pick("关掉查找（Esc）", "Close find (Esc)") }
@@ -61,7 +69,7 @@ final class PageFindModel: ObservableObject {
         didSet {
             guard oldValue !== target else { return }
             if active { oldValue?.pageFind("", direction: 0) { _, _ in } }
-            if target == nil { end() } else if active { run(0) }
+            if target == nil || target is PageFindHandover { end() } else if active { run(0) }
         }
     }
 
@@ -100,6 +108,7 @@ final class PageFindModel: ObservableObject {
     /// ⌘F：开查找条、光标进去（已经开着就只是把光标放回去并全选）。`seed`：选中的那几个字，有就先填上。
     func begin(seed: String? = nil) {
         guard canFind else { if !PageFind.silent { NSSound.beep() }; return }
+        if let handover = target as? PageFindHandover { handover.hand(.show); return }   // 交给页面自己的：共享查找条不开
         if let seed = seed?.trimmingCharacters(in: .whitespacesAndNewlines), !seed.isEmpty, seed.count <= 80, !seed.contains("\n") { text = seed }
         active = true
         focusTick += 1
@@ -108,6 +117,7 @@ final class PageFindModel: ObservableObject {
 
     /// 回车、⌘G（forward）和 ⇧回车、⇧⌘G：没开就先开。
     func step(forward: Bool) {
+        if let handover = target as? PageFindHandover { handover.hand(forward ? .next : .previous); return }
         guard active else { begin(); return }
         run(forward ? 1 : -1)
     }
@@ -180,6 +190,25 @@ final class PageFindRows: PageFindTarget {
         show(index)
         done(index + 1, count)
     }
+}
+
+// MARK: - 交给页面自己的东西
+
+/// 这一页的 ⌘F、⌘G、⇧⌘G 交给页面自己的东西，不开共享查找条（菜单照样亮着，⌥⌘F 照旧是找全部）。抽自 MacKit 的 PageFindHandoff。
+///   PageFindHandover(field: { 光标进本页的搜索框 })   本页本来就是边打边筛的搜索框（MacKit 快捷键页、应用设置页）：三个键都是光标进去
+///   PageFindHandover(textView: { 那个编辑器 })        文字编辑器自己的系统查找条（usesFindBar）：⌘F 开它的查找条，⌘G / ⇧⌘G 下一处 / 上一处。
+///                                                    直接 performTextFinderAction，不把光标挪进编辑器（挪进去以后再打字会盖掉选中的那一处）
+///   PageFindHandover { action in … }                 别的，按动作（.show / .next / .previous）办
+/// 焦点已经在那个编辑器或它的查找条里时，菜单和键先转给它（PageFind.forward），走不到这里。
+final class PageFindHandover: PageFindTarget {
+    let hand: (PageFindController.Action) -> Void
+    init(_ hand: @escaping (PageFindController.Action) -> Void) { self.hand = hand }
+    convenience init(field focus: @escaping () -> Void) { self.init { _ in focus() } }
+    convenience init(textView: @escaping () -> NSTextView?) {
+        self.init { action in if let view = textView() { PageFind.perform(action, on: view) } }
+    }
+    /// 不高亮、不计数（PageFindModel 遇到它不开共享查找条，走不到这里）
+    func pageFind(_ query: String, direction: Int, done: @escaping (Int, Int) -> Void) { done(0, 0) }
 }
 
 // MARK: - 查找条
@@ -272,10 +301,14 @@ final class PageFindController: NSObject, NSMenuItemValidation {
     weak var window: NSWindow?
     /// ⌥⌘F：找全部（全库、全部聊天、全部产品）。不给就没有这一项。
     var searchAll: (() -> Void)?
+    /// ⌥⌘F 那一项菜单上的字（产品已本地化好的，Chapter“搜索全部产品…”）；nil、空是“全部里查找…”
+    var searchAllTitle: String?
     /// ⌘F 时先填进查找框的字（选中的那几个字），产品可给
     var seed: (() -> String?)?
 
-    init(model: PageFindModel, window: NSWindow? = nil) { self.model = model; self.window = window }
+    init(model: PageFindModel, window: NSWindow? = nil, searchAllTitle: String? = nil) {
+        self.model = model; self.window = window; self.searchAllTitle = searchAllTitle
+    }
 
     func menuItems() -> [NSMenuItem] {
         func item(_ title: String, _ action: Selector, _ key: String, _ mods: NSEvent.ModifierFlags, tag: Int = 0) -> NSMenuItem {
@@ -286,7 +319,7 @@ final class PageFindController: NSObject, NSMenuItemValidation {
         var items = [item(PageFindText.findMenu, #selector(find(_:)), "f", [.command], tag: Action.show.rawValue),
                      item(PageFindText.next, #selector(findNext(_:)), "g", [.command], tag: Action.next.rawValue),
                      item(PageFindText.previous, #selector(findPrevious(_:)), "g", [.command, .shift], tag: Action.previous.rawValue)]
-        if searchAll != nil { items.append(item(PageFindText.all, #selector(findAll(_:)), "f", [.command, .option])) }
+        if searchAll != nil { items.append(item(PageFindText.allTitle(searchAllTitle), #selector(findAll(_:)), "f", [.command, .option])) }
         return items
     }
 
@@ -306,10 +339,14 @@ final class PageFindController: NSObject, NSMenuItemValidation {
     }
 }
 
-/// SwiftUI 的菜单：`.commands { PageFindCommands(model: find, searchAll: { … }) }`
+/// SwiftUI 的菜单：`.commands { PageFindCommands(model: find, searchAll: { … }) }`；⌥⌘F 那一项要叫别的字给 `searchAllTitle:`
 struct PageFindCommands: Commands {
     @ObservedObject var model: PageFindModel
     var searchAll: (() -> Void)?
+    /// ⌥⌘F 那一项菜单上的字；nil、空是“全部里查找…”（同 PageFindController.searchAllTitle）
+    var searchAllTitle: String? = nil
+    /// 菜单上实际写的字（body 用它，自检核它）
+    var allTitle: String { PageFindText.allTitle(searchAllTitle) }
 
     var body: some Commands {
         CommandGroup(after: .textEditing) {
@@ -317,7 +354,7 @@ struct PageFindCommands: Commands {
             Button(PageFindText.next) { model.menu(.next) }.keyboardShortcut("g", modifiers: .command).disabled(!model.canFind)
             Button(PageFindText.previous) { model.menu(.previous) }.keyboardShortcut("g", modifiers: [.command, .shift]).disabled(!model.canFind)
             if let searchAll {
-                Button(PageFindText.all) { searchAll() }.keyboardShortcut("f", modifiers: [.command, .option])
+                Button(allTitle) { searchAll() }.keyboardShortcut("f", modifiers: [.command, .option])
             }
         }
     }
@@ -328,17 +365,35 @@ struct PageFindCommands: Commands {
 enum PageFind {
     /// 自检时不响提示音
     static var silent = false
-    /// 这个窗口里焦点所在的、用系统查找条的文本框
+    /// 这个窗口里焦点所在的、用系统查找条的文本框：焦点在文本框本身，或在它的系统查找条上（查找条输入框的 field editor
+    /// NSFindPatternFieldEditor、查找条上的按钮），都回那个文本框
     static func systemFinder(in window: NSWindow?) -> NSTextView? {
-        guard let tv = window?.firstResponder as? NSTextView, tv.usesFindBar else { return nil }
-        return tv
+        guard let responder = window?.firstResponder else { return nil }
+        if let tv = responder as? NSTextView, tv.usesFindBar { return tv }
+        return findBarOwner(of: responder)
+    }
+    /// 焦点在哪个文本框的系统查找条里：从焦点（field editor 就从它替哪个框打字算）往上找挂着这条查找条的滚动视图，回它里面的文本框
+    static func findBarOwner(of responder: NSResponder) -> NSTextView? {
+        let field = (responder as? NSTextView).flatMap { $0.isFieldEditor ? $0.delegate as? NSView : nil }
+        guard let start = field ?? responder as? NSView else { return nil }
+        var view: NSView? = start
+        while let current = view {
+            if let scroll = current as? NSScrollView, let bar = scroll.findBarView, start.isDescendant(of: bar),
+               let tv = scroll.documentView as? NSTextView, tv.usesFindBar { return tv }
+            view = current.superview
+        }
+        return nil
     }
     /// 把查找动作转给那个文本框自己的查找条；没有这样的文本框返回 false
     static func forward(_ action: PageFindController.Action, in window: NSWindow?) -> Bool {
         guard let tv = systemFinder(in: window) else { return false }
+        perform(action, on: tv)
+        return true
+    }
+    /// 直接交给这个文本框自己的查找条（performTextFinderAction）：不挪光标、不换焦点
+    static func perform(_ action: PageFindController.Action, on tv: NSTextView) {
         let proxy = NSMenuItem(); proxy.tag = action.rawValue
         tv.performTextFinderAction(proxy)
-        return true
     }
     static func literal(_ s: String) -> String {
         (try? JSONEncoder().encode(s)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"\""
@@ -494,8 +549,79 @@ window.__pageFind=function(q,dir,root){
         withAll.last.map { controller.findAll($0) }
         checks["pageFind.findAllIsOptionCommandF"] = withAll.count == 4 && withAll.last?.keyEquivalent == "f"
             && withAll.last?.keyEquivalentModifierMask == [.command, .option] && all == 1
+        // ⌥⌘F 那一项的字：不给是“全部里查找…”；产品给了（init 参数或之后设）就用产品的，键、动作不变；空的当没给
+        var namedRuns = 0
+        let named = PageFindController(model: PageFindModel(), searchAllTitle: "搜索全部产品…")
+        named.searchAll = { namedRuns += 1 }
+        let namedAll = named.menuItems().last
+        let later = PageFindController(model: PageFindModel())
+        later.searchAll = {}; later.searchAllTitle = "搜索全部聊天…"
+        let blank = PageFindController(model: PageFindModel(), searchAllTitle: "")
+        blank.searchAll = {}
+        namedAll.map { named.findAll($0) }
+        checks["pageFind.findAllTitle"] = withAll.last?.title == PageFindText.all && namedAll?.title == "搜索全部产品…"
+            && namedAll?.keyEquivalent == "f" && namedAll?.keyEquivalentModifierMask == [.command, .option] && namedRuns == 1
+            && later.menuItems().last?.title == "搜索全部聊天…" && blank.menuItems().last?.title == PageFindText.all
+            && named.menuItems().prefix(3).map(\.title) == plain.map(\.title)
+            && PageFindCommands(model: PageFindModel(), searchAll: {}).allTitle == PageFindText.all
+            && PageFindCommands(model: PageFindModel(), searchAll: {}, searchAllTitle: "搜索全部产品…").allTitle == "搜索全部产品…"
         controller.find(nil)
         checks["pageFind.commandFOpensHere"] = controller.model.active && all == 1   // ⌘F 开的是本页查找，不是找全部
+
+        // 交给页面自己的搜索框：⌘F、⌘G、⇧⌘G 都是光标进去，共享查找条不开；菜单照样亮着；开着的查找条换成它就收起
+        var focused = 0
+        let handed = PageFindModel(), handedProbe = Probe()
+        handed.target = handedProbe
+        handed.text = "报告"; handed.begin()
+        let wasOpen = handed.active
+        handed.target = PageFindHandover(field: { focused += 1 })
+        let closedOnSwitch = wasOpen && !handed.active && handedProbe.calls.last?.0 == ""
+        handed.begin(); handed.step(forward: true); handed.step(forward: false)
+        let viaMenu = handed.menu(.next, key: nil)
+        let handedController = PageFindController(model: handed)
+        checks["pageFind.handoverField"] = closedOnSwitch && focused == 4 && !handed.active && viaMenu == "page" && handed.canFind
+            && handedController.menuItems().allSatisfy { handedController.validateMenuItem($0) }
+
+        // 交给编辑器自己的系统查找条：直接 performTextFinderAction，焦点留在原处（不挪进编辑器）
+        final class FinderProbe: NSTextView {
+            var tags: [Int] = []
+            override func performTextFinderAction(_ sender: Any?) { tags.append((sender as? NSMenuItem)?.tag ?? -1) }
+        }
+        let editorWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: true)
+        editorWindow.isReleasedWhenClosed = false
+        let editorScroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 240))
+        let editor = FinderProbe(frame: NSRect(x: 0, y: 0, width: 400, height: 240))
+        editor.usesFindBar = true
+        editorScroll.documentView = editor
+        let side = NSTextField(frame: NSRect(x: 0, y: 250, width: 200, height: 24))
+        let holder = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        holder.addSubview(editorScroll); holder.addSubview(side)
+        editorWindow.contentView = holder
+        editorWindow.makeFirstResponder(side)
+        let sideEditor = editorWindow.firstResponder
+        let byEditor = PageFindModel()
+        byEditor.target = PageFindHandover(textView: { editor })
+        byEditor.begin(); byEditor.step(forward: true); byEditor.step(forward: false)
+        checks["pageFind.handoverTextView"] = editor.tags == [1, 2, 3] && !byEditor.active && editorWindow.firstResponder === sideEditor
+            && systemFinder(in: editorWindow) == nil   // 焦点在侧栏的框里：不是系统查找条
+
+        // 焦点在编辑器的系统查找条输入框里（刚按过 ⌘F 正在打字）：⌘G 转给编辑器，光标还在查找条里
+        let bar = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 28)), barField = NSSearchField(frame: NSRect(x: 4, y: 2, width: 200, height: 24))
+        bar.addSubview(barField)
+        editorScroll.findBarView = bar
+        editorScroll.isFindBarVisible = true
+        if bar.superview == nil { editorScroll.addSubview(bar) }
+        editorWindow.makeFirstResponder(barField)
+        let typing = editorWindow.firstResponder
+        let fieldIsEditing = (typing as? NSTextView)?.isFieldEditor == true && ((typing as? NSTextView)?.delegate as AnyObject?) === barField
+        editor.tags = []
+        let forwarded = forward(.next, in: editorWindow)
+        let menuWay = PageFindModel()
+        menuWay.target = PageFindRows(matches: { _ in 3 }, show: { _ in })
+        let through = menuWay.menu(.previous, key: editorWindow)
+        checks["pageFind.findBarFieldIsSystem"] = fieldIsEditing && systemFinder(in: editorWindow) === editor && forwarded && through == "system"
+            && editor.tags == [2, 3] && editorWindow.firstResponder === typing && !menuWay.active
+        editorWindow.contentView = nil
 
         checks["pageFind.literal"] = literal("a\"b\\c\n</script>").hasPrefix("\"") && !literal("a\"b").contains("a\"b")
         checks["pageFind.coreGuard"] = coreScript.contains("window.__pageFind=function(q,dir,root)") && coreScript.contains("createTreeWalker")

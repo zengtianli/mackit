@@ -4,27 +4,12 @@ import SwiftUI
 // ⌘F 在当前这一页找，不换页（~/Apps/docs/owner-standard.md 第 6 条；方案 handoffs/owner-standard-20261127.md 第 1 条）。
 // 菜单和键是共享的 PageFindCommands（编辑菜单：查找… ⌘F、查找下一个 ⌘G、查找上一个 ⇧⌘G、全部里查找… ⌥⌘F），
 // 这里只定每一页“找的是谁”：
-//   快捷键、应用设置   本页的搜索框接键盘（这两页本来就是边打边筛）
-//   配置文件           编辑器自己的系统查找条（NSTextView.usesFindBar；焦点在编辑器里时共享菜单直接转给它）
+//   快捷键、应用设置   本页的搜索框接键盘（这两页本来就是边打边筛）：共享 PageFindHandover(field:)
+//   配置文件           编辑器自己的系统查找条（NSTextView.usesFindBar）：共享 PageFindHandover(textView:)。焦点在编辑器里、
+//                      或在它查找条的输入框里时，共享菜单直接转给它（⌘G 就是下一处，光标留在查找条里）
 //   窗口               共享查找条，在 19 项设置、热键、应用规则里逐处跳（PageFindRows）
 //   安装配置、检查与恢复  没有可找的：菜单变灰
 // ⌥⌘F 是“找全部”，在 MacKit 里就是搜快捷键：去快捷键页、光标进搜索框。
-
-/// 这一页的 ⌘F 交给页面自己的东西（本页搜索框、编辑器的系统查找条），不开共享查找条。
-/// PageFindModel.begin 先把查找条标成开着、再同步问目标；这里办完就把它关上，所以共享查找条一下都不画。
-final class PageFindHandoff: PageFindTarget {
-    weak var model: PageFindModel?
-    private let run: () -> Void
-    init(model: PageFindModel, run: @escaping () -> Void) { self.model = model; self.run = run }
-
-    func pageFind(_ query: String, direction: Int, done: @escaping (Int, Int) -> Void) {
-        defer { done(0, 0) }
-        // 查找条关着时来的是“清掉高亮”（end 里那一下）：这里没有高亮要清
-        guard let model, model.active else { return }
-        run()
-        model.end()
-    }
-}
 
 extension AppModel {
     /// 页面、读到的文件、窗口设置变了就重定现在找的是谁；换了目标先收起上一页的查找条。
@@ -47,22 +32,6 @@ extension AppModel {
         find.end()
         page = .keys
         focusSearch()
-    }
-
-    /// 焦点不在编辑器里时按的 ⌘F / ⌘G / ⇧⌘G：编辑器接键盘，交给它自己的查找条。
-    /// 共享 PageFind 只在编辑器本身有焦点时转交；焦点在系统查找条自己的输入框里时（刚按过 ⌘F 正在打字），⌘G 也会走到这里，
-    /// 这时按的是哪个键就办哪件事（下一处 / 上一处），不是又开一遍查找条。
-    func showEditorFindBar() {
-        guard let view = editorView, let window = view.window else { return }
-        let action = Self.findAction(NSApp.currentEvent)
-        window.makeFirstResponder(view)
-        _ = PageFind.forward(action, in: window)
-    }
-    /// 菜单是被哪个键按下的：⌘G 下一处、⇧⌘G 上一处，别的（⌘F、用鼠标点的菜单）是打开查找条。
-    nonisolated static func findAction(_ event: NSEvent?) -> PageFindController.Action {
-        guard let event, event.type == .keyDown, event.charactersIgnoringModifiers?.lowercased() == "g" else { return .show }
-        let mods = event.modifierFlags.intersection([.command, .shift, .option, .control])
-        return mods == [.command] ? .next : mods == [.command, .shift] ? .previous : .show
     }
 
     // MARK: 窗口页
@@ -91,11 +60,13 @@ extension AppModel {
 
 extension AppModel {
     /// 三个目标各做一次、一直用同一个（目标对象不变，PageFindModel 才知道“没换页”）。AppModel 里的 lazy var 调它们。
-    func makeSearchHandoff() -> PageFindHandoff {
-        PageFindHandoff(model: find) { [weak self] in MainActor.assumeIsolated { self?.focusSearch() } }
+    /// 交给页面自己的那两个是共享 PageFindHandover（原版抽自本款原来的 PageFindHandoff）：共享查找条不开，菜单照样亮着。
+    func makeSearchHandoff() -> PageFindHandover {
+        PageFindHandover(field: { [weak self] in MainActor.assumeIsolated { self?.focusSearch() } })
     }
-    func makeEditorHandoff() -> PageFindHandoff {
-        PageFindHandoff(model: find) { [weak self] in MainActor.assumeIsolated { self?.showEditorFindBar() } }
+    /// 焦点在侧栏时按 ⌘F / ⌘G / ⇧⌘G：直接交给编辑器的系统查找条（performTextFinderAction），不把光标挪进编辑器。
+    func makeEditorHandoff() -> PageFindHandover {
+        PageFindHandover(textView: { [weak self] in MainActor.assumeIsolated { self?.editorView } })
     }
     func makeWindowFind() -> PageFindRows {
         final class Hits { var ids: [String] = [] }

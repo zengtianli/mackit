@@ -152,12 +152,6 @@ import SwiftUI
         let noFile = !find.canFind
         model.file = saved
         c["find.files_page_needs_an_open_file"] = withFile && noFile && find.canFind
-        c["find.editor_key_picks_action"] = [("f", NSEvent.ModifierFlags.command, PageFindController.Action.show), ("g", [.command], .next),
-                                             ("g", [.command, .shift], .previous), ("g", [.command, .option], .show)].allSatisfy { chars, flags, want in
-            let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil,
-                                         characters: chars, charactersIgnoringModifiers: chars, isARepeat: false, keyCode: chars == "f" ? 3 : 5)
-            return AppModel.findAction(event) == want
-        } && AppModel.findAction(nil) == .show
 
         model.page = .window
         guard let w = model.window, let hotkey = model.windowDraft.hotkeys.first(where: { !$0.key.isEmpty }) else { c["find.window_rows"] = false; return c }
@@ -190,7 +184,7 @@ import SwiftUI
         return c
     }
 
-    /// 配置文件页的编辑器（窗口里真画出来的那个）：系统查找条的设置、打字回到模型、焦点在编辑器里转给它、不在时交接过去。
+    /// 配置文件页的编辑器（窗口里真画出来的那个）：系统查找条的设置、打字回到模型、焦点在编辑器或它查找条的输入框里转给它、不在时交接过去。
     static func editor(_ model: AppModel, window: NSWindow) async throws -> [String: Bool] {
         var c: [String: Bool] = [:]
         let silent = PageFind.silent
@@ -221,19 +215,29 @@ import SwiftUI
         let focused = window.firstResponder === view
         let handed = find.menu(.show, key: window) == "system" && !find.active
         let shown = scroll.isFindBarVisible
-        // 打开后光标在系统查找条自己的输入框里：这时的 ⌘G 走本款的交接（按的是哪个键办哪件事，见 find.editor_key_picks_action），
-        // 不开共享查找条；回到编辑器里再按 ⌘G，共享菜单直接转给它
-        let inBar = window.firstResponder !== view && (window.firstResponder as? NSView)?.isDescendant(of: scroll) == true
-        let barNext = find.menu(.next, key: window) == "page" && !find.active && scroll.isFindBarVisible
-        window.makeFirstResponder(view)
-        let next = find.menu(.next, key: window) == "system" && !find.active
         c["editor.focused_find_goes_to_system_bar"] = focused && handed && shown
-        c["editor.find_next_in_bar_and_in_editor"] = inBar && barNext && next
+        // 打开后光标在系统查找条自己的输入框里（刚按过 ⌘F 正在打字）：共享 PageFind.systemFinder 认得这个输入框（2026-11-28 起），
+        // ⌘G / ⇧⌘G 直接转给编辑器的查找条找下一处 / 上一处——光标留在查找条里、不挪进编辑器（挪进去再打字会盖掉选中的那一处），
+        // 共享查找条不开，编辑器的字不变。不往查找条里打字：系统查找条的词进的是各 App 共用的查找剪贴板，自检不改它。
+        func inBar() -> Bool { window.firstResponder !== view && PageFind.systemFinder(in: window) === view }
+        let text = view.string
+        let barFocused = inBar()
+        let barNext = find.menu(.next, key: window) == "system" && inBar()
+        let barPrevious = find.menu(.previous, key: window) == "system" && inBar()
+        c["editor.find_next_in_bar_stays_in_bar"] = barFocused && barNext && barPrevious && !find.active && scroll.isFindBarVisible && view.string == text
+        window.makeFirstResponder(view)
+        let next = find.menu(.next, key: window) == "system" && !find.active && window.firstResponder === view
+        c["editor.find_next_in_bar_and_in_editor"] = barNext && next
+        // 焦点在侧栏（不在编辑器、也不在它的查找条里）：⌘F 由本页的 PageFindHandover(textView:) 开编辑器的查找条，不把光标挪进编辑器
         scroll.isFindBarVisible = false
         window.makeFirstResponder(nil)
         let away = !(window.firstResponder is NSTextView)
         let page = find.menu(.show, key: window) == "page"
         c["editor.unfocused_find_hands_over"] = away && page && !find.active && scroll.isFindBarVisible
+            && find.target === model.editorHandoff && window.firstResponder !== view
+        // 焦点在侧栏时按 ⌘G：同样交给编辑器的查找条找下一处，光标不挪进编辑器（本款原来那份先把光标挪进去再转交）
+        window.makeFirstResponder(nil)
+        c["editor.unfocused_find_next_keeps_focus"] = find.menu(.next, key: window) == "page" && !find.active && window.firstResponder !== view
         scroll.isFindBarVisible = false
         window.makeFirstResponder(nil)
         return c

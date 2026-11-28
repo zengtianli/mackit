@@ -173,7 +173,7 @@ struct ApplicationSettingsPage: View {
         .onChange(of:model.busy) { _, busy in
             if !busy && refreshPending { refreshPending = false; model.loadApplications() }
         }
-        // ⌘F 在这一页就是光标进本页搜索框（FindInPage.swift 的 PageFindHandoff），不换页
+        // ⌘F 在这一页就是光标进本页搜索框（共享 PageFindHandover(field:)，FindInPage.swift 里设），不换页
         .onChange(of:model.searchFocusTick) { _, _ in DispatchQueue.main.async { searchFocused = true } }
     }
 }
