@@ -27,7 +27,8 @@ local_measurement = (measured_version == version and measured_build
                      and measured_build != str(release.get('build', '')))
 historical = measured_version != version
 # Render the measured version faithfully, including unmeasured values/reasons.
-block = standalone_section(ROOT / 'perf/lightweight.json', measured_version, accent='#476d59')
+block = standalone_section(ROOT / 'perf/lightweight.json', measured_version, accent='#476d59',
+                           current_version=version)
 if historical or local_measurement:
     label = '历史实测' if historical else '本地验收构建'
     scope = (f"<p>{label} {escape(perf['version'])} 的运行实测；当前公开发行 "
