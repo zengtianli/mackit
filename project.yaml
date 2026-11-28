@@ -293,6 +293,7 @@ sop:
     product_id: mackit
     primary: true
     public_summary: 把 Mac 的终端、编辑器与桌面快捷键整理成找得到、改得明白、能恢复的配置。
+    public_summary_en: "Organizes your Mac's terminal, editor and desktop shortcuts into settings you can find, understand and restore."
     public_features:
     - title: 配置总览
       text: 查看各组件的配置、依赖和集中登记的快捷键。
