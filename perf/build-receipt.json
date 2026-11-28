@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-28T03:40:30+08:00",
+  "built_at": "2026-11-28T15:19:04+08:00",
   "artifact": {
     "bundle_id": "cyou.tianli.mackit",
     "version": "0.3.7",
-    "build": "2026112711",
+    "build": "2026112723",
     "executable": "Contents/MacOS/MacKit",
-    "sha256": "9717111a90f2a3f2b7e237c57db9c9e8fe96941bb74c5643e30556527da6c80b",
+    "sha256": "0b8f181bd920391af42998aea7cd3f9aa9f7b32f479f7f266abfbdf974790e50",
     "icon": {
       "path": "Contents/Resources/AppIcon.icns",
       "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
@@ -30,32 +30,32 @@
       "scripts/assemble-app.py",
       "scripts/localization_resources.py"
     ],
-    "sha256": "c9327a10ef933b366a853c36450eac1a4d4f3e1c9566266d405548955c352441",
+    "sha256": "c46d7f73f5195cf42d66c751d95e4d98b1697401556e536d85d723230bde6fce",
     "file_count": 206,
     "files": {
       "macos/LidBar/main.swift": "d1169ae27226679f34767fed955557ff082320e6391812ae203c5bd14dc932ab",
       "macos/LidBar/Info.plist": "829dd0deed2f9eef21145bc3b63b6640b581366782cb79a57dc857a411cd1621",
       "macos/Resources/Localizable.xcstrings": "c3ee845184e1794932e1ee2de26cfad960974436312239062c254ad805f69ba9",
-      "macos/Sources/PageFind.swift": "2124866e25e4fc2e85b74c40895075f46ce400af13af6c495182733d6f933949",
+      "macos/Sources/PageFind.swift": "b2bf6598240d887c3a83eb586d2d287ccfb54b5e6e49818ce28cef5916379539",
       "macos/Sources/LaneSignal.swift": "e7e68ac41417ddd06e7049a7bd4e01a92d52305bc999cd6ddd323178c64a2ce8",
       "macos/Sources/Localization.swift": "0d3890d8659cda3a1a66f0e363f0b0a9d88e218c0f110f83dbb39b2a5971f153",
-      "macos/Sources/AppConfiguration.swift": "32b4488b5fa4604ea2392af2f50cff7f9baacd36e1bdc2478893f0e20e70c6ce",
+      "macos/Sources/AppConfiguration.swift": "5c33fc5d864e1d1611c88f53f6d99800b993026c26b4a8829c26a9bc2510ed4a",
       "macos/Sources/EngineClient.swift": "8fbf4b50635689cf36e288a43751921c630986ba3e612ff7950b2c7cc64141c7",
       "macos/Sources/AppLifecycleUI.swift": "d0c0e0b017c3a296647c4bf29c753e2ce27dbe33356f07ef3cce93b74fa69c4f",
       "macos/Sources/AppModel.swift": "34e23043c05ba84b374d99cbe1e7b1fdce2c3658b36176a3abe64256c8cc79d7",
       "macos/Sources/AppLifecycleCLI.swift": "adc3dd39dc8bbb1ac243ca15a5ad99e5c980ae4ad6a6d44ba580a9b307772db5",
       "macos/Sources/AppLifecycle.swift": "da845004703452f91f0cdc1ea6f8eb81332f45ba2ba591a49fcb9a63d6a7ddfc",
-      "macos/Sources/FindInPage.swift": "ee8cc3911882200c959be63e4c3d446d5813f52e16ff5ac95b922205640738cf",
-      "macos/Sources/BatchList.swift": "fc9156d1ef20e6bd6ce2c7731b5957d7f7d68b72cc92a3ccd14d2c94cf9ffdba",
+      "macos/Sources/FindInPage.swift": "d0c8667bef27b41998b5abdf0bf145b59a6b88a12947cb06b2967219d866d002",
+      "macos/Sources/BatchList.swift": "61f030db2869298ac57fed47259dd7d157c5c9b642bd5a98a08d54fc50413d86",
       "macos/Sources/WindowPage.swift": "a330ccdb9aac2f5c3375e21b7434fdcad2e089913717b42cb6afbf23d2921af8",
       "macos/Sources/Lifecycle.swift": "31246c17febeabe2e9fea6d78487b9a74cb0db2abd4d3c6694d92a1bea84a01e",
       "macos/Sources/Models.swift": "9d60566e95a00b28138c24233ebe1c09dd91d62804cb809e8755e900dacd0038",
       "macos/Sources/KeyList.swift": "c150525021e4e9ec627e3f1de4addd41905dfdd7205ef8866e9c6df35ce89b17",
       "macos/Sources/MacKitApp.swift": "d5740e1575e1a686d3f83aa6f34a99e41dd31c6330e74e8d93189c0b84ef475b",
       "macos/Sources/UISelfTest.swift": "4fd5fc5a09e912c06dbbf6ce29f2adda85d84f27c8faea534d1163906fc6f50c",
-      "macos/Sources/ApplicationSettingsPage.swift": "c113ef3dadc48e76ecd48432978d75cd3cc829d7358a890ae67dd6083d4e2eda",
+      "macos/Sources/ApplicationSettingsPage.swift": "f65acca957d988f559f9cf7d7d529b6203e5a85fe24af82c1d0c65ee9fd60368",
       "macos/Sources/ContentView.swift": "3efee1a80daae5cbf9bc69c793da44698986045ca77d378901cfd295917760e6",
-      "macos/Sources/GestureSelfTest.swift": "4310799b4f3a559cbf4ab8b68979987cb403aa046a11299391e3e8bd880712ea",
+      "macos/Sources/GestureSelfTest.swift": "c861f3d655abfd88a90b8d183d075302a17964abaca2a42e43fb6636d5f766ef",
       "macos/Info.plist": "239244107c587b11f041ea41b6eef9273265b2c8f411d1b2e6824c21c390507c",
       "mackit/window.py": "3225519a84c4782bfae47a05c549a41b716039ab2eb42246feb877d07dfe117f",
       "mackit/karabiner.py": "7fb51e92d078d3b98204f702c8bd0f567e6540004b31cbf254456ae764987739",
@@ -240,9 +240,9 @@
       "scripts/assemble-app.py": "829b2c5661ebf46ecc885fcbe475efd15c4b037fb0a007347898c88085207d9d",
       "scripts/localization_resources.py": "19d16d4d466bd44102cc8b3b4914363d3a27be4f31a382aadfd3527b3811c690"
     },
-    "commit": "ecc724bd949119bffe81912ee1a81dc9486f0ef9",
+    "commit": "b02931e0bb2104057a5425b69c37c341f486e91a",
     "dirty_scope": "组件当前 Git 工作树；跨仓/软链输入的实际内容由 sha256 核验",
     "dirty": false
   },
-  "build_command_sha256": "3b980d183859d6f5addf1d7110c798d0af50e7c3dd2e54c5d2c6d31235513fe9"
+  "build_command_sha256": "c53f687c034af5047b443aafa2135464eb22336d1c3ed4ff92d92063dd3df289"
 }
