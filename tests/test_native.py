@@ -91,7 +91,7 @@ vim.cmd("qa!")
   self.assertEqual(self.karabiner_commands(),[])
   keys=self.action_hotkeys()
   expected={"cmd+ctrl+shift+t":"finder-terminal.sh","cmd+ctrl+shift+r":"finder-reveal-original.sh","cmd+ctrl+shift+s":"share.sh","cmd+ctrl+shift+;":"music.sh toggle","cmd+ctrl+shift+'":"music.sh next",
-   "cmd+ctrl+alt+l":"local.sh lid-sleep","cmd+ctrl+alt+b":"local.sh brew-maintain","cmd+ctrl+alt+p":"local.sh smart-push",
+   "cmd+ctrl+alt+l":"local.sh lid-sleep","cmd+ctrl+alt+b":"local.sh brew-maintain","cmd+ctrl+alt+p":"local.sh smart-push","cmd+ctrl+shift+c":"local.sh shrink",
    "cmd+ctrl+shift+y":"yabai-service.sh","cmd+ctrl+shift+m":"mouse-follows-focus.sh","cmd+shift+v":"code-fence-paste.sh"}
   for key,command in expected.items():self.assertEqual(keys.get(key),self.ACTIONS+command,key)
   self.assertEqual(keys.get("cmd+alt+,"),"/usr/bin/open -b com.apple.systempreferences")
@@ -102,7 +102,7 @@ vim.cmd("qa!")
    if command.startswith(self.ACTIONS):
     script=ROOT/"components/yabai/scripts/actions"/command[len(self.ACTIONS):].split()[0]
     self.assertTrue(os.access(script,os.X_OK),script)
-  self.assertEqual({c.split()[-1] for c in keys.values() if "/local.sh " in c},{"lid-sleep","brew-maintain","smart-push"})
+  self.assertEqual({c.split()[-1] for c in keys.values() if "/local.sh " in c},{"lid-sleep","brew-maintain","smart-push","shrink"})
   self.assertIn('x="$HOME/.config/mackit/bin/$1"',(ROOT/"components/yabai/scripts/actions/local.sh").read_text())
  def test_every_action_script_reports_with_a_system_notification(self):
   # One kind of feedback for every action key: a macOS notification. Opening System Settings shows itself, and a personal script notifies on its own.

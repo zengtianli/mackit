@@ -50,3 +50,5 @@ cmd + shift - 6 : $HOME/.config/yabai/scripts/actions/pin-screenshot.sh
 cmd + ctrl + shift - r : $HOME/.config/yabai/scripts/actions/finder-reveal-original.sh
 # 共享选中的文件（访达、Sift）：弹系统共享面板，替身发原件
 cmd + ctrl + shift - s : $HOME/.config/yabai/scripts/actions/share.sh
+# Finder：压缩选中的文件
+cmd + ctrl + shift - c : $HOME/.config/yabai/scripts/actions/local.sh shrink

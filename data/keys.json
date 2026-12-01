@@ -5265,6 +5265,13 @@
   },
   {
     "component": "yabai",
+    "description": "Finder：压缩选中的文件",
+    "key": "cmd + ctrl + shift - c",
+    "mode": "global",
+    "source": "components/yabai/config/skhd/skhdrc"
+  },
+  {
+    "component": "yabai",
     "description": "鼠标跟焦开关",
     "key": "cmd + ctrl + shift - m",
     "mode": "global",
@@ -5274,6 +5281,13 @@
     "component": "yabai",
     "description": "Finder：跳到替身的原件",
     "key": "cmd + ctrl + shift - r",
+    "mode": "global",
+    "source": "components/yabai/config/skhd/skhdrc"
+  },
+  {
+    "component": "yabai",
+    "description": "共享选中的文件（访达、Sift）：弹系统共享面板，替身发原件",
+    "key": "cmd + ctrl + shift - s",
     "mode": "global",
     "source": "components/yabai/config/skhd/skhdrc"
   },

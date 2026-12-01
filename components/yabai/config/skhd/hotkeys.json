@@ -112,5 +112,10 @@
     "key": "cmd+ctrl+shift+s",
     "command": "$HOME/.config/yabai/scripts/actions/share.sh",
     "note": "共享选中的文件（访达、Sift）：弹系统共享面板，替身发原件"
+  },
+  {
+    "key": "cmd+ctrl+shift+c",
+    "command": "$HOME/.config/yabai/scripts/actions/local.sh shrink",
+    "note": "Finder：压缩选中的文件"
   }
 ]
