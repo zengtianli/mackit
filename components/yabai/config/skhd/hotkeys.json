@@ -102,5 +102,10 @@
     "key": "cmd+shift+6",
     "command": "$HOME/.config/yabai/scripts/actions/pin-screenshot.sh",
     "note": "截图并钉在最上层"
+  },
+  {
+    "key": "cmd+ctrl+shift+r",
+    "command": "$HOME/.config/yabai/scripts/actions/finder-reveal-original.sh",
+    "note": "Finder：跳到替身的原件"
   }
 ]

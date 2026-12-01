@@ -46,3 +46,5 @@ cmd + ctrl + shift - m : $HOME/.config/yabai/scripts/actions/mouse-follows-focus
 cmd + shift - v : $HOME/.config/yabai/scripts/actions/code-fence-paste.sh
 # 截图并钉在最上层
 cmd + shift - 6 : $HOME/.config/yabai/scripts/actions/pin-screenshot.sh
+# Finder：跳到替身的原件
+cmd + ctrl + shift - r : $HOME/.config/yabai/scripts/actions/finder-reveal-original.sh
