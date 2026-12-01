@@ -90,7 +90,7 @@ vim.cmd("qa!")
   # and the keys still work with Hammerspoon closed.
   self.assertEqual(self.karabiner_commands(),[])
   keys=self.action_hotkeys()
-  expected={"cmd+ctrl+shift+t":"finder-terminal.sh","cmd+ctrl+shift+r":"finder-reveal-original.sh","cmd+ctrl+shift+;":"music.sh toggle","cmd+ctrl+shift+'":"music.sh next",
+  expected={"cmd+ctrl+shift+t":"finder-terminal.sh","cmd+ctrl+shift+r":"finder-reveal-original.sh","cmd+ctrl+shift+s":"share.sh","cmd+ctrl+shift+;":"music.sh toggle","cmd+ctrl+shift+'":"music.sh next",
    "cmd+ctrl+alt+l":"local.sh lid-sleep","cmd+ctrl+alt+b":"local.sh brew-maintain","cmd+ctrl+alt+p":"local.sh smart-push",
    "cmd+ctrl+shift+y":"yabai-service.sh","cmd+ctrl+shift+m":"mouse-follows-focus.sh","cmd+shift+v":"code-fence-paste.sh"}
   for key,command in expected.items():self.assertEqual(keys.get(key),self.ACTIONS+command,key)
