@@ -5272,6 +5272,13 @@
   },
   {
     "component": "yabai",
+    "description": "Finder：跳到替身的原件",
+    "key": "cmd + ctrl + shift - r",
+    "mode": "global",
+    "source": "components/yabai/config/skhd/skhdrc"
+  },
+  {
+    "component": "yabai",
     "description": "Finder：在当前目录打开终端",
     "key": "cmd + ctrl + shift - t",
     "mode": "global",
