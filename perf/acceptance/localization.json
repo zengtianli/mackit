@@ -5,10 +5,10 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-18T18:04:46.742033+08:00",
-  "finished_at": "2026-10-18T18:05:31.629312+08:00",
-  "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
-  "log": "perf/acceptance/run-w33b7dvp/localization.log",
+  "started_at": "2026-12-02T09:29:11.010483+08:00",
+  "finished_at": "2026-12-02T09:29:18.248886+08:00",
+  "input_sha256": "32bcc5275ca2ac35f611cf99c71ed96a697ddf393d96247b5c80a3276e2ac2c0",
+  "log": "perf/acceptance/run-mjpcp5ls/localization.log",
   "log_sha256": "aa6dfb4ca11103e631ca2d6c564cfe4564a3323dfa8d967f00f8af06ec02b2f1",
   "summary": "英文与简体中文资源及当前输入截图齐全",
   "detail": {
@@ -17,7 +17,7 @@
     "spec": {
       "label": "多语言",
       "applicable": true,
-      "registered": false,
+      "registered": true,
       "default_basis": "客户端形态 mac 默认须提供英文与简体中文界面",
       "languages": [
         "en",
@@ -29,56 +29,97 @@
     "issues": [],
     "apple": {
       "plists": [
-        "macos/Info.plist"
+        "macos/Info.plist",
+        "macos/LidBar/Info.plist"
       ],
       "inspection_basis": "source",
-      "total_keys": 976,
+      "total_keys": 996,
       "missing_english_keys": [],
       "missing_english_count": 0,
       "missing_english_ratio": 0.0,
-      "english_coverage": 1.0
+      "english_coverage": 1.0,
+      "untracked_source_keys": {},
+      "untracked_interpolated_keys": {}
     },
     "screenshots": {
       "images": {
         "en": [
-          "en/native-ui-applications.png",
-          "en/native-ui-files.png",
-          "en/native-ui-health.png",
-          "en/native-ui-install.png",
-          "en/native-ui-keys.png",
-          "en/native-ui-window.png",
-          "en/native-ui-install.png",
-          "en/native-ui-keys.png",
-          "en/native-ui-files.png",
-          "en/native-ui-health.png",
-          "en/native-ui-window.png",
-          "en/native-ui-applications.png"
+          "en/pages/native-ui-applications.png",
+          "en/pages/native-ui-files.png",
+          "en/pages/native-ui-health.png",
+          "en/pages/native-ui-install.png",
+          "en/pages/native-ui-keys.png",
+          "en/pages/native-ui-window.png",
+          "en/pages/native-ui-install.png",
+          "en/pages/native-ui-keys.png",
+          "en/pages/native-ui-files.png",
+          "en/pages/native-ui-health.png",
+          "en/pages/native-ui-window.png",
+          "en/pages/native-ui-applications.png",
+          "en/pages/native-ui-applications.png",
+          "en/pages/native-ui-files.png",
+          "en/pages/native-ui-health.png",
+          "en/pages/native-ui-install.png",
+          "en/pages/native-ui-keys.png",
+          "en/pages/native-ui-window.png"
         ],
         "zh-Hans": [
-          "zh-Hans/native-ui-applications.png",
-          "zh-Hans/native-ui-files.png",
-          "zh-Hans/native-ui-health.png",
-          "zh-Hans/native-ui-install.png",
-          "zh-Hans/native-ui-keys.png",
-          "zh-Hans/native-ui-window.png",
-          "zh-Hans/native-ui-install.png",
-          "zh-Hans/native-ui-keys.png",
-          "zh-Hans/native-ui-files.png",
-          "zh-Hans/native-ui-health.png",
-          "zh-Hans/native-ui-window.png",
-          "zh-Hans/native-ui-applications.png"
+          "zh-Hans/pages/native-ui-applications.png",
+          "zh-Hans/pages/native-ui-files.png",
+          "zh-Hans/pages/native-ui-health.png",
+          "zh-Hans/pages/native-ui-install.png",
+          "zh-Hans/pages/native-ui-keys.png",
+          "zh-Hans/pages/native-ui-window.png",
+          "zh-Hans/pages/native-ui-install.png",
+          "zh-Hans/pages/native-ui-keys.png",
+          "zh-Hans/pages/native-ui-files.png",
+          "zh-Hans/pages/native-ui-health.png",
+          "zh-Hans/pages/native-ui-window.png",
+          "zh-Hans/pages/native-ui-applications.png",
+          "zh-Hans/pages/native-ui-applications.png",
+          "zh-Hans/pages/native-ui-files.png",
+          "zh-Hans/pages/native-ui-health.png",
+          "zh-Hans/pages/native-ui-install.png",
+          "zh-Hans/pages/native-ui-keys.png",
+          "zh-Hans/pages/native-ui-window.png"
         ]
       },
-      "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
+      "input_sha256": "32bcc5275ca2ac35f611cf99c71ed96a697ddf393d96247b5c80a3276e2ac2c0",
       "current_binding": true,
       "issues": []
     },
     "localization_status": "passed"
   },
-  "previous_observation": {
-    "path": "perf/acceptance/attempts/localization/20261018T180445217256+0800-ky3ti0lx",
-    "manifest_sha256": "876f7e7ecccef7ba902cccf54eb5571bbf0bba1d6bbb646c7871d99732c96c0b"
+  "acceptance_target": {
+    "scope": "candidate",
+    "installed": false,
+    "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+    "receipt": "/Users/tianli/Apps/mackit/build.noindex/accept/candidate-receipt.json",
+    "artifact": {
+      "bundle_id": "cyou.tianli.mackit",
+      "version": "0.3.7",
+      "build": "2026120117",
+      "executable": "Contents/MacOS/MacKit",
+      "sha256": "bc2aeb27a7832e6a4072dd09abf61fbd0397026415272c39fb456fcd979c83db",
+      "icon": {
+        "path": "Contents/Resources/AppIcon.icns",
+        "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
+      }
+    },
+    "receipt_sha256": "20d0a58c86d87b5ee2a93c413d286fccd136d2865441dc6b95d54ea70adf3926",
+    "source_sha256": "e6cb534a5f635fc18c906445139fc6c1af76a23c0cd4f9fd2f9aec404da86021",
+    "version": "0.3.7",
+    "build": "2026120117",
+    "built": false,
+    "reused": false,
+    "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+    "registered": true
   },
-  "run_id": "run-w33b7dvp",
-  "evidence_file": "perf/acceptance/run-w33b7dvp/localization.json"
+  "executed_command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py",
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/localization/20261202T092910302696+0800-_o7ri1b1",
+    "manifest_sha256": "4959a421ce6e701cc64e1da376ce41bd86dc616a4fe3fd091e320f6a30c94412"
+  },
+  "run_id": "run-mjpcp5ls",
+  "evidence_file": "perf/acceptance/run-mjpcp5ls/localization.json"
 }

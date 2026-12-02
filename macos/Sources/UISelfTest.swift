@@ -101,6 +101,23 @@ import SwiftUI
             checks["localized_navigation"] = L10n.text(Page.install.rawValue) == (L10n.language == "en" ? "Install Configuration" : "安装配置")
             checks["localized_dynamic_footer"] = L10n.text("v0.3.7 · macOS 原生应用") == (L10n.language == "en" ? "v0.3.7 · Native macOS app" : "v0.3.7 · macOS 原生应用")
             checks["recorder_focus_cleanup"] = KeyRecordingSession.cleanupSelfTest()
+            // Call the same receiver as Finder drops directly, with no drag session or input event.
+            let importController = FileImportController()
+            let source = home.appendingPathComponent("notes.txt")
+            let material = Data("MacKit keyboard notes".utf8)
+            try material.write(to: source)
+            checks["import_drop_received"] = importController.receive([source], in: model)
+            try await idle(model)
+            guard let review = importController.review else { throw EngineError.message("No import review for dropped file") }
+            checks["import_drop_preview"] = review.plan.kind == "materials" && review.plan.files == [source.lastPathComponent]
+                    && importController.lastDestination == nil
+            importController.name = "Reviewed files"
+            importController.confirm(review, in: model)
+            try await idle(model)
+            let saved = importController.lastDestination?.appendingPathComponent(source.lastPathComponent)
+            checks["import_drop_confirm"] = saved.flatMap { try? Data(contentsOf: $0) } == material
+                    && importController.review == nil
+            model.message = ""
             let developerSelection = Set(model.snapshot?.profiles["developer"] ?? [])
             model.choose("tianli")
             checks["profile_selection"] = model.profile == "tianli" && model.selected == Set(model.snapshot?.profiles["tianli"] ?? [])

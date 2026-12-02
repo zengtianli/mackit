@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "name": "hot_update",
+  "app_id": "mackit",
+  "command": "python3 scripts/accept/hot_update.py",
+  "exit_code": 0,
+  "status": "passed",
+  "started_at": "2026-12-02T09:12:22.578279+08:00",
+  "finished_at": "2026-12-02T09:12:33.830228+08:00",
+  "input_sha256": "52bb416de8568fed8f1783a84e90eee5d97c05902b64b898bbd1a5cd544defc2",
+  "log": "perf/acceptance/run-2vk2atjt/hot_update.log",
+  "log_sha256": "114130246b14a20bc766c0ba3b154b8b3df23a6c32ff637fa4dc2db6631e28dc",
+  "summary": "现行及已发行 CLI 的包外文案与语言名称、损坏回退和兼容性均通过",
+  "detail": {
+    "summary": "现行及已发行 CLI 的包外文案与语言名称、损坏回退和兼容性均通过",
+    "app_id": "mackit",
+    "method": "real_product",
+    "evidence": "perf/acceptance/hot_update.checks-c7d6510bb570d478.json",
+    "evidence_sha256": "c7d6510bb570d4783a0c30f1701c94821c937312a51ecc8deaa2840a4dd7210d",
+    "checks": {
+      "override": true,
+      "malformed_fallback": true,
+      "legacy_client": true
+    }
+  },
+  "run_id": "run-2vk2atjt",
+  "evidence_file": "perf/acceptance/run-2vk2atjt/hot_update.json"
+}

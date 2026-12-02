@@ -1,0 +1,12 @@
+{
+  "summary": "现行及已发行 CLI 的包外文案与语言名称、损坏回退和兼容性均通过",
+  "app_id": "mackit",
+  "method": "real_product",
+  "evidence": "perf/acceptance/hot_update.checks-c7d6510bb570d478.json",
+  "evidence_sha256": "c7d6510bb570d4783a0c30f1701c94821c937312a51ecc8deaa2840a4dd7210d",
+  "checks": {
+    "override": true,
+    "malformed_fallback": true,
+    "legacy_client": true
+  }
+}

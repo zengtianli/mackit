@@ -379,6 +379,9 @@ class LifecycleCommandTests(Isolated, unittest.TestCase):
         engine.chmod(0o755)
         cls.suite = BUNDLE
         shutil.copytree(ROOT / "profiles", app / "Contents/Resources/core/profiles")
+        # The disposable bundle has its own Info.plist and identifier. A binary copied
+        # from a signed installation needs a signature for this bundle before launch.
+        sign(app)
         cls.home, cls.support, cls.cloud = cls.root / "home", cls.root / "support", cls.root / "cloud"
         cls.env = dict(os.environ, APP_LIFECYCLE_SUPPORT_DIR=str(cls.support), APP_LIFECYCLE_CLOUD_DIR=str(cls.cloud),
                        MACKIT_LIFECYCLE_SUITE=cls.suite, MACKIT_NATIVE=str(cls.binary), PYTHONDONTWRITEBYTECODE="1")

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "name": "gestures",
+  "app_id": "mackit",
+  "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/gestures.py",
+  "exit_code": 0,
+  "status": "passed",
+  "started_at": "2026-12-02T09:29:10.957026+08:00",
+  "finished_at": "2026-12-02T09:29:32.133229+08:00",
+  "input_sha256": "52b844c121472894cffd4e7cb728b60e64009355342205195ce65f2bdba6be9c",
+  "log": "perf/acceptance/run-zja72mmb/gestures.log",
+  "log_sha256": "cd7815b7524ad95465772d97e2da2cff9fcebd608030d2697eeeb3b7ed782742",
+  "summary": "离屏手势自检过了：原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。（20.9 秒）",
+  "detail": {
+    "summary": "离屏手势自检过了：原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。（20.9 秒）",
+    "passed": true,
+    "command": "python3 scripts/accept/native_ui.py",
+    "cwd": "/Users/tianli/Apps/mackit",
+    "outputs": "/Users/tianli/Apps/mackit/perf/acceptance/gestures-selftest",
+    "exit_code": 0,
+    "seconds": 20.9,
+    "reported_ok": null,
+    "checks_passed": null,
+    "checks_total": null,
+    "failed_checks": [],
+    "target_app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+    "target_scope": "candidate",
+    "output_tail": [
+      "原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。"
+    ],
+    "binds": "出包代码（同中英截图那一份：测试、交接、实测证据、验收脚本不算）+ 自检命令 + 命令点名的仓内脚本 + sop.gestures.inputs"
+  },
+  "acceptance_target": {
+    "scope": "candidate",
+    "installed": false,
+    "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+    "receipt": "/Users/tianli/Apps/mackit/build.noindex/accept/candidate-receipt.json",
+    "artifact": {
+      "bundle_id": "cyou.tianli.mackit",
+      "version": "0.3.7",
+      "build": "2026120117",
+      "executable": "Contents/MacOS/MacKit",
+      "sha256": "bc2aeb27a7832e6a4072dd09abf61fbd0397026415272c39fb456fcd979c83db",
+      "icon": {
+        "path": "Contents/Resources/AppIcon.icns",
+        "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
+      }
+    },
+    "receipt_sha256": "20d0a58c86d87b5ee2a93c413d286fccd136d2865441dc6b95d54ea70adf3926",
+    "source_sha256": "e6cb534a5f635fc18c906445139fc6c1af76a23c0cd4f9fd2f9aec404da86021",
+    "version": "0.3.7",
+    "build": "2026120117",
+    "built": false,
+    "reused": false,
+    "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+    "registered": true
+  },
+  "executed_command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/gestures.py",
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/gestures/20261202T092910301355+0800-5tbka7fn",
+    "manifest_sha256": "d88b840ca148b6dc4a36fa58727f1a6c3a5e65c50d203a224e359028a8130510"
+  },
+  "run_id": "run-zja72mmb",
+  "evidence_file": "perf/acceptance/run-zja72mmb/gestures.json"
+}

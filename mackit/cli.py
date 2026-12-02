@@ -903,6 +903,15 @@ def run(argv,payload):
   epilog="mackit update check [--json] is answered by the App: current and latest version, whether there is a newer one, how to upgrade. mackit update install --yes [--dry-run] [--json] is the window's 升级到新版…: it verifies the release and its signature, replaces MacKit.app (a running one quits first and is reopened), keeps the configuration and rolls back when the replacement fails. See mackit config --help.")
  s=subs.add_parser("config",help="The App's 设置… window as commands: status (with the sync status sentence), export, import, sync on|off (answered by the App; mackit config --help)")
  s.add_argument("words",nargs=argparse.REMAINDER)
+ transfer=subs.add_parser("import",help="Preview or import settings, folders, ZIP/RAR/7z archives and loose materials")
+ operations=transfer.add_subparsers(dest="operation",required=True)
+ for op in ("preview","apply"):
+  operation=operations.add_parser(op,help="Inspect input" if op=="preview" else "Confirm the reviewed input")
+  operation.add_argument("paths",nargs="+",help="Files or folders to import")
+  operation.add_argument("--json",action="store_true")
+  if op=="apply":
+   operation.add_argument("--token",required=True,help="Digest from import preview")
+   operation.add_argument("--name",help="Destination collection name for loose materials")
  subs.add_parser("gui")  # the App's stdin JSON bridge; deliberately not listed
  args=parser.parse_args(argv);home=args.home.expanduser().absolute()
  try:
@@ -910,6 +919,11 @@ def run(argv,payload):
    from mackit.gui import main as gui_main
    return gui_main(home)
   if args.command=="config":return lifecycle_command(["--home",str(home),"config",*args.words])
+  if args.command=="import":
+   from mackit.imports import import_files
+   result=import_files(home,args.paths,getattr(args,"token",None),getattr(args,"name",None))
+   emit(args,{"ok":True,**result})
+   return 0
   os.environ["PATH"]=tool_path()
   if args.command=="apps":
    from mackit import application_settings as apps

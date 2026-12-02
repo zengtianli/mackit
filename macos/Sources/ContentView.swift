@@ -4,6 +4,7 @@ import AppKit
 struct ContentView: View {
     @EnvironmentObject var model: AppModel
     @FocusState private var searchFocused: Bool
+    @StateObject private var fileImport = FileImportController()
     private let accent = Color(red:0.20,green:0.40,blue:0.29)
     private static let brandIcon = NSImage(named: NSImage.applicationIconName) ?? NSImage()
     var body: some View {
@@ -33,7 +34,18 @@ struct ContentView: View {
             }.frame(minWidth:630)
         }
         .tint(accent)
+        .dropDestination(for: URL.self) { urls, _ in fileImport.receive(urls, in: model) }
+        .sheet(item: $fileImport.review) { item in FileImportReview(controller: fileImport, review: item).environmentObject(model) }
         .toolbar {
+            ToolbarItem {
+                Button { fileImport.choose(in: model) } label: { Label(L10n.text("导入文件"), systemImage: "square.and.arrow.down") }
+                    .disabled(model.readOnly || model.busy || model.dirty || model.windowDirty || model.preferencesPending)
+            }
+            if let destination = fileImport.lastDestination {
+                ToolbarItem { Button { NSWorkspace.shared.activateFileViewerSelecting([destination]) } label: {
+                    Label(L10n.text("显示收件夹"), systemImage: "folder")
+                } }
+            }
             ToolbarItem { Button(action:model.refresh) { Label(L10n.text("刷新"),systemImage:"arrow.clockwise") }.disabled(model.busy || model.dirty || model.windowDirty).keyboardShortcut("r") }
             ToolbarItem { Button { model.open("https://mackit.tianli.cyou/") } label: { Label(L10n.text("使用帮助"),systemImage:"questionmark.circle") } }
         }

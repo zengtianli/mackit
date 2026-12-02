@@ -5,21 +5,21 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/installed_icon.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-16T18:27:26.751098+08:00",
-  "finished_at": "2026-10-16T18:27:36.309005+08:00",
+  "started_at": "2026-12-02T09:26:39.846367+08:00",
+  "finished_at": "2026-12-02T09:26:45.485315+08:00",
   "input_sha256": "187209e475bc0406b264ed85ea9298a288a53f15054a727f380839b79bfb0d02",
-  "log": "perf/acceptance/run-90w714_d/installed_icon.log",
-  "log_sha256": "1455e568ca8ace93b308e6fd0ab3668eb921f3f3e0d2c5005ec5367c71efb494",
-  "summary": "系统实际显示的装机图标与源图标一致（MacKit.app 0.3.7 (2026101601)：256px 均差 5.68 超差 0.00%，512px 均差 6.1 超差 0.00%；macOS 27.2.0，离屏读取）",
+  "log": "perf/acceptance/run-kz_kic5w/installed_icon.log",
+  "log_sha256": "8150f58131171aa7871a6b3088ffac28ce9d84ba4fe8454a3bf8c30e07b46933",
+  "summary": "系统实际显示的装机图标与源图标一致（MacKit.app 0.3.7 (2026120117)：256px 均差 5.68 超差 0.00%，512px 均差 6.1 超差 0.00%；macOS 27.3.0，离屏读取）",
   "detail": {
-    "summary": "系统实际显示的装机图标与源图标一致（MacKit.app 0.3.7 (2026101601)：256px 均差 5.68 超差 0.00%，512px 均差 6.1 超差 0.00%；macOS 27.2.0，离屏读取）",
+    "summary": "系统实际显示的装机图标与源图标一致（MacKit.app 0.3.7 (2026120117)：256px 均差 5.68 超差 0.00%，512px 均差 6.1 超差 0.00%；macOS 27.3.0，离屏读取）",
     "passed": true,
     "method": "NSWorkspace.icon(forFile:)（IconServices，Finder/Dock 同源）离屏渲染 256/512 px，与源图标比对内部像素；不启动 App、不开窗口、不合成输入、不抢焦点",
     "source_icon": "icon/AppIcon.icns",
     "source_icon_sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840",
     "system": {
-      "os": "27.2.0",
-      "os_build": "Version 27.2 (Build 26B5101f)",
+      "os": "27.3.0",
+      "os_build": "Version 27.3 (Build 26C5047e)",
       "appearance": "aqua",
       "system_icon_api": "NSWorkspace.shared.icon(forFile:)"
     },
@@ -49,7 +49,7 @@
         "app": "/Applications/MacKit.app",
         "bundle_id": "cyou.tianli.mackit",
         "version": "0.3.7",
-        "build": "2026101601",
+        "build": "2026120117",
         "bundle_icon": "/Applications/MacKit.app/Contents/Resources/AppIcon.icns",
         "bundle_icon_sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840",
         "passed": true,
@@ -85,12 +85,12 @@
       }
     ],
     "contact_sheet": "perf/acceptance/installed_icon.png",
-    "contact_sheet_sha256": "4600c2baaf781b46c1d56f63d6d0206fb1724916c7e201de3e224d0ae85414fb"
+    "contact_sheet_sha256": "193997489cf2fe642c10b63bab521f3b895baa3000bc8bbd522f70bd0f704ec7"
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/installed_icon/20261016T182726743431+0800-69q0br7v",
-    "manifest_sha256": "ed808c18854365365cc3e487f02a18c4c540841cd5021274e83ce1298b71d33c"
+    "path": "perf/acceptance/attempts/installed_icon/20261202T092637134488+0800-0u7zg85r",
+    "manifest_sha256": "9c36014cdb7fbd6f85e18ef43816d8dcfd88f0cb35fb4b5307a240ef0a6c18e9"
   },
-  "run_id": "run-90w714_d",
-  "evidence_file": "perf/acceptance/run-90w714_d/installed_icon.json"
+  "run_id": "run-kz_kic5w",
+  "evidence_file": "perf/acceptance/run-kz_kic5w/installed_icon.json"
 }

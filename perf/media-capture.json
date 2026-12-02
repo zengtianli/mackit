@@ -1,16 +1,31 @@
 {
-  "version": "0.3.5",
+  "version": "0.3.7",
+  "build": "2026120117",
   "installed_app": "/Applications/MacKit.app",
-  "installed_executable_sha256": "68b08ca9ba96ff6cd48d9ad35de94e4acfec96e8efe303e8a56be47f969d5512",
+  "installed_executable_sha256": "bc2aeb27a7832e6a4072dd09abf61fbd0397026415272c39fb456fcd979c83db",
   "ui_sources_sha256": {
-    "macos/Sources/AppModel.swift": "cb239e8793e54e93b52bd359e9fa9de247bbca348410ac6e606a973166a6e257",
-    "macos/Sources/ContentView.swift": "ecbbab8eabf021fb6828e5eee4d9fc5f62e79ee55727230a786980b3102a642f",
-    "macos/Sources/EngineClient.swift": "af79b71c2953ab04a986abadd4b9e8cea2223263c01b90ed1e0dcc219d2d6376",
-    "macos/Sources/MacKitApp.swift": "c699f9a257c1c5b1c016347b048293424bac85c842feff895656b795bc873b83",
-    "macos/Sources/Models.swift": "f938956d02fbcae8db5915732702de99fc3a09656d5dbeeac986e062ad29075d",
-    "macos/Sources/WindowPage.swift": "cfc8aedcce5d9a22dc9bf666868824818226ff11a042627be3eda169f4714aac"
+    "macos/Sources/AppConfiguration.swift": "5c33fc5d864e1d1611c88f53f6d99800b993026c26b4a8829c26a9bc2510ed4a",
+    "macos/Sources/AppLifecycle.swift": "6ae4b9637ca781d0ae1aeb1b2da4f3706c97d947b60146ca0546e5fe6b46bfd8",
+    "macos/Sources/AppLifecycleCLI.swift": "adc3dd39dc8bbb1ac243ca15a5ad99e5c980ae4ad6a6d44ba580a9b307772db5",
+    "macos/Sources/AppLifecycleUI.swift": "b0db0424805d99254a995a15564b22a769f1466fb6c8fd8a0a3559800583902a",
+    "macos/Sources/AppModel.swift": "34e23043c05ba84b374d99cbe1e7b1fdce2c3658b36176a3abe64256c8cc79d7",
+    "macos/Sources/ApplicationSettingsPage.swift": "f65acca957d988f559f9cf7d7d529b6203e5a85fe24af82c1d0c65ee9fd60368",
+    "macos/Sources/BatchList.swift": "61f030db2869298ac57fed47259dd7d157c5c9b642bd5a98a08d54fc50413d86",
+    "macos/Sources/ContentView.swift": "af5f8a8e5b2d029ecc1fcf5c5b49a4b47ec4bf8c2cd03846ea06c120f9db3f36",
+    "macos/Sources/EngineClient.swift": "8fbf4b50635689cf36e288a43751921c630986ba3e612ff7950b2c7cc64141c7",
+    "macos/Sources/FileImport.swift": "93a0642413a30a7e4039041f8edb5135fd289bb25da483358e4e8139a4ffb93f",
+    "macos/Sources/FindInPage.swift": "d0c8667bef27b41998b5abdf0bf145b59a6b88a12947cb06b2967219d866d002",
+    "macos/Sources/GestureSelfTest.swift": "c861f3d655abfd88a90b8d183d075302a17964abaca2a42e43fb6636d5f766ef",
+    "macos/Sources/KeyList.swift": "c150525021e4e9ec627e3f1de4addd41905dfdd7205ef8866e9c6df35ce89b17",
+    "macos/Sources/LaneSignal.swift": "e7e68ac41417ddd06e7049a7bd4e01a92d52305bc999cd6ddd323178c64a2ce8",
+    "macos/Sources/Lifecycle.swift": "31246c17febeabe2e9fea6d78487b9a74cb0db2abd4d3c6694d92a1bea84a01e",
+    "macos/Sources/Localization.swift": "0d3890d8659cda3a1a66f0e363f0b0a9d88e218c0f110f83dbb39b2a5971f153",
+    "macos/Sources/MacKitApp.swift": "d5740e1575e1a686d3f83aa6f34a99e41dd31c6330e74e8d93189c0b84ef475b",
+    "macos/Sources/Models.swift": "9d60566e95a00b28138c24233ebe1c09dd91d62804cb809e8755e900dacd0038",
+    "macos/Sources/PageFind.swift": "b2bf6598240d887c3a83eb586d2d287ccfb54b5e6e49818ce28cef5916379539",
+    "macos/Sources/WindowPage.swift": "a330ccdb9aac2f5c3375e21b7434fdcad2e089913717b42cb6afbf23d2921af8"
   },
-  "method": "Production SwiftUI views (macos/Sources) in a window outside every display that never becomes key or active; window-server image of the capture process's own window. Installed release engine on the real HOME (read-only snapshot). No input events, activation or screen recording.",
+  "method": "Production SwiftUI views (macos/Sources) in a window outside every display that never becomes key or active; window-server image of the capture process's own window. Receipt-matched installed engine on the real HOME (read-only snapshot). No input events, activation or screen recording.",
   "records": [
     {
       "file": "site/media/app.png",
@@ -23,9 +38,9 @@
       "window_frame": "{{-30000, -30000}, {1080, 790}}",
       "width": 1080,
       "height": 790,
-      "app_version": "0.3.5",
-      "captured_at": "2026-10-01T11:18:15+08:00",
-      "sha256": "566bd14462517866732cf1f30a4abde670dc2cd8dae5fbb591cbc60ef4ae140b"
+      "app_version": "0.3.7",
+      "captured_at": "2026-12-01T17:19:51-08:00",
+      "sha256": "ada8f6c067b2a0bc67b05612dea56a4b42ec56fdf0ca4d0b917f381056220c16"
     },
     {
       "file": "site/media/window.png",
@@ -38,9 +53,9 @@
       "window_frame": "{{-30000, -30000}, {1080, 790}}",
       "width": 1080,
       "height": 790,
-      "app_version": "0.3.5",
-      "captured_at": "2026-10-01T11:18:22+08:00",
-      "sha256": "418530ed9c96ae207d121e9f645c44afcb6bc8e0c1e1ef405856560b7f2c2fed"
+      "app_version": "0.3.7",
+      "captured_at": "2026-12-01T17:19:57-08:00",
+      "sha256": "3b74888e9e5060c5acab4b14abe6a4235198c43f356712ebd41aef7a3e496ff4"
     },
     {
       "file": "site/media/window-hotkeys.png",
@@ -55,9 +70,25 @@
       "window_frame": "{{-30000, -30000}, {1080, 790}}",
       "width": 1080,
       "height": 790,
-      "app_version": "0.3.5",
-      "captured_at": "2026-10-01T11:18:30+08:00",
-      "sha256": "e51a08c907732616bf72856bd5061d989153b2634a3f0f9eefdd3502bfa0fe05"
+      "app_version": "0.3.7",
+      "captured_at": "2026-12-01T17:20:12-08:00",
+      "sha256": "588fdd767fdf6375e78f8f889036ffc80be8b36eaa412213dd92cf63b38f5fa0"
     }
-  ]
+  ],
+  "cli_replay_review": {
+    "commands": {
+      "mackit prepare": "Prepared /private/var/folders/6_/r0ygnj7s41g013d21kpwlph80000gp/T/mackit-replay-5ucxz0gh/.local/share/mackit",
+      "mackit keys 编号": "nvim         x        <leader>nl               选中行添加01_、02_编号  [components/nvim/lua/config/keymaps.lua]\n1 bindings. Includes apps registered in ~/.config/mackit/keys.d and active Keyboard Maestro hot keys; native plugin defaults and unregistered apps are outside this catalog.",
+      "mackit edit nvim-keys --print": "/private/var/folders/6_/r0ygnj7s41g013d21kpwlph80000gp/T/mackit-replay-5ucxz0gh/.local/share/mackit/components/nvim/lua/config/keymaps.lua",
+      "mackit plan --components zsh,nvim": "MacKit · developer\nSource: /private/var/folders/6_/r0ygnj7s41g013d21kpwlph80000gp/T/mackit-replay-5ucxz0gh/.local/share/mackit\n\nbackup + install   zsh          /private/var/folders/6_/r0ygnj7s41g013d21kpwlph80000gp/T/mackit-replay-5ucxz0gh/.zshrc\ninstall            nvim         /private/var/folders/6_/r0ygnj7s41g013d21kpwlph80000gp/T/mackit-replay-5ucxz0gh/.config/nvim\n\nAlso manages ~/.local/bin/mackit and profile metadata.\nPreview only. Run mackit apply to install with backups.",
+      "mackit apply --components zsh,nvim": "{\"ok\": true, \"transaction\": \"20261202-091945-57c3e2\", \"changed\": 5, \"profile\": \"developer\", \"restore\": \"mackit restore 20261202-091945-57c3e2\"}",
+      "mackit doctor --components zsh,nvim": "{\n  \"ok\": true,\n  \"profile\": \"developer\",\n  \"issues\": [],\n  \"note\": \"Checks managed sources, dependencies, declared key scope, and keys registered by apps (keys.d) or Keyboard Maestro; physical delivery, plugin defaults and undeclared app interception require runtime verification.\"\n}",
+      "mackit restore": "Restored 20261202-091945-57c3e2. Existing configuration and local overrides retained.",
+      "cat ~/.zshrc": "# My original shell configuration"
+    },
+    "video_sha256": "1dc260e1c9a93dda0f8a6887c2a3ab1af7cf8f5e57d2ba9f9fc413c5a76bca26",
+    "captions_sha256": "90620efe90cd19fcd13ca6096c01507fba5999af984d60280dcd0e1fa2d7547c",
+    "transcript_sha256": "f36fad34ef00e5d64ffe765f7ddba90f79e5d3667223123615e1f5d7aa6abb72"
+  },
+  "ui_source_sha256": "db2ca2443f9bd134ab48b86b1dc7d92a9b403fb9ef95ba0edab02f3c1792c306"
 }

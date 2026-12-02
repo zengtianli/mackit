@@ -33,7 +33,7 @@ private typealias WindowImage = @convention(c) (CGRect, UInt32, UInt32, UInt32) 
             let args = CommandLine.arguments
             guard let i = args.firstIndex(of: "--out"), args.count > i + 1 else { throw EngineError.message("usage: --out <png>") }
             let out = URL(fileURLWithPath: args[i + 1])
-            let title = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "MacKit"
+            let title = L10n.text("MacKit · 配置助手")
             // Same scene size as MacKitApp's Window(...).defaultSize(width:1080,height:790).
             let frame = NSRect(x: -30000, y: -30000, width: 1080, height: 790)
             let window = OffscreenWindow(contentRect: frame, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -43,11 +43,15 @@ private typealias WindowImage = @convention(c) (CGRect, UInt32, UInt32, UInt32) 
             window.toolbarStyle = .unified
             window.appearance = NSAppearance(named: .aqua)
             // AppModel reads `-page` from the argument domain (the App's own verification channel); real HOME, read-only snapshot.
-            let model = AppModel()
+            let model = AppModel(readOnly: true)
+            try await model.refreshSnapshot(reset: true)
             let host = NSHostingView(rootView: ContentView().environmentObject(model))
             host.sceneBridgingOptions = .all
             window.contentView = host
             window.setFrame(frame, display: false)
+            guard !NSScreen.screens.contains(where: { $0.frame.intersects(window.frame) }) else {
+                throw EngineError.message("Capture window would intersect a display")
+            }
             window.orderFrontRegardless()
             var ready = false
             for _ in 0..<1200 {

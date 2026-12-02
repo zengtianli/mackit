@@ -1,4 +1,4 @@
-"""Re-capture the product page's app screenshots offscreen from the installed release (Chapter sop.capture).
+"""Re-capture the product page's app screenshots offscreen from the installed build (Chapter sop.capture).
 
     python3 scripts/capture-media.py
 
@@ -11,7 +11,7 @@ and receives no input; the window server composites it and the process reads bac
 
 Writes site/media/app.png, window.png, window-hotkeys.png, perf/media-capture.json and the app_screenshots
 record in site/media/manifest.json. The CLI replay video and terminal.png are not touched.
-Exit 75 (defer) when the installed App is not the current VERSION: screenshots must show the released build.
+Exit 75 (defer) when the installed App does not match the current build receipt or the build slot is busy.
 """
 import datetime
 import hashlib
@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from localization_resources import install as install_localization
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALLED = Path(os.environ.get("MACKIT_CAPTURE_APP", "/Applications/MacKit.app"))
@@ -33,7 +34,7 @@ SHOTS = [("app.png", ["-page", "keys"]),
          ("window.png", ["-page", "window"]),
          ("window-hotkeys.png", ["-page", "window", "-section", "hotkeys"])]
 METHOD = ("Production SwiftUI views (macos/Sources) in a window outside every display that never becomes key or "
-          "active; window-server image of the capture process's own window. Installed release engine on the real "
+          "active; window-server image of the capture process's own window. Receipt-matched installed engine on the real "
           "HOME (read-only snapshot). No input events, activation or screen recording.")
 
 
@@ -41,7 +42,7 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def build(version):
+def build(version, build_number):
     app = ROOT / "build/media-capture/MacKit Media Capture.app"
     if app.exists():
         shutil.rmtree(app)
@@ -53,17 +54,47 @@ def build(version):
     engine.chmod(0o755)
     info = plistlib.loads((ROOT / "macos/Info.plist").read_bytes())
     info.update(CFBundleIdentifier="cyou.tianli.mackit.media-capture", LSUIElement=True,
-                CFBundleShortVersionString=version, CFBundleExecutable="MacKit")
+                CFBundleShortVersionString=version, CFBundleVersion=build_number, CFBundleExecutable="MacKit")
     (contents / "Info.plist").write_bytes(plistlib.dumps(info))
     shutil.copy2(ROOT / "icon/AppIcon.icns", contents / "Resources/AppIcon.icns")
+    install_localization(contents / "Resources")
     sources = sorted(p for p in (ROOT / "macos/Sources").glob("*.swift") if p.name != "UISelfTest.swift")
     sdk = subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
-    subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-O", "-parse-as-library",
+    subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-Onone", "-parse-as-library",
                     "-target", platform.machine() + "-apple-macos14.0", "-sdk", sdk,
                     *map(str, sources), str(ROOT / "scripts/capture/main.swift"),
                     "-o", str(contents / "MacOS/MacKit")], cwd=ROOT, check=True, timeout=600)
     subprocess.run(["codesign", "--force", "--sign", "-", str(app)], check=True, capture_output=True)
     return app, sources
+
+
+def review_replay(engine, media):
+    """Run the operations shown in the labelled CLI replay against the installed engine."""
+    steps = ["mackit keys 编号", "mackit edit nvim-keys --print", "mackit plan --components zsh,nvim",
+             "mackit apply --components zsh,nvim", "mackit doctor --components zsh,nvim", "mackit restore"]
+    transcript = (media / "transcript.txt").read_text().splitlines()
+    shown = [line.removeprefix("$ ") for line in transcript if line.startswith("$ ")]
+    assert shown == steps + ["cat ~/.zshrc"], "Replay changed; review the steps against the revised video"
+    original = "# My original shell configuration\n"
+    results = {}
+    with tempfile.TemporaryDirectory(prefix="mackit-replay-") as directory:
+        home = Path(directory).resolve()
+        zshrc = home / ".zshrc"
+        zshrc.write_text(original)
+        env = {"HOME": str(home), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_US.UTF-8",
+               "XDG_CONFIG_HOME": str(home / ".config")}
+        for command in ["mackit prepare", *steps]:
+            result = subprocess.run([str(engine), "--home", str(home), *shlex.split(command)[1:]],
+                                    cwd=home, env=env, text=True, capture_output=True, check=True, timeout=45)
+            results[command] = result.stdout.strip()
+        source = home / ".local/share/mackit"
+        assert Path(results[steps[1]]).resolve() == source / "components/nvim/lua/config/keymaps.lua"
+        assert "<leader>nl" in results[steps[0]] and "backup + install" in results[steps[2]]
+        assert json.loads(results[steps[3]])["changed"] > 0 and json.loads(results[steps[4]])["issues"] == []
+        assert not zshrc.is_symlink() and zshrc.read_text() == original
+        results[shown[-1]] = zshrc.read_text().strip()
+    return {"commands": results, "video_sha256": sha256(media / "tutorial.mp4"),
+            "captions_sha256": sha256(media / "tutorial.vtt"), "transcript_sha256": sha256(media / "transcript.txt")}
 
 
 def main():
@@ -76,15 +107,32 @@ def main():
     if installed.get("CFBundleShortVersionString") != version:
         print(f"Installed {installed.get('CFBundleShortVersionString')} is not VERSION {version}; capture after installing it.")
         return DEFER
-    app, sources = build(version)
+    sys.path.insert(0, str(Path.home() / "Apps/chapter/engine"))
+    import app_sop
+    product = app_sop.load_apps("mackit")[0]
+    valid, why = app_sop.verify_build_receipt(product, INSTALLED)
+    if not valid:
+        print(why, file=sys.stderr)
+        return DEFER
+    ui_digest = app_sop.app_source_snapshot(product, product["sop"]["ui"])["sha256"]
+    build_number = installed["CFBundleVersion"]
+    sys.path.insert(0, str(Path.home() / "Dev/tools/dev/lib/tools/macapp/ios"))
+    from sim_lane import BuildSlot, Busy
+    try:
+        with BuildSlot("MacKit offscreen screenshots", wait=0):
+            app, sources = build(version, build_number)
+    except Busy as error:
+        print(error, file=sys.stderr)
+        return DEFER
     executable = app / "Contents/MacOS/MacKit"
     media = ROOT / "site/media"
+    replay = review_replay(INSTALLED / "Contents/Resources/core/bin/mackit", media)
     records = []
     with tempfile.TemporaryDirectory(prefix="mackit-capture-") as tmp:
         staged = []
         for name, args in SHOTS:
             out = Path(tmp) / name
-            result = subprocess.run([str(executable), *args, "--out", str(out)], cwd=ROOT,
+            result = subprocess.run([str(executable), *args, "-AppleLanguages", "(zh-Hans)", "--out", str(out)], cwd=ROOT,
                                     capture_output=True, text=True, timeout=180)
             lines = [l for l in result.stdout.splitlines() if l.startswith("{")]
             data = json.loads(lines[-1]) if lines else {"ok": False, "error": (result.stdout + result.stderr)[-800:]}
@@ -98,21 +146,30 @@ def main():
             records.append({"file": "site/media/" + name, "arguments": args, "page": data["page"], "title": data["title"],
                             "window_frame": data["window_frame"], "width": data["width"], "height": data["height"],
                             "app_version": data["app_version"], "captured_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds")})
+        if not app_sop.verify_build_receipt(product, INSTALLED)[0] or ui_digest != app_sop.app_source_snapshot(product, product["sop"]["ui"])["sha256"]:
+            raise SystemExit("Build or UI inputs changed during capture; keep previous media")
         for (name, out), record in zip(staged, records):
             shutil.copyfile(out, media / name)
             record["sha256"] = sha256(media / name)
-    evidence = {"version": version, "installed_app": str(INSTALLED),
+    evidence = {"version": version, "build": build_number, "installed_app": str(INSTALLED),
                 "installed_executable_sha256": sha256(INSTALLED / "Contents/MacOS/MacKit"),
                 "ui_sources_sha256": {str(p.relative_to(ROOT)): sha256(p) for p in sources},
-                "method": METHOD, "records": records}
+                "method": METHOD, "records": records, "cli_replay_review": replay,
+                "ui_source_sha256": ui_digest}
     (ROOT / "perf/media-capture.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
     manifest_path = media / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
     manifest["app_screenshots"] = {
-        "version": version, "executable_sha256": evidence["installed_executable_sha256"],
+        "version": version, "build": build_number, "executable_sha256": evidence["installed_executable_sha256"],
         "evidence": "../../perf/media-capture.json", "captured_at": records[-1]["captured_at"],
         "scope": "App screenshots (app.png, window.png, window-hotkeys.png) re-captured offscreen from the production "
-                 "views with the installed release engine; the CLI replay video and terminal.png keep their own labelled version."}
+                 "views with the receipt-matched installed engine; the CLI replay video and terminal.png keep their own labelled version."}
+    manifest.setdefault("reused_for", {})[version] = {
+        "reviewed_at": records[-1]["captured_at"], "evidence": "../../perf/media-capture.json",
+        "reason": "3 张原生窗口截图已重新采集。另附的 CLI 回放保留原版号和录制时间；在当前装机版的空 HOME 先 prepare，逐条运行字幕中的操作并读回原 .zshrc。播放器旁已说明 prepare 前置步骤。"}
+    manifest["ui_reviews"] = [{"checked_at": records[-1]["captured_at"], "ui_source_sha256": ui_digest,
+                               "scope": "Only the labelled CLI replay is reused; all native screenshots were replaced.",
+                               "tool": "scripts/capture-media.py", "unchanged": True, "video_sha256": replay["video_sha256"]}]
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"ok": True, "version": version, "files": [r["file"] for r in records]}, ensure_ascii=False))
     return 0

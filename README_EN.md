@@ -1,5 +1,12 @@
 # MacKit · 配置助手
 
+In the local development build, drag settings JSON, a folder, ZIP (including Finder wrappers and Windows GBK filenames), RAR, 7z, or loose files into the main window, or click **Import Files**. Review the detected type, included files and skipped items before confirming. MacKit settings use the existing settings backup and restore workflow. Loose files go into a folder you can name under `~/.local/state/mackit/imports/`; previous folders with the same name move to the adjacent `import-backups/`. Imported scripts are stored as files. An import accepts up to 1,024 entries and 32 MiB of expanded data.
+
+```sh
+mackit import preview MySettings.zip --json
+mackit import apply MySettings.zip --token "paste the digest from the preview" --json
+```
+
 Automatic checks, downloads and idle installation are optional and default to off for new settings; upgrades retain existing choices. Use the shared configuration/update window or `mackit update options --json` and `mackit update options --interval 6 --auto-check on --yes`. Busy work or unsaved edits defer installation. The public GitHub source does not offer private channel switching. Imports validate preset names, component lists and update option types/ranges before applying anything. Isolated update tests require a disposable bundle identity and its own preference domain in addition to private support directories.
 
 “Configuration and Updates…” offers optional iCloud sync and configuration export/import for your preset and component selection. Portable choices live in `~/.config/mackit/portable-preferences.json`; installation receipts, source paths, permissions, private overrides and service state stay local. On a new Mac, restored choices can be previewed before the existing install workflow. “Check for Updates…” checks the official MacKit release on demand.
@@ -32,7 +39,7 @@ Bundled copy and language names live in `data/application-settings.json`; option
 
 Requires macOS 14+ and Apple Silicon. The app includes its runtime: Python and Git are not prerequisites to launch it. Developer ID signed and notarized by Apple.
 
-The current release is 0.3.7 (2026101601). The figures below are historical measurements of local acceptance build 0.3.6 (636), including its DMG size; they do not describe this release. Current package size and checksums are on the release page. Runtime sampling remains with the original scheduler.
+The public release is 0.3.7 (2026101602). Its DMG is 12,461,434 bytes. The table identifies the build, device and date used for the runtime measurements.
 
 <!-- lightweight:start -->
 ## Resource use

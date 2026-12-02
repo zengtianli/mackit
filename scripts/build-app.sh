@@ -7,6 +7,23 @@
 set -euo pipefail
 MACKIT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$MACKIT_DIR"
+LANE_DIR="$HOME/Dev/tools/dev/lib/tools/macapp/ios"
+if [ -f "$LANE_DIR/sim_lane.py" ] && [ -z "${SIM_LANE_BUILD_SLOT_HELD:-}" ]; then
+  exec "${MACKIT_HOST_PYTHON:-python3}" - "$LANE_DIR" "$MACKIT_DIR/scripts/build-app.sh" "$@" <<'PY'
+import subprocess
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from sim_lane import BuildSlot, Busy
+
+try:
+    with BuildSlot("MacKit macOS build", wait=0):
+        raise SystemExit(subprocess.call(["/bin/bash", *sys.argv[2:]]))
+except Busy as error:
+    print(error, file=sys.stderr)
+    raise SystemExit(75)
+PY
+fi
 LIFECYCLE_VENDOR="${APP_LIFECYCLE_VENDOR:-$HOME/Dev/tools/dev/lib/tools/macapp/swift-shared/vendor-lifecycle.py}"
 # --batch: the keys page list (BatchList, plain rows); --find: ⌘F in this page (PageFind). Owner standard rule 6, 2026-11-27.
 if [ -f "$LIFECYCLE_VENDOR" ]; then python3 "$LIFECYCLE_VENDOR" --platform mac --target-source-dir "$MACKIT_DIR/macos/Sources" --batch --find; fi

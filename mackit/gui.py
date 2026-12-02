@@ -202,6 +202,12 @@ def dispatch(request,home):
     payload=cli.ROOT
     action=request.get("action","snapshot")
     if not isinstance(action,str):raise ValueError("未知操作")
+    if action in ("importPreview", "importApply"):
+        from .imports import import_files
+        if action == "importApply" and not request.get("token"):
+            raise ValueError("Preview the import before confirming")
+        return import_files(home, request.get("paths"), request.get("token") if action == "importApply" else None,
+                            request.get("name"))
     if action.startswith("application"):
         from . import application_settings
         return application_settings.dispatch(request,home)

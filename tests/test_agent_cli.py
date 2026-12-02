@@ -55,6 +55,21 @@ class AgentCliTests(unittest.TestCase):
         for args in (["file", "write"], ["window", "hotkey", "add"], ["window", "rule", "add"], ["window", "service"], ["deps"], ["keys"]):
             self.cli(*args, "--help")
 
+    def test_import_bridge_and_cli_share_the_reviewed_digest(self):
+        material = self.home / "keys.md"
+        material.write_text("My shortcut notes")
+        paths = [str(material)]
+        reviewed = json.loads(self.cli("gui", stdin=json.dumps({"action": "importPreview", "paths": paths})).stdout)
+        self.assertEqual(reviewed["token"], self.json("import", "preview", *paths)["token"])
+        material.write_text("Changed after review")
+        self.json("import", "apply", *paths, "--token", reviewed["token"], code=1)
+        self.assertFalse((self.home / ".local/state/mackit/imports").exists())
+        token = self.json("import", "preview", *paths)["token"]
+        data = {"action": "importApply", "paths": paths, "token": token, "name": "Notes"}
+        saved = json.loads(self.cli("gui", stdin=json.dumps(data)).stdout)
+        self.assertTrue(saved["ok"], saved)
+        self.assertEqual((Path(saved["destination"]) / material.name).read_bytes(), material.read_bytes())
+
     def test_window_status_set_hotkey_rule_and_stale_digest(self):
         self.assertFalse(self.json("window", "status")["window"]["editable"])
         self.json("window", "set", "window_gap=12", code=1)  # yabai source not prepared yet

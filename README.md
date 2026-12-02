@@ -1,5 +1,12 @@
 # MacKit · 配置助手
 
+本地开发版支持把设置 JSON、文件夹、ZIP（含 Finder 套壳与 Windows GBK 文件名）、RAR、7z 或散文件拖入主窗口，也可点工具栏「导入文件」。确认前可以查看识别结果、将导入和跳过的项目。MacKit 设置沿设置窗口的原导入流程备份并恢复；散材料可改收件夹名称，保存到 `~/.local/state/mackit/imports/`，同名旧目录留在相邻的 `import-backups/`。导入散材料不会执行脚本。每次最多 1024 项、解包后合计 32 MiB。
+
+```sh
+mackit import preview 我的配置.zip --json
+mackit import apply 我的配置.zip --token "从预览复制的摘要" --json
+```
+
 自动检查、自动下载和空闲安装均为可选行为，新增开关默认关闭，升级保留已有选择。在「设置…」设置检查间隔、跳过版本和稍后提醒，CLI 用 `mackit update options --json` 读取、`mackit update options --interval 6 --auto-check on --yes` 保存。任务忙碌或有未保存编辑时延后安装；公开 GitHub 渠道不提供私有渠道切换。配置导入会先完整校验预设、组件和更新选项，错误不部分写入。隔离验证还需要一次性测试 bundle 身份与对应偏好域，不能只设支持目录。
 
 菜单“设置…”提供可选的 iCloud 配置同步及导出、导入，记住预设和组件选择。便携选择独立保存在 `~/.config/mackit/portable-preferences.json`；安装回执、来源路径、权限、私有覆盖和服务状态不迁移。新电脑恢复选择后，仍可先预览，再按原流程安装配置。菜单“检查更新…”按需查询 MacKit 正式发行版本。
@@ -32,7 +39,7 @@ GUI 和命令共用同一引擎，只改变所选软件的语言偏好，保留�
 
 需要 macOS 14+、Apple Silicon（M 系列）。App 内置运行环境，无需先安装 Python 或 Git。使用 Developer ID 签名并经 Apple 公证。
 
-当前发行版本为 0.3.7 (2026101601)。以下数字是 0.3.6 (636) 本地验收构建的历史记录，包含其当时的 DMG 大小，不代表当前版本；当前包大小和校验见发行页，运行资源待原调度采样。
+公开发行版为 0.3.7（2026101602），DMG 为 12,461,434 字节。下表注明运行实测所用的版本、设备和日期。
 
 <!-- lightweight:start -->
 ## 资源占用

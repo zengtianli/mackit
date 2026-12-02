@@ -5,17 +5,17 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-11-25T12:22:32.328574+08:00",
-  "finished_at": "2026-11-25T12:22:32.567321+08:00",
-  "input_sha256": "2681e4bd594a1445f1f26efecc761caf21d828a5b7ef7a7f268ded58993f6128",
-  "log": "perf/acceptance/run-pqzp1tab/agent_cli.log",
-  "log_sha256": "71ce599a00f403cbea281cc11bbbdacda4481d1dff08968b6885dcd415d5d4c7",
-  "summary": "界面功能对照 64 项：命令 49 项，只能真人或只在窗口 15 项，暂缺 0 项；读回 mackit status",
+  "started_at": "2026-12-02T09:26:39.603246+08:00",
+  "finished_at": "2026-12-02T09:26:42.443372+08:00",
+  "input_sha256": "26e9ca1f6825f09c9ff4b8897e7478a3d00b36c9fbe5f2deae7d934e1aad811e",
+  "log": "perf/acceptance/run-eum02v_c/agent_cli.log",
+  "log_sha256": "774bd09d37409c9ef72b1312934ed1bb2c40a9b6e93b79482e55f7c5374ded25",
+  "summary": "界面功能对照 70 项：命令 53 项，只能真人或只在窗口 17 项，暂缺 0 项；读回 mackit status",
   "detail": {
-    "summary": "界面功能对照 64 项：命令 49 项，只能真人或只在窗口 15 项，暂缺 0 项；读回 mackit status",
+    "summary": "界面功能对照 70 项：命令 53 项，只能真人或只在窗口 17 项，暂缺 0 项；读回 mackit status",
     "passed": true,
     "registered": true,
-    "digest": "42d186b0ea71f51cf09efebc382a94ba62a25b3d99405783cd61f5d80c867048",
+    "digest": "d5321995141bce7aa7f8f6b007794a56e9f1a0b7ab1b6b9d85ea5d86cf18dc51",
     "form": "mac",
     "readback": "mackit status",
     "readback_found": true,
@@ -23,14 +23,18 @@
       "exit_code": 0
     },
     "counts": {
-      "total": 64,
-      "command": 49,
-      "human": 15,
+      "total": 70,
+      "command": 53,
+      "human": 17,
       "device": 0,
       "missing": 0
     },
     "missing": [],
     "human": [
+      {
+        "name": "显示刚导入的材料收件夹",
+        "reason": "只在 Finder 中打开本机目录，mackit import apply --json 返回同一个 destination。"
+      },
       {
         "name": "切换六个页面（侧栏、MacKit 菜单 ⌘1–⌘6）",
         "reason": "只在窗口里有意义；每页的内容各有读命令"
@@ -56,6 +60,10 @@
         "reason": "只在窗口里有意义；命令在前台跑到自己退出，没有可拦的退出"
       },
       {
+        "name": "编辑菜单「查找…」（⌘F 在当前这一页找：快捷键、应用设置两页光标进本页搜索框，配置文件页开编辑器的系统查找条，窗口页在设置、热键、规则里逐处跳；⌘G / ⇧⌘G 下一处 / 上一处；另两页变灰）",
+        "reason": "只在窗口里有意义（找的是窗口里这一页正显示的内容）；各页的内容各有读命令"
+      },
+      {
         "name": "安装 Homebrew…",
         "reason": "系统安装器要管理员密码；安装包地址在 mackit deps 的 JSON 里"
       },
@@ -68,7 +76,7 @@
         "reason": "系统授权只能真人在系统设置里开"
       },
       {
-        "name": "点快捷键来源（打开 GitHub 源文件或在 Finder 显示）",
+        "name": "快捷键页的行：右键「在 Finder 显示」「在 GitHub 看」（不在文件清单里的本机文件，回车也是在 Finder 显示）",
         "reason": "只在窗口里有意义；来源路径在 mackit keys 的结果里"
       },
       {
@@ -105,6 +113,23 @@
       }
     },
     "features": [
+      {
+        "name": "主窗口拖入或选择文件、文件夹与压缩包，查看识别结果和跳过项",
+        "kind": "command",
+        "value": "mackit import preview",
+        "found": true
+      },
+      {
+        "name": "确认导入 MacKit 设置或保存到可改名的材料收件夹",
+        "kind": "command",
+        "value": "mackit import apply",
+        "found": true
+      },
+      {
+        "name": "显示刚导入的材料收件夹",
+        "kind": "human",
+        "value": "只在 Finder 中打开本机目录，mackit import apply --json 返回同一个 destination。"
+      },
       {
         "name": "侧栏状态（已连接现有配置或从这里配置新电脑、版本号、隔离演示目录标记）",
         "kind": "command",
@@ -172,7 +197,12 @@
         "value": "只在窗口里有意义；命令在前台跑到自己退出，没有可拦的退出"
       },
       {
-        "name": "菜单「搜索」（⌘F，应用设置页搜索软件，其他页搜索快捷键）",
+        "name": "编辑菜单「查找…」（⌘F 在当前这一页找：快捷键、应用设置两页光标进本页搜索框，配置文件页开编辑器的系统查找条，窗口页在设置、热键、规则里逐处跳；⌘G / ⇧⌘G 下一处 / 上一处；另两页变灰）",
+        "kind": "human",
+        "value": "只在窗口里有意义（找的是窗口里这一页正显示的内容）；各页的内容各有读命令"
+      },
+      {
+        "name": "编辑菜单「全部里查找…」（⌥⌘F，去快捷键页搜快捷键）",
         "kind": "command",
         "value": "mackit keys",
         "found": true
@@ -259,7 +289,19 @@
         "found": true
       },
       {
-        "name": "点快捷键来源（打开 GitHub 源文件或在 Finder 显示）",
+        "name": "快捷键页的行：⌘C 与右键「拷贝按键」「拷贝说明」",
+        "kind": "command",
+        "value": "mackit keys",
+        "found": true
+      },
+      {
+        "name": "快捷键页的行：回车、双击与右键「在配置文件里打开」（在配置文件页读出这一行所在的文件）",
+        "kind": "command",
+        "value": "mackit file read",
+        "found": true
+      },
+      {
+        "name": "快捷键页的行：右键「在 Finder 显示」「在 GitHub 看」（不在文件清单里的本机文件，回车也是在 Finder 显示）",
         "kind": "human",
         "value": "只在窗口里有意义；来源路径在 mackit keys 的结果里"
       },
@@ -477,9 +519,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/agent_cli/20261125T122232268852+0800-t9a8ote3",
-    "manifest_sha256": "1e08ba445b6c9cea6e948ca9472bce6f5d6f154ccb324671a39770a4ff4f3c15"
+    "path": "perf/acceptance/attempts/agent_cli/20261202T092637204019+0800-kkcmqu49",
+    "manifest_sha256": "76d96b93d243946d6d7106aa2c449ea22ac9cbb15cfb479112426cc663878903"
   },
-  "run_id": "run-pqzp1tab",
-  "evidence_file": "perf/acceptance/run-pqzp1tab/agent_cli.json"
+  "run_id": "run-eum02v_c",
+  "evidence_file": "perf/acceptance/run-eum02v_c/agent_cli.json"
 }

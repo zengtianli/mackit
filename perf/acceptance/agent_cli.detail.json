@@ -1,8 +1,8 @@
 {
-  "summary": "界面功能对照 64 项：命令 49 项，只能真人或只在窗口 15 项，暂缺 0 项；读回 mackit status",
+  "summary": "界面功能对照 70 项：命令 53 项，只能真人或只在窗口 17 项，暂缺 0 项；读回 mackit status",
   "passed": true,
   "registered": true,
-  "digest": "42d186b0ea71f51cf09efebc382a94ba62a25b3d99405783cd61f5d80c867048",
+  "digest": "d5321995141bce7aa7f8f6b007794a56e9f1a0b7ab1b6b9d85ea5d86cf18dc51",
   "form": "mac",
   "readback": "mackit status",
   "readback_found": true,
@@ -10,14 +10,18 @@
     "exit_code": 0
   },
   "counts": {
-    "total": 64,
-    "command": 49,
-    "human": 15,
+    "total": 70,
+    "command": 53,
+    "human": 17,
     "device": 0,
     "missing": 0
   },
   "missing": [],
   "human": [
+    {
+      "name": "显示刚导入的材料收件夹",
+      "reason": "只在 Finder 中打开本机目录，mackit import apply --json 返回同一个 destination。"
+    },
     {
       "name": "切换六个页面（侧栏、MacKit 菜单 ⌘1–⌘6）",
       "reason": "只在窗口里有意义；每页的内容各有读命令"
@@ -43,6 +47,10 @@
       "reason": "只在窗口里有意义；命令在前台跑到自己退出，没有可拦的退出"
     },
     {
+      "name": "编辑菜单「查找…」（⌘F 在当前这一页找：快捷键、应用设置两页光标进本页搜索框，配置文件页开编辑器的系统查找条，窗口页在设置、热键、规则里逐处跳；⌘G / ⇧⌘G 下一处 / 上一处；另两页变灰）",
+      "reason": "只在窗口里有意义（找的是窗口里这一页正显示的内容）；各页的内容各有读命令"
+    },
+    {
       "name": "安装 Homebrew…",
       "reason": "系统安装器要管理员密码；安装包地址在 mackit deps 的 JSON 里"
     },
@@ -55,7 +63,7 @@
       "reason": "系统授权只能真人在系统设置里开"
     },
     {
-      "name": "点快捷键来源（打开 GitHub 源文件或在 Finder 显示）",
+      "name": "快捷键页的行：右键「在 Finder 显示」「在 GitHub 看」（不在文件清单里的本机文件，回车也是在 Finder 显示）",
       "reason": "只在窗口里有意义；来源路径在 mackit keys 的结果里"
     },
     {
@@ -92,6 +100,23 @@
     }
   },
   "features": [
+    {
+      "name": "主窗口拖入或选择文件、文件夹与压缩包，查看识别结果和跳过项",
+      "kind": "command",
+      "value": "mackit import preview",
+      "found": true
+    },
+    {
+      "name": "确认导入 MacKit 设置或保存到可改名的材料收件夹",
+      "kind": "command",
+      "value": "mackit import apply",
+      "found": true
+    },
+    {
+      "name": "显示刚导入的材料收件夹",
+      "kind": "human",
+      "value": "只在 Finder 中打开本机目录，mackit import apply --json 返回同一个 destination。"
+    },
     {
       "name": "侧栏状态（已连接现有配置或从这里配置新电脑、版本号、隔离演示目录标记）",
       "kind": "command",
@@ -159,7 +184,12 @@
       "value": "只在窗口里有意义；命令在前台跑到自己退出，没有可拦的退出"
     },
     {
-      "name": "菜单「搜索」（⌘F，应用设置页搜索软件，其他页搜索快捷键）",
+      "name": "编辑菜单「查找…」（⌘F 在当前这一页找：快捷键、应用设置两页光标进本页搜索框，配置文件页开编辑器的系统查找条，窗口页在设置、热键、规则里逐处跳；⌘G / ⇧⌘G 下一处 / 上一处；另两页变灰）",
+      "kind": "human",
+      "value": "只在窗口里有意义（找的是窗口里这一页正显示的内容）；各页的内容各有读命令"
+    },
+    {
+      "name": "编辑菜单「全部里查找…」（⌥⌘F，去快捷键页搜快捷键）",
       "kind": "command",
       "value": "mackit keys",
       "found": true
@@ -246,7 +276,19 @@
       "found": true
     },
     {
-      "name": "点快捷键来源（打开 GitHub 源文件或在 Finder 显示）",
+      "name": "快捷键页的行：⌘C 与右键「拷贝按键」「拷贝说明」",
+      "kind": "command",
+      "value": "mackit keys",
+      "found": true
+    },
+    {
+      "name": "快捷键页的行：回车、双击与右键「在配置文件里打开」（在配置文件页读出这一行所在的文件）",
+      "kind": "command",
+      "value": "mackit file read",
+      "found": true
+    },
+    {
+      "name": "快捷键页的行：右键「在 Finder 显示」「在 GitHub 看」（不在文件清单里的本机文件，回车也是在 Finder 显示）",
       "kind": "human",
       "value": "只在窗口里有意义；来源路径在 mackit keys 的结果里"
     },

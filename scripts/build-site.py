@@ -33,8 +33,7 @@ if historical or local_measurement:
     label = '历史实测' if historical else '本地验收构建'
     scope = (f"<p>{label} {escape(perf['version'])} 的运行实测；当前公开发行 "
              f"v{version} ({escape(str(release.get('build', '')))})。"
-             "以下数字（含当时的安装包大小）不代表当前公开发行；当前 DMG 大小在下载入口列出。"
-             "当前版本运行资源待原调度采样，本轮未重新测量。</p>")
+             "以下数字对应所列实测构建，不代表当前公开发行的运行表现。当前 DMG 大小见下载入口。</p>")
     # Keep the scope statement inside the one shared-rendered resource section.
     block = block.replace("<div class='section-title'>", "<div class='section-title'>" + scope, 1)
 
@@ -54,6 +53,10 @@ page = page.replace('icon.png"', f'icon.png?v={icon_version}"')
 for image_name in ('app.png', 'window.png', 'window-hotkeys.png'):
     image_version = hashlib.sha256((media / image_name).read_bytes()).hexdigest()[:10]
     page = page.replace(f'media/{image_name}', f'media/{image_name}?v={image_version}')
+shots = meta['app_screenshots']
+shot_version = shots['version']
+if shots.get('build') and str(shots['build']) != str(release.get('build')):
+    shot_version += f"（本机构建 {shots['build']}）"
 fields = {
     '__LIGHTWEIGHT__': block,
     '__PKG_MB__': f"{package['bytes'] / 1_000_000:.1f}",
@@ -62,6 +65,7 @@ fields = {
     '__CHAPTER2__': str(meta['chapters'][1]['start']),
     '__CHAPTER3__': str(meta['chapters'][2]['start']),
     '__MEDIA_VERSION__': meta['version'],
+    '__SHOT_VERSION__': escape(shot_version),
 }
 style_version = hashlib.sha256((ROOT / 'site/style.css').read_bytes()).hexdigest()[:10]
 page = page.replace('style.css?v=__VERSION__', 'style.css?v=' + style_version)

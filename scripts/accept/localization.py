@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture both languages from production views, then run Chapter's read-only standard.
 
-No installed App, foreground window, production preferences or input events are used.
+Reuse a receipt-matched app when available. Both languages run with isolated demo homes.
 The queue's code binding is authoritative; standalone runs query the same binding API.
 """
 import json
@@ -24,11 +24,17 @@ def main():
     current = binding()
     expected = os.environ.get("SOP_CODE_BINDING_SHA256") or current
     assert expected == current, "Queue code input changed before capture"
-    candidate = source_candidate()
+    supplied = os.environ.get("SOP_INSTALLED_APP")
+    target = Path(supplied or "/Applications/MacKit.app")
+    proof = os.environ.get("SOP_BUILD_RECEIPT") if supplied else None
+    matched, reason = app_sop.verify_build_receipt(app, target, receipt_path=proof)
+    if supplied and not matched:
+        raise ValueError(reason)
+    candidate = target if matched else source_candidate()
     destination = ROOT / "perf/acceptance/l10n"
     screenshots, checks = {}, {}
     for language in ("en", "zh-Hans"):
-        output = destination / language
+        output = destination / language / "pages"
         output.mkdir(parents=True, exist_ok=True)
         with isolated_home() as home:
             env = dict(os.environ, SOP_OUT_DIR=str(output), PYTHONDONTWRITEBYTECODE="1")
@@ -41,11 +47,14 @@ def main():
             data = json.loads(result.stdout)
             assert data["ok"] and data["language"] == language, data
             assert all(data["checks"].values()), data
-            screenshots[language] = [str(Path(language) / name) for name in data["screenshots"]]
+            screenshots[language] = [str((output / name).relative_to(destination)) for name in data["screenshots"]]
             checks.update({language + "." + key: value for key, value in data["checks"].items()})
     assert binding() == current, "Production input changed during screenshots"
+    if matched:
+        valid, reason = app_sop.verify_build_receipt(app, target, receipt_path=proof)
+        assert valid, reason
     receipt = {"ok": True, "input_sha256": expected, "screenshots": screenshots,
-               "checks": checks, "artifact": "source-built acceptance candidate; not installed"}
+               "checks": checks, "artifact": str(candidate)}
     (destination / "capture.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
     result = localization.inspect(app, input_sha256=expected)
     print(json.dumps(result, ensure_ascii=False, indent=2))

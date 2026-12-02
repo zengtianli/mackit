@@ -29,6 +29,7 @@ sop:
     keys: handoffs/apple-gestures-20261127.md#给本人按一遍
     self_test: python3 scripts/accept/native_ui.py
   shareable:
+    import: 主窗口「导入文件」和拖入窗口、mackit import preview/apply 共用识别与摘要确认；设置 JSON、文件夹、Finder 套壳 ZIP、Windows GBK 文件名 ZIP、RAR 和 7z 逐项预览。正式设置经原事务备份导入，原始材料存入可改名的收件夹并保留同名旧目录。装机版干净环境逐种导入用 MACKIT_APP=/Applications/MacKit.app ~/Dev/.venv/bin/python -m pytest -n auto -q tests/test_import_forms.py。
     data: 第一次安装把配置源放 ~/.local/share/mackit（App 自带公开组件与 developer、tianli 两种预设，本人的私有覆盖 local/ 不进包）；设置里导出、导入预设与组件选择，iCloud 记住配置可选
     runtime: App 自带冻结的 Python 引擎（_internal 与 libpython，不用装 Python）；它要管的 Homebrew 与各软件缺了在“依赖”页按官方安装包装
     model_key:
@@ -44,7 +45,7 @@ sop:
     languages: [en, zh-Hans]
     development: en
     shots:
-      # 现有离屏自检：源码构建验收候选（不装机），--ui-self-test 以 activation policy prohibited 运行、隔离 demo home，中英各一轮写 perf/acceptance/l10n/<lang>/*.png。
+      # --ui-self-test 在隔离 demo home 中离屏绘制中英各页；优先使用当前回执匹配的装机包，源码不符时构建验收候选。
       command: ["/Users/tianli/Dev/.venv/bin/python", "scripts/accept/localization.py"]
       timeout: 600
       # 配置文件页编辑器显示的是 components/nvim/lua/config/keymaps.lua 原文（用户自己的按键说明），属文件内容而非界面文字。
@@ -66,6 +67,12 @@ sop:
   agent_cli:
     readback: mackit status
     features:
+    - name: 主窗口拖入或选择文件、文件夹与压缩包，查看识别结果和跳过项
+      command: mackit import preview
+    - name: 确认导入 MacKit 设置或保存到可改名的材料收件夹
+      command: mackit import apply
+    - name: 显示刚导入的材料收件夹
+      human: 只在 Finder 中打开本机目录，mackit import apply --json 返回同一个 destination。
     - name: 侧栏状态（已连接现有配置或从这里配置新电脑、版本号、隔离演示目录标记）
       command: mackit status
     - name: 工具栏「刷新」（⌘R）
@@ -202,7 +209,7 @@ sop:
       command: mackit config export
     - name: 导入配置…
       command: mackit config import
-  test: ~/Dev/.venv/bin/python -m unittest discover -s tests
+  test: ~/Dev/.venv/bin/python scripts/accept/run_tests.py
   test_inputs:
   - tests/**
   - scripts/accept/**
@@ -226,7 +233,11 @@ sop:
     - scripts/accept/product_basics.py
     - tests/test_lifecycle_cli.py
     - perf/build-receipt.json
+  hot_update:
+    mode: data
+    inputs: [mackit/application_settings.py, mackit/cli.py, data/application-settings.json, scripts/accept/hot_update.py]
   accept:
+    hot_update: python3 scripts/accept/hot_update.py
     product_basics: python3 scripts/accept/product_basics.py
     functionality: python3 scripts/accept/functionality.py
     recovery: python3 scripts/accept/recovery.py
@@ -234,6 +245,7 @@ sop:
     native_ui: python3 scripts/accept/native_ui.py
     homepage_desktop: builtin:homepage_desktop
   ui:
+  - macos/Sources/FileImport.swift
   - macos/Sources/ContentView.swift
   - macos/Sources/Models.swift
   - macos/Sources/MacKitApp.swift
@@ -264,8 +276,8 @@ sop:
     ready_signal: os_log
     quiet_launch: [--background-measure]
     in_use: true
-    data: 当前装机GUI只读加载本机配置快照并离屏绘制首屏；不保存偏好或更改系统配置。下载大小取现有0.3.6公开DMG，运行数据属于明确标记的本地验收构建。
-    data_en: The installed GUI reads the production configuration snapshot and renders the initial view offscreen, without preference or system writes. Download bytes are from the existing public 0.3.6 DMG; runtime measurements identify the local acceptance build.
+    data: 装机版只读加载本机配置快照并离屏绘制首屏。下载大小取同版本已发布的 DMG，运行数据对应实测的本机构建。
+    data_en: The installed app reads the local configuration and renders its initial view offscreen. Download size comes from the published DMG for this version. Runtime measurements identify the installed build.
   promo_url: https://mackit.tianli.cyou/
   site_build: ~/Dev/.venv/bin/python scripts/build-site.py
   site_deploy: bash scripts/deploy-site.sh

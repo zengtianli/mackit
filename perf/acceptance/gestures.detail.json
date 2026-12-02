@@ -1,0 +1,19 @@
+{
+  "summary": "离屏手势自检过了：原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。（20.9 秒）",
+  "passed": true,
+  "command": "python3 scripts/accept/native_ui.py",
+  "cwd": "/Users/tianli/Apps/mackit",
+  "outputs": "/Users/tianli/Apps/mackit/perf/acceptance/gestures-selftest",
+  "exit_code": 0,
+  "seconds": 20.9,
+  "reported_ok": null,
+  "checks_passed": null,
+  "checks_total": null,
+  "failed_checks": [],
+  "target_app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+  "target_scope": "candidate",
+  "output_tail": [
+    "原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。"
+  ],
+  "binds": "出包代码（同中英截图那一份：测试、交接、实测证据、验收脚本不算）+ 自检命令 + 命令点名的仓内脚本 + sop.gestures.inputs"
+}

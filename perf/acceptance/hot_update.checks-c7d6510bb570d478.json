@@ -1,0 +1,264 @@
+{
+  "app_id": "mackit",
+  "method": "real_product",
+  "checks": {
+    "override": true,
+    "malformed_fallback": true,
+    "legacy_client": true
+  },
+  "command": "mackit --home <isolated-home> apps list --json",
+  "batch": {
+    "copy": {
+      "system": "Use device language"
+    },
+    "languages": {
+      "en": "English (updated)"
+    },
+    "future_layout": {
+      "compact": true
+    }
+  },
+  "current": {
+    "observed": {
+      "baseline": {
+        "copy": {
+          "title": "把常用软件，设成顺手的语言。",
+          "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+          "system": "跟随系统",
+          "saved": "已保存 · 下次打开时使用",
+          "running": "运行中 · 退出后重新打开生效",
+          "unavailable": "未声明可切换的语言",
+          "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+        },
+        "status": "跟随系统",
+        "choices": [
+          {
+            "id": "system",
+            "label": "跟随系统"
+          },
+          {
+            "id": "en",
+            "label": "英语"
+          }
+        ]
+      },
+      "updated": {
+        "copy": {
+          "title": "把常用软件，设成顺手的语言。",
+          "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+          "system": "Use device language",
+          "saved": "已保存 · 下次打开时使用",
+          "running": "运行中 · 退出后重新打开生效",
+          "unavailable": "未声明可切换的语言",
+          "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+        },
+        "status": "Use device language",
+        "choices": [
+          {
+            "id": "system",
+            "label": "Use device language"
+          },
+          {
+            "id": "en",
+            "label": "English (updated)"
+          }
+        ]
+      },
+      "fallbacks": [
+        {
+          "copy": {
+            "title": "把常用软件，设成顺手的语言。",
+            "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+            "system": "跟随系统",
+            "saved": "已保存 · 下次打开时使用",
+            "running": "运行中 · 退出后重新打开生效",
+            "unavailable": "未声明可切换的语言",
+            "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+          },
+          "status": "跟随系统",
+          "choices": [
+            {
+              "id": "system",
+              "label": "跟随系统"
+            },
+            {
+              "id": "en",
+              "label": "英语"
+            }
+          ]
+        },
+        {
+          "copy": {
+            "title": "把常用软件，设成顺手的语言。",
+            "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+            "system": "跟随系统",
+            "saved": "已保存 · 下次打开时使用",
+            "running": "运行中 · 退出后重新打开生效",
+            "unavailable": "未声明可切换的语言",
+            "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+          },
+          "status": "跟随系统",
+          "choices": [
+            {
+              "id": "system",
+              "label": "跟随系统"
+            },
+            {
+              "id": "en",
+              "label": "英语"
+            }
+          ]
+        },
+        {
+          "copy": {
+            "title": "把常用软件，设成顺手的语言。",
+            "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+            "system": "跟随系统",
+            "saved": "已保存 · 下次打开时使用",
+            "running": "运行中 · 退出后重新打开生效",
+            "unavailable": "未声明可切换的语言",
+            "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+          },
+          "status": "跟随系统",
+          "choices": [
+            {
+              "id": "system",
+              "label": "跟随系统"
+            },
+            {
+              "id": "en",
+              "label": "英语"
+            }
+          ]
+        }
+      ]
+    },
+    "override": true,
+    "malformed_fallback": true,
+    "cli_sha256": "ce17a8c90ac3283eb64ae5f75b25acc33a8615d18ec5a6def4238a1ed83ee67f",
+    "parser_sha256": "d684369d8a7038ad58560dcc11b7620a85aafdba7cc89d1708ca7999d7ba10a3",
+    "catalog_sha256": "4047d109838830379f49282abc9dc5c1636ce9738b9d4a206ea178f98f85a093"
+  },
+  "legacy_commit": "8803988d8cd32050832c3a236403f294c40fcbd6",
+  "legacy": {
+    "observed": {
+      "baseline": {
+        "copy": {
+          "title": "把常用软件，设成顺手的语言。",
+          "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+          "system": "跟随系统",
+          "saved": "已保存 · 下次打开时使用",
+          "running": "运行中 · 退出后重新打开生效",
+          "unavailable": "未声明可切换的语言",
+          "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+        },
+        "status": "跟随系统",
+        "choices": [
+          {
+            "id": "system",
+            "label": "跟随系统"
+          },
+          {
+            "id": "en",
+            "label": "英语"
+          }
+        ]
+      },
+      "updated": {
+        "copy": {
+          "title": "把常用软件，设成顺手的语言。",
+          "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+          "system": "Use device language",
+          "saved": "已保存 · 下次打开时使用",
+          "running": "运行中 · 退出后重新打开生效",
+          "unavailable": "未声明可切换的语言",
+          "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+        },
+        "status": "Use device language",
+        "choices": [
+          {
+            "id": "system",
+            "label": "Use device language"
+          },
+          {
+            "id": "en",
+            "label": "English (updated)"
+          }
+        ]
+      },
+      "fallbacks": [
+        {
+          "copy": {
+            "title": "把常用软件，设成顺手的语言。",
+            "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+            "system": "跟随系统",
+            "saved": "已保存 · 下次打开时使用",
+            "running": "运行中 · 退出后重新打开生效",
+            "unavailable": "未声明可切换的语言",
+            "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+          },
+          "status": "跟随系统",
+          "choices": [
+            {
+              "id": "system",
+              "label": "跟随系统"
+            },
+            {
+              "id": "en",
+              "label": "英语"
+            }
+          ]
+        },
+        {
+          "copy": {
+            "title": "把常用软件，设成顺手的语言。",
+            "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+            "system": "跟随系统",
+            "saved": "已保存 · 下次打开时使用",
+            "running": "运行中 · 退出后重新打开生效",
+            "unavailable": "未声明可切换的语言",
+            "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+          },
+          "status": "跟随系统",
+          "choices": [
+            {
+              "id": "system",
+              "label": "跟随系统"
+            },
+            {
+              "id": "en",
+              "label": "英语"
+            }
+          ]
+        },
+        {
+          "copy": {
+            "title": "把常用软件，设成顺手的语言。",
+            "subtitle": "集中管理软件的界面语言；菜单和按钮使用软件自带的翻译。",
+            "system": "跟随系统",
+            "saved": "已保存 · 下次打开时使用",
+            "running": "运行中 · 退出后重新打开生效",
+            "unavailable": "未声明可切换的语言",
+            "footnote": "修改会先保存恢复记录。应用正在运行时，请保存文档后自行重新打开；这里不会关闭应用。"
+          },
+          "status": "跟随系统",
+          "choices": [
+            {
+              "id": "system",
+              "label": "跟随系统"
+            },
+            {
+              "id": "en",
+              "label": "英语"
+            }
+          ]
+        }
+      ]
+    },
+    "override": true,
+    "malformed_fallback": true,
+    "cli_sha256": "866f7d8373f64dac68567a234bbd4fe6a9a1de76070172064b0b0bf3e7f32a1b",
+    "parser_sha256": "d684369d8a7038ad58560dcc11b7620a85aafdba7cc89d1708ca7999d7ba10a3",
+    "catalog_sha256": "4047d109838830379f49282abc9dc5c1636ce9738b9d4a206ea178f98f85a093"
+  }
+}
