@@ -98,7 +98,7 @@ struct ContentView: View {
                                 if value { model.selected.insert(c.id) } else { model.selected.remove(c.id) }; model.invalidate(); model.rememberPreferences()
                             })) {
                                 VStack(alignment:.leading,spacing:2) { Text(c.id).font(.system(.body,design:.monospaced).weight(.medium)); Text(L10n.text(c.label)).font(.caption).foregroundStyle(.secondary) }
-                            }.disabled(model.busy)
+                            }.accessibilityLabel(L10n.text(c.label)).accessibilityIdentifier("install.component.\(c.id)").disabled(model.busy)
                         }
                     }
                     HStack {

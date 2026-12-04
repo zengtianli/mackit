@@ -3,6 +3,10 @@ import SwiftUI
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var model: AppModel?
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        LaneSignal.enterQuietIfAsked()
+    }
+
     func applicationShouldTerminate(_ sender:NSApplication) -> NSApplication.TerminateReply {
         if model?.busy == true {
             let alert=NSAlert(); alert.messageText=L10n.text("操作进行中"); alert.informativeText=L10n.text("请等当前操作完成后再退出，避免中断安装或恢复。"); alert.addButton(withTitle:L10n.text("继续等待")); alert.runModal()
@@ -23,9 +27,9 @@ struct MacKitApp: App {
         let args=CommandLine.arguments
         let home: String
         if let i=args.firstIndex(of:"--demo-home"),args.count>i+1 { home=args[i+1] } else { home=NSHomeDirectory() }
-        let model = AppModel(home:home)
+        let model = AppModel(home:home, readOnly:LaneSignal.quiet)
         _model=StateObject(wrappedValue:model)
-        if !model.demo {
+        if !model.demo && !model.readOnly {
             model.seedPortablePreferences()
             // The「设置…」window, re-reading after an import or a sync, and following `mackit config …`:
             // one factory (Lifecycle.swift) that the command line uses too.
@@ -34,7 +38,14 @@ struct MacKitApp: App {
     }
     var body: some Scene {
         Window(L10n.text("MacKit · 配置助手"),id:"main") {
-            ContentView().environmentObject(model).onAppear { delegate.model=model }
+            ContentView().environmentObject(model)
+                .onAppear {
+                    delegate.model = model
+                    LaneSignal.applyWindowFrame()
+                }
+                .onChange(of: initialPageLoaded, initial: true) { _, loaded in
+                    if loaded && LaneSignal.quiet { LaneSignal.ready(String(describing: model.page)) }
+                }
         }.defaultSize(width:1080,height:790).windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing:.newItem) { }
@@ -47,6 +58,14 @@ struct MacKitApp: App {
             }
             // 编辑菜单：查找… ⌘F（当前这一页）、查找下一个 ⌘G、查找上一个 ⇧⌘G、全部里查找… ⌥⌘F（= 搜快捷键）。共享 PageFind，见 FindInPage.swift。
             PageFindCommands(model:model.find,searchAll:{ model.findAll() })
+        }
+    }
+
+    private var initialPageLoaded: Bool {
+        switch model.page {
+        case .applications: model.applications != nil
+        case .window: model.window != nil
+        default: model.snapshot != nil
         }
     }
 }

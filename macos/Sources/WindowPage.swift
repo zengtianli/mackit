@@ -196,6 +196,7 @@ struct WindowPage: View {
                     }.labelsHidden().frame(width: 150)
                 } else {
                     TextField(spec.range.count == 2 ? "\(fmt(spec.range[0]))–\(fmt(spec.range[1]))" : "", text: binding)
+                        .accessibilityLabel(L10n.text(spec.label))
                         .textFieldStyle(.roundedBorder).frame(width: 150).font(.body.monospaced())
                 }
             }
@@ -227,6 +228,7 @@ struct WindowPage: View {
                         Spacer(minLength: 0)
                         Button(role: .destructive) { model.windowDraft.hotkeys.removeAll { $0.id == row.id } } label: { Image(systemName: "trash") }
                             .buttonStyle(.borderless).help(L10n.text("删除这条快捷键"))
+                            .accessibilityLabel(L10n.text("删除这条快捷键"))
                     }
                     let clash = model.conflicts(for: row.key)
                     let dup = model.windowDraft.hotkeys.filter { $0.key == row.key && !row.key.isEmpty }.count > 1
@@ -255,6 +257,7 @@ struct WindowPage: View {
                     Picker(L10n.text("桌面"), selection: $rule.space) { Text(L10n.text("桌面不变")).tag(0); ForEach(1...9, id: \.self) { Text(L10n.text("桌面 \($0)")).tag($0) } }.labelsHidden().frame(width: 110)
                     Spacer(minLength: 0)
                     Button(role: .destructive) { model.windowDraft.rules.removeAll { $0.id == rule.id } } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+                        .accessibilityIdentifier("window.rule.delete")
                 }
                 .background(RoundedRectangle(cornerRadius: 6).fill(found("rule.\(rule.uid.uuidString)")).padding(-4)).id("rule.\(rule.uid.uuidString)")
             }
