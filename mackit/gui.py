@@ -97,7 +97,15 @@ def key_rows(home,payload,root):
     """The shortcut catalog the App shows: data/keys.json of the configuration source (the built-in
     copy until a source is prepared), plus keys apps registered in keys.d and Keyboard Maestro."""
     base=root if valid_root(root) else payload
-    return cli.read(base/"data/keys.json",[])+cli.local_rows(home)[0]
+    rows=cli.read(base/"data/keys.json",[])
+    # Hammerspoon binds its keys only while it runs: with the app quit the rows would list shortcuts that do nothing.
+    if not hammerspoon_running():rows=[r for r in rows if r.get("component")!="hammerspoon"]
+    return rows+cli.local_rows(home)[0]
+
+def hammerspoon_running():
+    """True when the Hammerspoon app is running (or pgrep cannot tell: then nothing is hidden)."""
+    try:return subprocess.run(["/usr/bin/pgrep","-x","Hammerspoon"],capture_output=True,timeout=5).returncode!=1
+    except (OSError,subprocess.SubprocessError):return True
 
 def inventory(home,payload,root):
     config,state=cli.paths(home)

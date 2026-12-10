@@ -62,5 +62,21 @@ class LocalKeysTests(unittest.TestCase):
   self.assertEqual([(r["key"], r["description"], r["mode"]) for r in rows], [("cmd+shift+v", "snippet", "global")])
 
 
+ def test_catalog_lists_hammerspoon_keys_only_while_it_runs(self):
+  from unittest import mock
+  from mackit import gui
+  source = self.home / "source"
+  (source / "data").mkdir(parents=True)
+  (source / "data/keys.json").write_text(json.dumps([
+   {"component": "hammerspoon", "mode": "global", "key": "right-cmd+b", "description": "browser"},
+   {"component": "zsh", "mode": "viins", "key": "^R", "description": "history"}]))
+  (self.keysd / "demo.json").write_text(json.dumps([{"component": "demo", "key": "ctrl+alt+j", "description": "demo key"}]))
+  listed = lambda: [r["component"] for r in gui.key_rows(self.home, source, source)]
+  with mock.patch.object(gui, "hammerspoon_running", return_value=True):
+   self.assertEqual(listed(), ["hammerspoon", "zsh", "demo"])
+  with mock.patch.object(gui, "hammerspoon_running", return_value=False):
+   self.assertEqual(listed(), ["zsh", "demo"], "a quit Hammerspoon binds nothing: its rows must not be listed")
+
+
 if __name__ == "__main__":
  unittest.main()

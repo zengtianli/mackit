@@ -90,7 +90,7 @@ mackit doctor                       # sources, dependencies, key conflicts (incl
 mackit restore                      # restore the most recent installation
 ```
 
-Apps can register their shortcuts in `~/.config/mackit/keys.d/<app>.json` (`[{"component","mode":"global|app:<Name>","key","description"}]`). `mackit keys` lists them, and `mackit doctor` reports two tools claiming one global key, or an in-app key that a global key intercepts first. Active Keyboard Maestro hot-key macros are read in read-only.
+Apps can register their shortcuts in `~/.config/mackit/keys.d/<app>.json` (`[{"component","mode":"global|app:<Name>","key","description"}]`). `mackit keys` lists them, and `mackit doctor` reports two tools claiming one global key, or an in-app key that a global key intercepts first. Active Keyboard Maestro hot-key macros are read in read-only. Hammerspoon keys are listed only while Hammerspoon is running: once it quits it binds nothing, so the catalog drops them.
 
 Choose components: `./install.sh --apply --components zsh,nvim,tmux`. Existing files and symlinks are moved into a transaction backup, not discarded. If you replace an installed link with new content, restore refuses to erase that content. Local additions in `~/.config/mackit/` survive updates and restores.
 
