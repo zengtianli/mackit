@@ -3,6 +3,13 @@
 # 同一次签名构建由成章写装机与候选两份回执，再用 install-app.py --local 装进 /Applications。
 # 旧版在跑就先退出，装完在后台重开。给别人的包（公证 dmg、brew、feed）走 appship。
 set -euo pipefail
+# 不带参数：-h/--help 只打印上面的说明，其它参数拒绝（打错一个选项不会触发装机）。
+if [ $# -gt 0 ]; then
+  case "$1" in
+    -h|--help) [ $# -eq 1 ] && { sed -n '2,4p' "$0" | sed 's/^# //'; exit 0; } ;;
+  esac
+  echo "install-local.sh 不带参数（收到：$*）" >&2; exit 2
+fi
 cd "$(dirname "$0")/.."
 PY="${MACKIT_HOST_PYTHON:-$HOME/Dev/.venv/bin/python}"
 SOP="${CHAPTER_APP_SOP:-$HOME/Apps/chapter/engine/app_sop.py}"
