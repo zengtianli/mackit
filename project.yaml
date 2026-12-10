@@ -18,7 +18,7 @@ compatibility:
 origin: own
 promise:
   - id: shortcuts-findable
-    about: 这台 Mac 上真正生效的快捷键（各 App 登记的、skhd、Karabiner、终端几样），在 MacKit 快捷键页都查得到，查到的也都还生效
+    about: 这台 Mac 上真正生效的快捷键（各 App 登记的、skhd、Karabiner、Hammerspoon、Keyboard Maestro、终端几样），在 MacKit 快捷键页都查得到，查到的也都还生效
     command: /Users/tianli/Dev/.venv/bin/python scripts/promise.py
     timeout: 300
     hosts: all
