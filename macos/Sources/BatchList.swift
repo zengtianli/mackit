@@ -5,7 +5,7 @@ import SwiftUI
 // 不带方框、只是能选中能用键盘走的清单（允许清单、快捷键表、冲突总表、任务列表）也在这里：`BatchList(style: .rows(multiple:))`，
 // 或者产品自己画的表外面挂 `.batchKeys(…)`、每行挂 `.batchRow(id)`。键盘那一层（`BatchKey` → `BatchCursor.press`）只有一张表，
 // 带方框的、不带方框的、产品自己接键的地方共用，不在单款里再手写一份。
-// 规矩在界面细则“做事的列表页”一节（~/Dev/tools/cc-home/skills/harness/references/interfaces.md）；
+// 规矩在产品细则“做事的列表页”一节（~/Dev/tools/cc-home/skills/harness/references/products.md）；
 // 接法在同目录 README「BatchList.swift」。产品只给：分组（每组一个颜色）、每行怎么画、能做哪些动作、动作怎么办。
 // 这里的类型都带 Batch 前缀，SwiftUI 的常用类型写全名（产品里可能有同名类型）。
 
@@ -1282,18 +1282,8 @@ struct BatchList<Row: View, Header: View>: View {
     @SwiftUI.Binding var focus: String?
     /// 展开了的可收起组。
     @SwiftUI.Binding var open: Set<String>
-    /// 就地办键盘停着的那一行最常做的那件事。⌘↩ 总是它；另外再绑哪个键由 `primaryKey` 定，默认不另绑。
-    var onPrimary: ((String) -> Void)?
-    /// “办这条”绑的键。空格默认留给预览（照访达：选中按空格就是看一眼），行上没东西可预览、本人又定了要空格办，才传 `.space`。
-    var primaryKey: SwiftUI.KeyEquivalent?
-    /// 空格 = 预览（Quick Look 或产品自己的预览）：行上有文件、图片、附件可看的产品给它。给了它，空格就不做别的。
-    var onPreview: ((String) -> Void)?
-    /// 回车、双击 = 打开（看详情、打开文件）。
-    var onOpen: ((String) -> Void)?
-    /// ⌘C：复制勾着的那些（没勾就复制键盘停着的那行）。
-    var onCopy: (([String]) -> Void)?
+    let handlers: BatchHandlers
     var onGroupAction: ((BatchGroup, BatchAction) -> Void)?
-    var disabled: Bool
     /// 勾了几条、底部动作条浮出来时，列表底下留出这么高，最后几行能滚到动作条上面。
     var barSpace: CGFloat
     /// 给个名字，换页签回来这张列表还停在滚到的地方（见 `keepScroll`）。
@@ -1304,16 +1294,6 @@ struct BatchList<Row: View, Header: View>: View {
     var groupFocus: SwiftUI.Binding<String?>?
     /// 产品要自己把键盘交给这张列表（进页面时、点了搜索结果后）就给自己的 `@FocusState`。
     var keyboard: FocusState<Bool>.Binding?
-    /// 停在组名上按空格：预览这一组的小结。
-    var onPreviewGroup: ((String) -> Void)?
-    /// ⌘⌫（`deleteOnBackspace` 时单按 ⌫ 也算）：收的是选中的（或停着的那行）。见 `BatchHandlers.delete`。
-    var onDelete: (([String]) -> Void)?
-    var deleteOnBackspace: Bool
-    /// 右键菜单（作用到哪几行照访达，见 `BatchHandlers.menu`）。
-    var menu: (([String]) -> [BatchAction])?
-    var onMenu: ((BatchAction, [String]) -> Void)?
-    /// 打字跳行比的那段字（只在不带方框时）。
-    var typeSelect: ((String) -> String)?
     let row: (String) -> Row
     var header: ((BatchGroup, Bool) -> Header)?
     @FocusState private var focused: Bool
@@ -1326,19 +1306,24 @@ struct BatchList<Row: View, Header: View>: View {
          onDelete: (([String]) -> Void)? = nil, deleteOnBackspace: Bool = false, menu: (([String]) -> [BatchAction])? = nil,
          onMenu: ((BatchAction, [String]) -> Void)? = nil, typeSelect: ((String) -> String)? = nil,
          @ViewBuilder row: @escaping (String) -> Row, @ViewBuilder header: @escaping (BatchGroup, Bool) -> Header) {
+        let handlers = BatchHandlers(primary: onPrimary, primaryKey: primaryKey, preview: onPreview, previewGroup: onPreviewGroup,
+                                     open: onOpen, copy: onCopy, delete: onDelete, deleteOnBackspace: deleteOnBackspace,
+                                     menu: menu, onMenu: onMenu, typeSelect: typeSelect, disabled: disabled)
+        self.init(groups: groups, selection: selection, focus: focus, open: open, handlers: handlers, onGroupAction: onGroupAction,
+                  barSpace: barSpace, scrollKey: scrollKey, style: style, groupFocus: groupFocus, keyboard: keyboard, row: row, header: header)
+    }
+
+    init(groups: [BatchGroup], selection: BatchSelection, focus: SwiftUI.Binding<String?>, open: SwiftUI.Binding<Set<String>>,
+         handlers: BatchHandlers, onGroupAction: ((BatchGroup, BatchAction) -> Void)? = nil, barSpace: CGFloat = 64,
+         scrollKey: String = "", style: BatchListStyle = .checkboxes, groupFocus: SwiftUI.Binding<String?>? = nil,
+         keyboard: FocusState<Bool>.Binding? = nil, @ViewBuilder row: @escaping (String) -> Row,
+         @ViewBuilder header: @escaping (BatchGroup, Bool) -> Header) {
         self.groups = groups; self._selection = ObservedObject(wrappedValue: selection); self._focus = focus; self._open = open
-        self.onPrimary = onPrimary; self.primaryKey = primaryKey; self.onPreview = onPreview; self.onOpen = onOpen; self.onCopy = onCopy
-        self.onGroupAction = onGroupAction; self.disabled = disabled; self.barSpace = barSpace; self.scrollKey = scrollKey; self.style = style
-        self.groupFocus = groupFocus; self.keyboard = keyboard; self.onPreviewGroup = onPreviewGroup; self.onDelete = onDelete
-        self.deleteOnBackspace = deleteOnBackspace; self.menu = menu; self.onMenu = onMenu; self.typeSelect = typeSelect
-        self.row = row; self.header = header
+        self.handlers = handlers; self.onGroupAction = onGroupAction; self.barSpace = barSpace; self.scrollKey = scrollKey
+        self.style = style; self.groupFocus = groupFocus; self.keyboard = keyboard; self.row = row; self.header = header
     }
 
     private var order: [String] { BatchGroup.visible(groups, open: open) }
-    private var handlers: BatchHandlers {
-        BatchHandlers(primary: onPrimary, primaryKey: primaryKey, preview: onPreview, previewGroup: onPreviewGroup, open: onOpen, copy: onCopy,
-                      delete: onDelete, deleteOnBackspace: deleteOnBackspace, menu: menu, onMenu: onMenu, typeSelect: typeSelect, disabled: disabled)
-    }
     private func takeKeyboard() { if let keyboard { keyboard.wrappedValue = true } else { focused = true } }
 
     var body: some View {
@@ -1371,7 +1356,7 @@ struct BatchList<Row: View, Header: View>: View {
                     Spacer(minLength: 4)
                     if !shut {
                         ForEach(group.actions) { action in
-                            SwiftUI.Button(action.title) { onGroupAction?(group, action) }.controlSize(.small).disabled(disabled || action.disabled).help(action.help ?? "")
+                            SwiftUI.Button(action.title) { onGroupAction?(group, action) }.controlSize(.small).disabled(handlers.disabled || action.disabled).help(action.help ?? "")
                                 .batchID("batch.groupaction.\(group.id).\(action.id)")
                         }
                     }
@@ -1403,6 +1388,16 @@ struct BatchList<Row: View, Header: View>: View {
 }
 
 extension BatchList where Header == EmptyView {
+    init(groups: [BatchGroup], selection: BatchSelection, focus: SwiftUI.Binding<String?>, open: SwiftUI.Binding<Set<String>>,
+         handlers: BatchHandlers, onGroupAction: ((BatchGroup, BatchAction) -> Void)? = nil, barSpace: CGFloat = 64,
+         scrollKey: String = "", style: BatchListStyle = .checkboxes, groupFocus: SwiftUI.Binding<String?>? = nil,
+         keyboard: FocusState<Bool>.Binding? = nil, @ViewBuilder row: @escaping (String) -> Row) {
+        self.init(groups: groups, selection: selection, focus: focus, open: open, handlers: handlers, onGroupAction: onGroupAction,
+                  barSpace: barSpace, scrollKey: scrollKey, style: style, groupFocus: groupFocus, keyboard: keyboard, row: row,
+                  header: { _, _ in EmptyView() })
+        self.header = nil
+    }
+
     /// 组名那一行用自带的（组名、条数、收起展开）。
     init(groups: [BatchGroup], selection: BatchSelection, focus: SwiftUI.Binding<String?>, open: SwiftUI.Binding<Set<String>>,
          onPrimary: ((String) -> Void)? = nil, primaryKey: SwiftUI.KeyEquivalent? = nil, onPreview: ((String) -> Void)? = nil,
