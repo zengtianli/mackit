@@ -12,6 +12,8 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
+# In a Chapter build copy the code runs from the copy while the evidence belongs to the source repository.
+REPO = Path(os.environ.get('SOP_SOURCE_REPO') or ROOT).resolve()
 # Chapter hands over the bundle under test and its receipt (PRD-foundation R1: the current-source candidate);
 # a manual run keeps the installed app and the development receipt.
 APP = Path(os.environ.get('SOP_INSTALLED_APP') or '/Applications/MacKit.app')
@@ -87,7 +89,7 @@ def main():
     spec = json.loads(os.environ['SOP_PRODUCT_BASICS_SPEC'])
     assert os.environ['SOP_APP_ID'] == 'mackit' and spec['app_id'] == 'mackit'
     out = Path(os.environ['SOP_OUT_DIR']).resolve()
-    assert out.is_relative_to(ROOT / 'perf/acceptance'), 'Evidence must stay in product acceptance directory'
+    assert out.is_relative_to(REPO / 'perf/acceptance'), 'Evidence must stay in product acceptance directory'
     run = out / ('product-basics-' + uuid.uuid4().hex)
     run.mkdir(parents=True)
     checks = {key: {} for key in FEATURES}
@@ -272,8 +274,8 @@ def main():
         passed = regression.returncode == 0 and 'OK' in regression.stderr and 'skipped' not in regression.stderr
         for feature in ('settings', 'icloud', 'updates'):
             check(feature, 'real_running_window_follows_cli', passed)
-        binding['upstream_ui'] = {'path': str((run / 'ui.json').relative_to(ROOT)), 'sha256': sha(run / 'ui.json')}
-        binding['upstream_follow_log'] = {'path': str((run / 'assembled-follow.log').relative_to(ROOT)), 'sha256': sha(run / 'assembled-follow.log')}
+        binding['upstream_ui'] = {'path': str((run / 'ui.json').relative_to(REPO)), 'sha256': sha(run / 'ui.json')}
+        binding['upstream_follow_log'] = {'path': str((run / 'assembled-follow.log').relative_to(REPO)), 'sha256': sha(run / 'assembled-follow.log')}
     except Exception as exc:
         error = str(exc)
         for feature in FEATURES:
@@ -300,7 +302,7 @@ def main():
         write(path, raw)
         details[feature] = {'result': 'passed' if checks[feature] and all(checks[feature].values()) else 'failed',
                             'method': 'ui_automation' if feature == 'settings' else 'real_product',
-                            'evidence': str(path.relative_to(ROOT)), 'evidence_sha256': sha(path), 'checks': list(checks[feature])}
+                            'evidence': str(path.relative_to(REPO)), 'evidence_sha256': sha(path), 'checks': list(checks[feature])}
     passed = all(row['result'] == 'passed' for row in details.values())
     count = sum(len(row) for row in checks.values())
     detail = {'schema_version': 1, 'app_id': 'mackit', 'spec_digest': spec['digest'], 'features': details, 'scope': scope,
