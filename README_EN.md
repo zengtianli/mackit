@@ -46,11 +46,11 @@ The public release is 0.3.7 (2026101602). Its DMG is 12,461,434 bytes. The table
 
 | Download | Idle memory | Idle CPU | Speed |
 |---|---|---|---|
-| **12.1 MB** (installed 24.2 MB) | **48.2 MB** | **0%** | **571 ms** |
+| **12.5 MB** (installed 27.6 MB) | **49.3 MB** | **0%** | **410 ms** |
 
 Native SwiftUI; the configuration engine runs only for an action and exits, with no polling or scheduled tasks. Bundles a Python standard-library runtime with stripped symbols and no development-only files.
 
-<sub>v0.3.6 (636) · Mac16,12 / Apple M4 / macOS 27.2 · The installed GUI reads the production configuration snapshot and renders the initial view offscreen, without preference or system writes. Download bytes are from the existing public 0.3.6 DMG; runtime measurements identify the local acceptance build. · measured 2026-10-05. Measured on the listed version and device; the current version and measurement scope are described on this page. Memory uses phys_footprint; CPU is CPU time ÷ wall time over a 60-second sampling window; sizes in decimal MB. Raw data: [perf/lightweight.json](perf/lightweight.json).</sub>
+<sub>v0.3.7 (2026121019) · Mac18,5 / Apple M6 / macOS 27.4 · The installed app reads the local configuration and renders its initial view offscreen. Download size comes from the published DMG for this version. Runtime measurements identify the installed build. · measured 2026-12-22. Measured on the listed version and device; the current version and measurement scope are described on this page. Memory uses phys_footprint; CPU is CPU time ÷ wall time over a 60-second sampling window; sizes in decimal MB. Raw data: [perf/lightweight.json](perf/lightweight.json).</sub>
 <!-- lightweight:end -->
 
 1. Open the DMG and drag **MacKit** to **Applications**.
