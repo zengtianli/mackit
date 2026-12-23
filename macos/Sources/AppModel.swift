@@ -99,13 +99,23 @@ import SwiftUI
             }
         }
     }
-    func run(_ label: String, _ body: @escaping @MainActor () async throws -> Void) {
+    /// `keepBanner`：不是本人点的自动跟随刷新，不清掉上一步操作留下的提示，自己读失败也不盖住已有的错误。
+    func run(_ label: String, keepBanner: Bool = false, _ body: @escaping @MainActor () async throws -> Void) {
         guard !busy else { return }
-        busy = true; activity = label; error = ""; message = ""
+        busy = true; activity = label
+        if !keepBanner { error = ""; message = "" }
         Task {
-            defer { busy = false; activity = "" }
-            do { try await body() } catch { self.error = error.localizedDescription }
+            defer { busy = false; activity = ""; if selectionPending { followSelection() } }
+            do { try await body() } catch { if !keepBanner || self.error.isEmpty { self.error = error.localizedDescription } }
         }
+    }
+    private var selectionPending = false
+    /// 导入或 iCloud 同步换了组件选择：停在哪一页都重读（下次勾选会把内存里的整份选择写回去）；正忙就记下，忙完补一次。
+    func followSelection() {
+        selectionPending = busy
+        guard !busy else { return }
+        launchSnapshot = nil   // 启动时预读的是换之前的选择
+        run(L10n.text("读取配置状态…"), keepBanner: true) { try await self.refreshSnapshot(reset: true) }
     }
     func refreshSnapshot(reset: Bool = false) async throws {
         let value: Snapshot
@@ -182,26 +192,40 @@ import SwiftUI
     func loadWindow() {
         run(L10n.text("读取窗口设置…")) {
             let value = try await self.client.call(["action":"windowSnapshot"], as: WindowResponse.self).window
-            self.window = value
-            var draft = WindowDraft()
-            for spec in value.settingSpecs { draft.settings[spec.key] = value.settings[spec.key]?.text ?? "" }
-            draft.hotkeys = value.hotkeys; draft.rules = value.rules
-            self.windowDraft = draft; self.windowSaved = draft
+            self.adoptWindow(value, reload: true)
         }
+    }
+    /// 读回的窗口快照进页面。有未保存修改时草稿和它依据的摘要都不动：文件若已被别处改过，保存时引擎照常报冲突。
+    /// 没有未保存修改时，文件变了（或本来就是重新读取）就按文件重建草稿。
+    func adoptWindow(_ value: WindowSnapshot, reload: Bool = false) {
+        if windowDirty, let base = window?.digest {
+            var kept = value; kept.digest = base
+            window = kept
+            return
+        }
+        let changed = value.digest != window?.digest
+        window = value
+        guard reload || changed else { return }
+        var draft = WindowDraft()
+        for spec in value.settingSpecs { draft.settings[spec.key] = value.settings[spec.key]?.text ?? "" }
+        draft.hotkeys = value.hotkeys; draft.rules = value.rules
+        windowDraft = draft; windowSaved = draft
     }
     func saveWindow(applyNow: Bool) {
         guard let window else { return }
-        let settings = windowDraft.settings.filter { !$0.value.isEmpty }
+        let sent = windowDraft   // 保存途中还能继续改，只有送出去的这份算已保存
+        let settings = sent.settings.filter { !$0.value.isEmpty }
         let req: [String: Any] = ["action":"windowSave","digest":window.digest,"applyNow":applyNow,
-            "settings":settings,"hotkeys":windowDraft.hotkeys.map(\.payload),"rules":windowDraft.rules.map(\.payload)]
+            "settings":settings,"hotkeys":sent.hotkeys.map(\.payload),"rules":sent.rules.map(\.payload)]
         run(applyNow ? L10n.text("保存并在运行中的 yabai / skhd 生效…") : L10n.text("保存窗口设置…")) {
             let result = try await self.client.call(req, as: WindowSaveResponse.self)
             self.message = result.message
+            self.window?.digest = result.digest; self.windowSaved = sent
             if let failed = result.liveErrors, !failed.isEmpty {
                 self.error = ([L10n.text("已保存，但以下内容没有立即生效：")] + failed.map(L10n.text)).joined(separator: "\n")
             }
             let value = try await self.client.call(["action":"windowSnapshot"], as: WindowResponse.self).window
-            self.window = value; self.windowSaved = self.windowDraft
+            self.adoptWindow(value)
         }
     }
     func windowService(_ name: String, start: Bool) {
@@ -210,7 +234,7 @@ import SwiftUI
             self.message = result.message
             try? await Task.sleep(for: .milliseconds(600))
             let value = try await self.client.call(["action":"windowSnapshot"], as: WindowResponse.self).window
-            self.window = value
+            self.adoptWindow(value)
         }
     }
     /// 与其他工具的全局键冲突（skhd 是全局热键）。判定规则只在引擎（localkeys.clash_key）：

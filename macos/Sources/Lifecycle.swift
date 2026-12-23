@@ -146,7 +146,7 @@ enum Lifecycle {
         let configuration = makeConfiguration(store)
         configuration.onChange = { [weak model] in
             keepPrivate(store)
-            Task { @MainActor in if let model, !model.busy { model.refresh() } }
+            Task { @MainActor in model?.followSelection() }
         }
         AppLifecycleUI.install(name: name, configuration: configuration, updateSource: updateSource)
         AppLifecycleUI.shared.canInstallUpdate = { [weak model] in

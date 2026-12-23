@@ -159,6 +159,48 @@ import SwiftUI
                 checks["window_conflict_hint"] = found.contains { $0.id == held.id } && found.allSatisfy { $0.clash == key && $0.component != "yabai" }
                 model.profile = shown
             } else { checks["window_conflict_hint"] = false }
+            // 保存途中继续改的内容仍算未保存；草稿没存时文件被别处改过，保存照常报冲突；没有草稿就跟着文件走。
+            let originalWindow = model.windowDraft
+            model.windowDraft.settings["window_gap"] = "7"
+            model.saveWindow(applyNow: false)
+            model.windowDraft.settings["window_gap"] = "9"
+            try await idle(model)
+            checks["window_edit_during_save_stays_unsaved"] = model.windowDirty && model.windowSaved.settings["window_gap"] == "7"
+                && model.windowDraft.settings["window_gap"] == "9"
+            guard let base = model.window?.digest else { throw EngineError.message("No window snapshot") }
+            var outside = originalWindow.settings.filter { !$0.value.isEmpty }
+            outside["window_gap"] = "11"
+            _ = try await model.client.call(["action":"windowSave","digest":base,"settings":outside,"hotkeys":originalWindow.hotkeys.map(\.payload),
+                "rules":originalWindow.rules.map(\.payload)], as: MessageResponse.self)
+            let external = try await model.client.call(["action":"windowSnapshot"], as: WindowResponse.self).window
+            model.adoptWindow(external)
+            checks["window_external_change_keeps_draft"] = external.digest != base && model.window?.digest == base
+                && model.windowDraft.settings["window_gap"] == "9"
+            model.saveWindow(applyNow: false)
+            try? await idle(model)
+            checks["window_external_change_still_conflicts"] = !model.busy && !model.error.isEmpty && model.windowDirty
+            model.error = ""
+            model.windowDraft = model.windowSaved
+            model.adoptWindow(external)
+            checks["window_external_change_followed_when_clean"] = !model.windowDirty && model.window?.digest == external.digest
+                && model.windowDraft.settings["window_gap"] == "11"
+            model.windowDraft = originalWindow
+            model.saveWindow(applyNow: false)
+            try await idle(model)
+            checks["window_draft_restored"] = !model.windowDirty && model.windowDraft == originalWindow
+            // 导入或同步换了组件选择：停在应用设置页、正忙时都跟上，不清掉上一步的提示。
+            model.page = .applications
+            _ = try await model.client.call(["action":"savePreferences","profile":"tianli","components":["nvim"]], as: MessageResponse.self)
+            model.check()
+            model.message = "kept"
+            model.followSelection()
+            try await idle(model)
+            checks["selection_followed_after_busy"] = model.profile == "tianli" && model.selected == ["nvim"] && model.message == "kept"
+            _ = try await model.client.call(["action":"savePreferences","profile":"developer","components":developerSelection.sorted()], as: MessageResponse.self)
+            model.followSelection()
+            try await idle(model)
+            checks["selection_followed_on_applications_page"] = model.profile == "developer" && model.selected == developerSelection
+            model.message = ""
             // Disposable app bundles exercise the production language page and engine.
             for (bundle, name) in [("com.microsoft.Word", "Word"), ("com.microsoft.Excel", "Excel"), ("com.microsoft.Powerpoint", "PowerPoint")] {
                 let contents = home.appendingPathComponent("Applications/\(name).app/Contents")
@@ -224,6 +266,15 @@ import SwiftUI
                     try await Task.sleep(for:.milliseconds(50))
                 }
                 checks["applications_follow_external_restore"] = model.applications?.apps.first(where: { $0.id == word.id })?.selected == "zh-Hans"
+                // 本页自己的修改也写恢复记录、触发自动重读：结果提示要留下来。
+                if let current = model.applications?.apps.first(where: { $0.id == word.id }) {
+                    model.setApplicationLanguages([["id":current.id,"language":"en","digest":current.digest]])
+                    try await idle(model)
+                    try await Task.sleep(for: .milliseconds(1500))
+                    try await idle(model)
+                    checks["applications_result_message_kept"] = !model.message.isEmpty
+                        && model.applications?.apps.first(where: { $0.id == word.id })?.selected == "en"
+                } else { checks["applications_result_message_kept"] = false }
             }
             // 窗口里真画出来的编辑器：系统查找条、⌘F 转给它或交接过去；再并入共享 PageFind、BatchList 自己的自检
             for (key, value) in try await GestureSelfTest.editor(model, window: window) { checks["gesture." + key] = value }

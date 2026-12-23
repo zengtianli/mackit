@@ -31,8 +31,6 @@ struct Diagnosis: Decodable { let profile: String; let issues: [String]; let not
 struct DiagnosisResponse: Decodable { let diagnosis: Diagnosis }
 struct FileResponse: Decodable { let path: String; let content: String; let digest: String; let message: String? }
 struct MessageResponse: Decodable { let message: String }
-/// 窗口设置已保存；liveErrors 是运行中的 yabai 没有接受的项。
-struct WindowSaveResponse: Decodable { let message: String; let liveErrors: [String]? }
 struct DependenciesResponse: Decodable { let dependencies: [Dependency] }
 enum Page: String, CaseIterable, Identifiable {
     case install = "安装配置", keys = "快捷键", files = "配置文件", health = "检查与恢复", window = "窗口", applications = "应用设置"
@@ -105,7 +103,7 @@ extension AppRule { var payloadKey: String { [app, manage, sticky, String(space)
 struct WindowSnapshot: Decodable {
     let settings: [String: SettingValue]; let rules: [AppRule]; let hotkeys: [HotkeyRow]
     let yabai: ServiceState; let skhd: ServiceState; let live: [String: String]
-    let digest: String; let settingSpecs: [SettingSpec]; let actions: [WindowAction]; let editable: Bool
+    var digest: String; let settingSpecs: [SettingSpec]; let actions: [WindowAction]; let editable: Bool
 }
 /// settings.json 里数字与字符串混存，统一转成字符串给表单。
 struct SettingValue: Decodable {
@@ -118,3 +116,5 @@ struct SettingValue: Decodable {
     }
 }
 struct WindowResponse: Decodable { let window: WindowSnapshot }
+/// 窗口设置已保存：digest 是写入后的文件摘要，作下一次保存的依据；liveErrors 是运行中的 yabai 没有接受的项。
+struct WindowSaveResponse: Decodable { let message: String; let digest: String; let liveErrors: [String]? }

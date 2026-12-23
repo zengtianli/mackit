@@ -135,6 +135,7 @@ class WindowBridgeTests(unittest.TestCase):
             base = {"digest": w["digest"], "settings": {"layout": "bsp"}, "hotkeys": w["hotkeys"], "rules": []}
             ok = call("windowSave", **base)
             self.assertTrue(ok["ok"], ok)
+            self.assertEqual(ok["digest"], call("windowSnapshot")["window"]["digest"])  # App 保存后以它为草稿的依据
             src = Path(home) / ".local/share/mackit/components/yabai/config"
             self.assertIn("layout bsp", (src / "yabairc").read_text())
             (src / "settings.json").write_text('{"settings": {"layout": "stack"}, "rules": []}\n')

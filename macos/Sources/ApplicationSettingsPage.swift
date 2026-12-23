@@ -52,8 +52,11 @@ struct ApplicationResponse: Decodable { let applications: ApplicationSnapshot }
 }
 
 extension AppModel {
-    func loadApplications() {
-        run(L10n.text("读取应用语言设置…")) {
+    func loadApplications() { readApplications() }
+    /// 恢复记录目录有变化时的自动重读。本页自己的修改也会触发它，所以不清掉那次修改的结果提示。
+    func followApplications() { readApplications(keepBanner: true) }
+    private func readApplications(keepBanner: Bool = false) {
+        run(L10n.text("读取应用语言设置…"), keepBanner: keepBanner) {
             self.applications = try await self.client.call(["action":"applicationSnapshot"], as: ApplicationResponse.self).applications
         }
     }
@@ -168,10 +171,10 @@ struct ApplicationSettingsPage: View {
         }
         .onDisappear { observer.stop() }
         .onReceive(observer.$revision.dropFirst()) { _ in
-            if model.busy { refreshPending = true } else { model.loadApplications() }
+            if model.busy { refreshPending = true } else { model.followApplications() }
         }
         .onChange(of:model.busy) { _, busy in
-            if !busy && refreshPending { refreshPending = false; model.loadApplications() }
+            if !busy && refreshPending { refreshPending = false; model.followApplications() }
         }
         // ⌘F 在这一页就是光标进本页搜索框（共享 PageFindHandover(field:)，FindInPage.swift 里设），不换页
         .onChange(of:model.searchFocusTick) { _, _ in DispatchQueue.main.async { searchFocused = true } }
