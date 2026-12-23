@@ -25,11 +25,17 @@ project_init() {
     return 1
   fi
   
+  # 模板文件直接写入，所以只在新目录或空目录里做
+  local -a existing=("$project_name"/*(DN[1]))
+  if (( $#existing )) || [[ ( -e "$project_name" || -L "$project_name" ) && ! -d "$project_name" ]]; then
+    echo "❌ $project_name 已存在，没有改动" >&2
+    return 1
+  fi
+  
   echo "🚀 初始化项目: $project_name (类型: $project_type)"
   
   # 创建项目目录
-  mkdir -p "$project_name"
-  cd "$project_name"
+  mkdir -p -- "$project_name" && cd -- "$project_name" || return 1
   
   # 初始化Git
   git init

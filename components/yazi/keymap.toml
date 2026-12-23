@@ -22,23 +22,23 @@ prepend_keymap = [
 	{ on = ["c", "D"], run = "plugin diff", desc = "文件比较" },
 
 	# === 压缩/解压 ===
-	{ on = ["c", "z"], run = 'shell "name=\"${1##*/}\"; zip -r \"${name%.*}.zip\" \"${@##*/}\"" --confirm', desc = "Zip 压缩" },
-	{ on = ["c", "u"], run = 'shell "name=\"${1##*/}\"; unzip \"$1\" -d \"${name%.*}\"" --confirm', desc = "Unzip 解压" },
+	{ on = ["c", "z"], run = 'shell "\"$HOME/.config/yazi/scripts/files.sh\" zip %s" --confirm', desc = "Zip 压缩" },
+	{ on = ["c", "u"], run = 'shell "\"$HOME/.config/yazi/scripts/files.sh\" unzip %s" --confirm', desc = "Unzip 解压" },
 
 	# === 转换 x* ===
-	{ on = ["x", "m"], run = 'shell "markitdown $1 > ${1%.*}.md" --confirm', desc = "→ Markdown" },
-	{ on = ["x", "d"], run = 'shell "pandoc $1 -o ${1%.*}.docx" --confirm', desc = "→ DOCX" },
-	{ on = ["x", "p"], run = 'shell "pandoc $1 -o ${1%.*}.pdf" --confirm', desc = "→ PDF" },
-	{ on = ["x", "c"], run = 'shell "mackit action xlsx-to-csv -- $@" --confirm', desc = "Excel → CSV" },
-	{ on = ["x", "x"], run = 'shell "mackit action csv-to-xlsx -- $@" --confirm', desc = "CSV → Excel" },
+	{ on = ["x", "m"], run = 'shell "\"$HOME/.config/yazi/scripts/files.sh\" md %s" --confirm', desc = "→ Markdown" },
+	{ on = ["x", "d"], run = 'shell "\"$HOME/.config/yazi/scripts/files.sh\" docx %s" --confirm', desc = "→ DOCX" },
+	{ on = ["x", "p"], run = 'shell "\"$HOME/.config/yazi/scripts/files.sh\" pdf %s" --confirm', desc = "→ PDF" },
+	{ on = ["x", "c"], run = 'shell "mackit action xlsx-to-csv -- %s" --confirm', desc = "Excel → CSV" },
+	{ on = ["x", "x"], run = 'shell "mackit action csv-to-xlsx -- %s" --confirm', desc = "CSV → Excel" },
 
 	# === DOCX 格式化 cf* ===
-	{ on = ["c", "f", "t"], run = 'shell "mackit action docx-text -- $@" --confirm', desc = "文本修复" },
-	{ on = ["c", "f", "a"], run = 'shell "mackit action docx-template -- $@" --confirm', desc = "套用模板" },
+	{ on = ["c", "f", "t"], run = 'shell "mackit action docx-text -- %s" --confirm', desc = "文本修复" },
+	{ on = ["c", "f", "a"], run = 'shell "mackit action docx-template -- %s" --confirm', desc = "套用模板" },
 
 	# === Markdown cm* ===
-	{ on = ["c", "m", "f"], run = 'shell "mackit action md-format -- $@" --confirm', desc = "MD 格式修复" },
-	{ on = ["c", "m", "m"], run = 'shell "mackit action md-merge -- $@" --confirm', desc = "MD 合并" },
+	{ on = ["c", "m", "f"], run = 'shell "mackit action md-format -- %s" --confirm', desc = "MD 格式修复" },
+	{ on = ["c", "m", "m"], run = 'shell "mackit action md-merge -- %s" --confirm', desc = "MD 合并" },
 
 	# === 跳转 g* ===
 	{ on = ["g", "u"], run = "cd ~/Dev", desc = "开发工作区" },

@@ -1,5 +1,5 @@
 
-import json,os,re,subprocess,tempfile,unittest
+import json,os,re,subprocess,tempfile,tomllib,unittest,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 class NativeTests(unittest.TestCase):
@@ -121,4 +121,97 @@ vim.cmd("qa!")
   self.assertLess(script.index("$.NSEvent.modifierFlags & held"),paste)
   # Held keys or a second press must not wrap the text twice.
   self.assertIn("mackit-code-fence.lock",script)
+ def stubbed_action(self,folder,name,stubs):
+  # Run a copy of an action script against stand-ins: never the real clipboard, yabai, notifications or keystrokes.
+  folder=Path(folder);text=(ROOT/"components/yabai/scripts/actions"/name).read_text().replace("/opt/homebrew/bin:/usr/local/bin:",str(folder)+":")
+  for stub,body in stubs.items():
+   (folder/stub).write_text("#!/bin/bash\n"+body+"\n");(folder/stub).chmod(0o755)
+   text=text.replace("/usr/bin/"+stub,str(folder/stub))
+  for real in ("/usr/bin/osascript","/usr/bin/pbcopy","/usr/bin/pbpaste","/usr/bin/pgrep"):self.assertNotIn(real,text)
+  (folder/name).write_text(text)
+  return subprocess.Popen(["/bin/bash",str(folder/name)],env={"PATH":"/usr/bin:/bin","TMPDIR":str(folder),"D":str(folder)},text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+ def test_code_fence_paste_keeps_what_was_copied_meanwhile(self):
+  # The keystroke stand-in records what was pasted; the next copy happens right after it, inside the one-second wait.
+  for copied,expected in ((None,"old text\n"),("new text","new text")):
+   with tempfile.TemporaryDirectory() as t:
+    board=Path(t)/"board";board.write_text("old text\n")
+    copy="" if copied is None else f'printf %s "{copied}" >"$D/board"'
+    p=self.stubbed_action(t,"code-fence-paste.sh",{"pbpaste":'cat "$D/board"',"pbcopy":'cat >"$D/board"',
+     "osascript":'[ "$1" = -l ] || exit 0\ncat >/dev/null; cat "$D/board" >"$D/pasted"; '+copy})
+    _,err=p.communicate(timeout=20)
+    self.assertEqual((Path(t)/"pasted").read_text(),"```\nold text\n\n```",err)
+    self.assertEqual(board.read_text(),expected)
+ def test_yabai_keys_report_what_really_happened(self):
+  notice='printf "%s\\n" "$2"'
+  def said(name,yabai,state):
+   with tempfile.TemporaryDirectory() as t:
+    if state is not None:(Path(t)/"state").write_text(state)
+    out,_=self.stubbed_action(t,name,{"yabai":yabai,"pgrep":'[ -e "$D/state" ]',"osascript":notice}).communicate(timeout=20)
+    return out
+  for name in ("mouse-follows-focus.sh","yabai-service.sh"):
+   for state in (None,"off"):self.assertNotRegex(said(name,"exit 1",state),"已开|已关|已启动|已停止")
+  # The service command returns success but the process never comes up.
+  self.assertIn("没能启动",said("yabai-service.sh","exit 0",None))
+  service='case "$1" in --start-service) touch "$D/state";; *) rm "$D/state";; esac'
+  self.assertIn("yabai 已启动",said("yabai-service.sh",service,None));self.assertIn("yabai 已停止",said("yabai-service.sh",service,""))
+  focus='[ -z "$4" ] && exec cat "$D/state"; printf %s "$4" >"$D/state"'
+  self.assertIn("已开",said("mouse-follows-focus.sh",focus,"off"));self.assertIn("已关",said("mouse-follows-focus.sh",focus,"on"))
+ def test_yazi_keys_pass_files_the_way_yazi_fills_them(self):
+  # Yazi 26 fills %s; $1 and $@ are empty there, so a key written with them runs on no file at all.
+  runs=[k["run"] for k in tomllib.loads((ROOT/"components/yazi/keymap.toml").read_text())["mgr"]["prepend_keymap"] if str(k["run"]).startswith("shell ")]
+  for run in runs:self.assertNotRegex(run,r"\$[@*0-9]|\$\{[@*0-9]",run)
+  self.assertEqual(sum("files.sh" in r for r in runs),5)
+  for run in runs:
+   if "files.sh" in run or "mackit action" in run:self.assertIn(" %s\"",run)
+  self.assertTrue(os.access(ROOT/"components/yazi/scripts/files.sh",os.X_OK))
+ def test_yazi_file_actions_never_replace_a_file(self):
+  with tempfile.TemporaryDirectory() as t,tempfile.TemporaryDirectory() as tools:
+   here=Path(t).resolve()
+   for name,body in {"markitdown":'[ -z "$FAIL" ] || exit 1\nprintf "md:"; cat "$1"',"pandoc":'[ "$2" = -o ] && { printf "doc:"; cat "$1"; } >"$3"'}.items():
+    (Path(tools)/name).write_text("#!/bin/bash\n"+body+"\n");(Path(tools)/name).chmod(0o755)
+   def act(*args,**env):
+    return subprocess.run([str(ROOT/"components/yazi/scripts/files.sh"),*map(str,args)],cwd=here,env={"PATH":tools+":/usr/bin:/bin",**env},text=True,capture_output=True,timeout=20)
+   page=here/"a b.html";page.write_text("page");note=here/"note.md";note.write_text("mine")
+   self.assertEqual(act("md",page).returncode,0);self.assertEqual((here/"a b.md").read_text(),"md:page")
+   (here/"a b.md").write_text("edited")
+   self.assertEqual(act("md",page).returncode,0)
+   self.assertEqual((here/"a b.md").read_text(),"edited");self.assertEqual((here/"a b 2.md").read_text(),"md:page")
+   self.assertEqual(act("docx",page,note).returncode,0)
+   self.assertEqual((here/"a b.docx").read_text(),"doc:page");self.assertEqual((here/"note.docx").read_text(),"doc:mine")
+   before=sorted(p.name for p in here.iterdir())
+   self.assertNotEqual(act("md",note).returncode,0);self.assertNotEqual(act("md").returncode,0);self.assertNotEqual(act("md",page,FAIL="1").returncode,0)
+   self.assertEqual(note.read_text(),"mine");self.assertEqual(sorted(p.name for p in here.iterdir()),before)
+   self.assertEqual(act("zip",note,page).returncode,0);self.assertEqual(act("zip",note).returncode,0)
+   self.assertEqual(set(zipfile.ZipFile(here/"note.zip").namelist()),{"note.md","a b.html"});self.assertTrue((here/"note 2.zip").exists())
+   self.assertEqual(act("unzip",here/"note.zip").returncode,0);self.assertEqual((here/"note/note.md").read_text(),"mine")
+   (here/"note/note.md").write_text("edited")
+   self.assertEqual(act("unzip",here/"note.zip").returncode,0);self.assertEqual((here/"note/note.md").read_text(),"edited")
+   self.assertEqual((here/"note 2/note.md").read_text(),"mine")
+   self.assertEqual([p.name for p in here.iterdir() if p.name.startswith(".")],[])
+ def zsh(self,home,code,cwd=None):
+  env={"HOME":str(home),"PATH":"/usr/bin:/bin","LANG":"en_US.UTF-8","GIT_CONFIG_GLOBAL":"/dev/null",
+   **{f"GIT_{who}_{what}":"t@example.com" for who in ("AUTHOR","COMMITTER") for what in ("NAME","EMAIL")}}
+  return subprocess.run(["zsh","-f","-c",code],cwd=cwd or home,env=env,text=True,capture_output=True,timeout=60)
+ def test_project_init_leaves_existing_work_alone(self):
+  source='source "'+str(ROOT/"components/zsh/functions/development.zsh")+'"; lsmart() { :; }; project_init '
+  with tempfile.TemporaryDirectory() as t:
+   here=Path(t);(here/"README.md").write_text("outer");(here/"foo").write_text("a file")
+   app=here/"app";app.mkdir();(app/"main.py").write_text("work")
+   for args in ("app python","foo"):self.assertNotEqual(self.zsh(here,source+args).returncode,0,args)
+   self.assertEqual([p.name for p in app.iterdir()],["main.py"]);self.assertEqual((app/"main.py").read_text(),"work")
+   locked=here/"locked";locked.mkdir();locked.chmod(0o500)
+   self.assertNotEqual(self.zsh(here,source+"locked/new").returncode,0)
+   self.assertEqual((here/"README.md").read_text(),"outer");self.assertFalse((here/".git").exists())
+   (here/"empty").mkdir()
+   for name in ("fresh","empty"):
+    self.assertEqual(self.zsh(here,source+name+" python").returncode,0)
+    self.assertEqual((here/name/"README.md").read_text(),f"# {name}\n");self.assertTrue((here/name/"main.py").exists())
+ def test_zsh_history_longer_than_50000_survives(self):
+  with tempfile.TemporaryDirectory() as t:
+   history=Path(t)/".zsh_history";history.write_text("".join(f"cmd {i}\n" for i in range(60000)))
+   (Path(t)/".zshrc").write_text('source "'+str(ROOT/"components/zsh/options.zsh")+'"\n')
+   # zsh keeps history only when interactive.
+   r=subprocess.run(["zsh","-ic","fc -R; fc -W"],cwd=t,env={"HOME":t,"PATH":"/usr/bin:/bin","TERM":"xterm-256color"},text=True,capture_output=True,timeout=60)
+   lines=history.read_text(errors="replace").splitlines()
+   self.assertEqual(len(lines),60000,r.stderr);self.assertTrue(lines[0].endswith("cmd 0"))
 if __name__=="__main__":unittest.main()

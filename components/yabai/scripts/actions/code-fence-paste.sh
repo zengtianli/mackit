@@ -1,5 +1,5 @@
 #!/bin/bash
-# 把剪贴板文字包成 Markdown 代码块粘贴出去，一秒后把原来的文字放回剪贴板。
+# 把剪贴板文字包成 Markdown 代码块粘贴出去，一秒后把原来的文字放回剪贴板；这期间又复制了别的就不放回。
 # 顺序固定：读剪贴板 → 写入包好的文字 → 等手松开修饰键 → 发 ⌘V → 通知 → 还原。
 # 由 skhd 调用（Karabiner 只改键，不跑程序）。
 
@@ -21,7 +21,8 @@ if [ -z "$old" ]; then
     notify "里面没有文字，没有粘贴"
     exit 0
 fi
-printf '```\n%s\n```' "$old" | /usr/bin/pbcopy
+fenced=$(printf '```\n%s\n```' "$old")
+printf %s "$fenced" | /usr/bin/pbcopy
 
 # skhd 触发时手还按着 ⇧⌘。这时发 ⌘V，系统收到的是 ⇧⌘V，又落回这条快捷键上，什么也贴不出来；
 # 所以先等修饰键全部松开（最多 3 秒），再让 System Events 发 ⌘V。
@@ -35,7 +36,9 @@ JXA
 then
     notify "已粘贴为代码块"
     /bin/sleep 1
-    printf %s "$old" | /usr/bin/pbcopy
+    # 剪贴板里还是刚写进去的那段才还原，别盖掉这一秒里新复制的内容。
+    now=$(/usr/bin/pbpaste; printf x)
+    [ "${now%x}" != "$fenced" ] || printf %s "$old" | /usr/bin/pbcopy
 else
     notify "已包成代码块，按 ⌘V 粘贴。要自动粘贴：系统设置›隐私与安全性里，辅助功能和自动化都允许 skhd"
 fi
