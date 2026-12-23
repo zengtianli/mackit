@@ -922,7 +922,7 @@ enum AppUpgradeInstaller {
           done < <(/bin/ps -axo comm=)
         fi
         next_app="${target_app%.app}.upgrade-${task_dir##*/}.app"
-        [ ! -e "$next_app" ] && [ ! -L "$next_app" ]
+        if [ -e "$next_app" ] || [ -L "$next_app" ]; then exit 1; fi
         # Stopping anywhere before the swap leaves no half copy beside the app and opens the app that was quit for this
         # again; after the swap the copy's path is gone.
         swapped=0
@@ -939,7 +939,7 @@ enum AppUpgradeInstaller {
         /usr/bin/ditto "$source_app" "$next_app"
         /usr/bin/codesign --verify --deep --strict "$next_app"
         if [ "$first_install" = 1 ]; then
-          [ ! -e "$target_app" ] && [ ! -L "$target_app" ]
+          if [ -e "$target_app" ] || [ -L "$target_app" ]; then exit 1; fi
         else
           same_product "$target_app"
         fi

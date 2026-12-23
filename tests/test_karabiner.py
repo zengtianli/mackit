@@ -214,6 +214,7 @@ class ReloadTests(unittest.TestCase):
                 mock.patch.object(karabiner, "reload", side_effect=FileNotFoundError(2, "No such file or directory")):
             result = cli.karabiner_reload(Path(self.temp.name), self.state, "tx", [])
         self.assertEqual((result["reloaded"], result["reason"]), (False, "reload_failed"))
+        self.assertIn("刚撤掉", gui.karabiner_note(result, restored=True))
         self.assertIn("No such file", result["error"])
         self.assertIn("mackit karabiner reload", gui.karabiner_note(result))
 

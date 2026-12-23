@@ -315,14 +315,18 @@ def push_yabai(data: dict, errors: list) -> None:
     rc, out = send("rule", "--list")
     for old in (json.loads(out) if rc == 0 and out.startswith("[") else []):
         if str(old.get("label", "")).startswith("mackit-"):
-            send("rule", "--remove", old["label"])
+            rc, out = send("rule", "--remove", old["label"])
+            if rc:
+                errors.append(f"yabai 拒绝 rule --remove={old['label']}：{out}")
     for rule in data["rules"]:
         attrs = [f"{k}={rule[k]}" for k in ("manage", "sticky", "space") if k in rule]
         rc, out = send("rule", "--add", f"label=mackit-{rule['app']}", f"app=^{re.escape(rule['app'])}$", *attrs)
         if rc and "already" not in out:
             errors.append(f"应用规则 {rule['app']} 未生效：{out}")
     if data["rules"]:
-        send("rule", "--apply")
+        rc, out = send("rule", "--apply")
+        if rc:
+            errors.append(f"yabai 拒绝 rule=--apply：{out}")
 
 
 def service(name: str, start: bool) -> None:

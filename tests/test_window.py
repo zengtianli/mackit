@@ -96,6 +96,10 @@ class WindowEngineTests(unittest.TestCase):
         self.assertTrue(any("label=mackit-Notes" in a for a in sent))
         self.assertEqual(sent[-1], ["rule", "--apply"])
         self.assertEqual(self.live()[0], (["yabai"], []))
+        for step in ("--remove", "--apply"):
+            (done, errors), _ = self.live(refuse=step)
+            self.assertEqual((done, len(errors)), ([], 1), step)
+            self.assertIn(step, errors[0])
 
     def test_a_yabai_that_stopped_answering_is_not_waited_for_item_by_item(self):
         window.save(self.root, self.state, {"settings": {"layout": "bsp", "window_gap": 8}, "hotkeys": [], "rules": [{"app": "Mail", "manage": "off"}]})

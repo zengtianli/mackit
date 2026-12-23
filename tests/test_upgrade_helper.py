@@ -49,12 +49,12 @@ class UpgradeHelper(unittest.TestCase):
         self.opener.write_text(f'#!/bin/bash\nprintf "%s\\n" "$*" >> "{self.opened}"\n')
         self.opener.chmod(0o755)
 
-    def run_helper(self, relaunch):
+    def run_helper(self, relaunch, first_install="0"):
         script = self.task / "replace.sh"
         script.write_text(helper(self.opener), encoding="utf-8")
         done = subprocess.run(["/bin/bash", str(script), "0", str(self.source), str(self.target), str(self.task),
                                str(self.root / "backups/Fixture.app"), relaunch, IDENTIFIER, "1.0", "2",
-                               str(self.root / "trash"), "0", "0", "", ""], capture_output=True, text=True, timeout=60)
+                               str(self.root / "trash"), first_install, "0", "", ""], capture_output=True, text=True, timeout=60)
         build = plistlib.loads((self.target / "Contents/Info.plist").read_bytes())["CFBundleVersion"]
         opened = self.opened.read_text().splitlines() if self.opened.exists() else []
         return done.returncode, sorted(p.name for p in self.target.parent.iterdir()), build, opened
@@ -82,6 +82,15 @@ class UpgradeHelper(unittest.TestCase):
 
     def test_a_finished_upgrade_is_left_alone(self):
         self.assertEqual(self.run_helper("0"), (0, ["Fixture.app"], "2", []))
+
+    def test_nothing_is_moved_into_an_app_that_appeared_during_a_first_install(self):
+        self.assertEqual(self.run_helper("0", first_install="1"), (1, ["Fixture.app"], "1", []))
+        self.assertEqual([p.name for p in self.target.iterdir()], ["Contents"])
+
+    def test_a_copy_that_is_not_this_upgrade_is_left_alone(self):
+        foreign = self.target.with_name("Fixture.upgrade-app-upgrade-0F0F.app")
+        foreign.mkdir()
+        self.assertEqual(self.run_helper("0"), (1, ["Fixture.app", foreign.name], "1", []))
 
 
 if __name__ == "__main__":

@@ -271,7 +271,8 @@ struct WindowPage: View {
                     .disabled(model.busy || !model.windowDirty || !w.editable).keyboardShortcut("s")
                 Button(L10n.text("只保存")) { model.saveWindow(applyNow: false) }.controlSize(.large)
                     .disabled(model.busy || !model.windowDirty || !w.editable).keyboardShortcut("s", modifiers: [.command, .shift])
-                Button(L10n.text("放弃修改")) { model.windowDraft = model.windowSaved }.disabled(model.busy || !model.windowDirty)
+                Button(L10n.text("放弃修改")) { model.windowDraft = model.windowSaved; model.loadWindow() }  // 文件可能已被别处改过，放弃后按文件重读
+                    .disabled(model.busy || !model.windowDirty)
                 Spacer()
                 Text(model.windowDirty ? L10n.text("有未保存修改") : L10n.text("与配置文件一致")).font(.caption).foregroundStyle(.secondary)
             }

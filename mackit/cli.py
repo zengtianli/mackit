@@ -175,7 +175,7 @@ def check_ops(ops, check=True):
   for op in ops:
    current=fingerprint(Path(op["target"]))
    if current not in (op["before"],op["installed"],"absent"):
-    raise ValueError("Interrupted install has new user changes; preserve before restore: "+op["target"])
+    raise ValueError("Interrupted install or restore has new user changes; preserve before restore: "+op["target"])
  missing=[op for op in ops if op["before"]!="absent" and not exists(Path(op["backup"])) and fingerprint(Path(op["target"]))!=op["before"]]
  if missing:
   raise ValueError("Backup missing, nothing was changed. Put the file you want back at its backup path, then restore again: "+"; ".join(op["target"]+" (backup: "+op["backup"]+")" for op in missing))
@@ -269,7 +269,7 @@ def karabiner_reload(home,state,tx,operations,before=None,since=0.0):
  if isolated(home):
   return {**skipped,"reason":"isolated_home" if any(Path(op["target"])==home/".config/karabiner" for op in operations) else "unchanged"}
  try:return karabiner.reload(state,skip=tx,link=home/".config/karabiner",before=before,since=since)
- except OSError as exc:  # the install is already done: say what went wrong with the re-read, do not report it as failed
+ except OSError as exc:  # the install or restore is already done: say what went wrong with the re-read, do not report it as failed
   return {**skipped,"attempted":True,"reason":"reload_failed","error":str(exc)}
 def command_link(home):
  """Where ~/.local/bin/mackit points, and whether that is this command (an App rename leaves old links behind)."""
@@ -323,7 +323,7 @@ def restore(args,home):
  if keyboard:
   result["karabiner"]=reloaded=karabiner_reload(home,state,"",r["operations"],before,since)
   if reloaded["reloaded"]:text+="\nKarabiner re-read the restored rules."
-  elif reloaded["reason"] in ("not_confirmed","log_unreadable","no_generation"):
+  elif reloaded["reason"] in ("not_confirmed","log_unreadable","no_generation","reload_failed"):
    text+="\nKarabiner may still be using the rules just removed: run mackit karabiner reload, or quit and reopen Karabiner-Elements."
  print(json.dumps(result,ensure_ascii=False) if getattr(args,"json",False) else text)
 def doctor(args,home):
@@ -809,7 +809,7 @@ HELP_EPILOG="""\
                         is expected and nothing is renamed (content_unchanged: re-pointed, same bytes)
     not_confirmed       expected true: the file changed after the last logged load and no line came
                         (it should have re-read and did not); expected null: no earlier line to compare
-    reload_failed       the install worked, asking Karabiner to re-read did not: see "error"
+    reload_failed       the install or restore worked, asking Karabiner to re-read did not: see "error"
   restore gives the same "karabiner" object when it put the Karabiner configuration back.
   plan: an entry has "edited" (a path) when changes made in Karabiner-Elements itself would be replaced;
   apply then gives "replacedEdits", the file that still holds them.
