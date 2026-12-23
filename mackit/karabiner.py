@@ -10,7 +10,7 @@ the newest "core_configuration is updated" line with the time the active file la
 changed after that line is expected to produce a new line.
 """
 from __future__ import annotations
-import hashlib, json, re, subprocess, time
+import fcntl, functools, hashlib, json, os, re, subprocess, time
 from pathlib import Path
 
 LOG = Path("/var/log/karabiner/core_service.log")
@@ -252,6 +252,25 @@ def loaded(link: Path, log: Path = LOG, since: float = 0.0) -> dict:
     return value
 
 
+def one_at_a_time(reload):
+    """Two reloads never overlap (the App installing while an agent runs `karabiner reload`): each would take the
+    directory the other has renamed for an interrupted nudge. The lock is on the generations directory itself, so no
+    file is added to the state."""
+    @functools.wraps(reload)
+    def alone(state: Path, *args, **kwargs):
+        try:
+            fd = os.open(state / "generations", os.O_RDONLY)
+        except FileNotFoundError:  # nothing applied yet, nothing to rename
+            return reload(state, *args, **kwargs)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            return reload(state, *args, **kwargs)
+        finally:
+            os.close(fd)
+    return alone
+
+
+@one_at_a_time
 def reload(state: Path, skip: str = "", log: Path = LOG, wait: float = 5.0, recent: int = 4, link: Path | None = None,
            before: dict | None = None, is_installed=installed, is_running=running, sleep=time.sleep, clock=time.monotonic,
            hold: float = HOLD, since: float = 0.0) -> dict:

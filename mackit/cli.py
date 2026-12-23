@@ -268,7 +268,9 @@ def karabiner_reload(home,state,tx,operations,before=None,since=0.0):
  skipped={"attempted":False,"reloaded":False,"current":None,"expected":None,"nudged":[],"waited_ms":0,"log":str(karabiner.LOG),"line":""}
  if isolated(home):
   return {**skipped,"reason":"isolated_home" if any(Path(op["target"])==home/".config/karabiner" for op in operations) else "unchanged"}
- return karabiner.reload(state,skip=tx,link=home/".config/karabiner",before=before,since=since)
+ try:return karabiner.reload(state,skip=tx,link=home/".config/karabiner",before=before,since=since)
+ except OSError as exc:  # the install is already done: say what went wrong with the re-read, do not report it as failed
+  return {**skipped,"attempted":True,"reason":"reload_failed","error":str(exc)}
 def command_link(home):
  """Where ~/.local/bin/mackit points, and whether that is this command (an App rename leaves old links behind)."""
  link=home/".local/bin/mackit";current=bundled_cli()
@@ -807,6 +809,7 @@ HELP_EPILOG="""\
                         is expected and nothing is renamed (content_unchanged: re-pointed, same bytes)
     not_confirmed       expected true: the file changed after the last logged load and no line came
                         (it should have re-read and did not); expected null: no earlier line to compare
+    reload_failed       the install worked, asking Karabiner to re-read did not: see "error"
   restore gives the same "karabiner" object when it put the Karabiner configuration back.
   plan: an entry has "edited" (a path) when changes made in Karabiner-Elements itself would be replaced;
   apply then gives "replacedEdits", the file that still holds them.

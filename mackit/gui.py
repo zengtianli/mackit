@@ -90,7 +90,7 @@ def karabiner_note(result,restored=False):
             return " Karabiner 可能仍在使用刚撤掉的键盘规则：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。"
         return ""
     if result.get("reloaded"):return " Karabiner 已读入新的键盘规则。"
-    if result.get("reason") in ("not_confirmed","log_unreadable","no_generation"):
+    if result.get("reason") in ("not_confirmed","log_unreadable","no_generation","reload_failed"):
         return " Karabiner 是否已读入新的键盘规则未能确认：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。"
     return ""
 

@@ -48,6 +48,8 @@ final class AppLifecycleUI: NSObject {
     private var menuObservers: [NSObjectProtocol] = []
     private var mainMenuWatch: NSKeyValueObservation?
     private var working = false
+    /// Set at launch when the update this app last quit for did not go in; the update row says so.
+    private var unfinishedUpgrade: String?
     var canInstallUpdate: (() -> Bool)?
     private var automaticTimer: Timer?
     private var automaticDisabled = false
@@ -81,6 +83,9 @@ final class AppLifecycleUI: NSObject {
         // The product installs again when its release source address changed (typed here, a command, an import).
         if instance.feedAddress != nil { if instance.controller != nil { instance.refreshUpdateOptions() } else { instance.refreshFeedAddress() } }
         instance.automaticDisabled = !startConfiguration || ProcessInfo.processInfo.environment["APP_LIFECYCLE_SUPPORT_DIR"] != nil || NSApp.activationPolicy() == .prohibited
+        if !instance.automaticDisabled, instance.unfinishedUpgrade == nil {
+            instance.unfinishedUpgrade = AppUpgradeInstaller.unfinishedReplacement(instance.bundleID, version: instance.currentVersion, build: instance.currentBuild)
+        }
         if startConfiguration { configuration?.start() }
         if instance.observers.isEmpty {
             instance.observers.append(NotificationCenter.default.addObserver(forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main) { _ in
@@ -323,6 +328,7 @@ final class AppLifecycleUI: NSObject {
                     self.skipButton.isEnabled = release.isNewer(than:self.currentVersion,build:self.currentBuild)
                     if release.isNewer(than: self.currentVersion, build: self.currentBuild) {
                         self.status.stringValue = LifecycleText.pick("Version \(release.label) is available; you have \(self.currentVersion) (\(self.currentBuild)). Updating keeps this Mac's settings.", "有新版 \(release.label)，当前 \(self.currentVersion) (\(self.currentBuild))。升级会保留本机配置。")
+                        if let unfinished = self.unfinishedUpgrade { self.status.stringValue = unfinished + "\n" + self.status.stringValue }
                         self.installButton.isHidden = release.downloadURL == nil
                         self.installButton.title = AppUpgradeInstaller.supportsReplacement(release: release, currentBundle: Bundle.main.bundleURL) ? LifecycleText.pick("Update to New Version…", "升级到新版…") : LifecycleText.pick("Download New Version…", "下载新版…")
                     } else if release.isOlder(than: self.currentVersion, build: self.currentBuild) {
@@ -476,6 +482,7 @@ final class AppLifecycleUI: NSObject {
         let header = NSStackView(views: [icon, titles])
         header.spacing = 12; header.alignment = .centerY; header.edgeInsets = NSEdgeInsets(top: 0, left: 4, bottom: 2, right: 0)
         status.stringValue = LifecycleText.pick("Check when you like, or turn on automatic checks below. Automatic actions are off by default.", "按需检查，或在下方开启自动检查。自动行为默认关闭。")
+        if let unfinishedUpgrade { status.stringValue = unfinishedUpgrade }
         updateButton.target = self; updateButton.action = #selector(checkUpdates)
         installButton.target = self; installButton.action = #selector(upgrade)
         installButton.isHidden = true; installButton.keyEquivalent = "\r"
@@ -916,6 +923,18 @@ enum AppUpgradeInstaller {
         fi
         next_app="${target_app%.app}.upgrade-${task_dir##*/}.app"
         [ ! -e "$next_app" ] && [ ! -L "$next_app" ]
+        # Stopping anywhere before the swap leaves no half copy beside the app and opens the app that was quit for this
+        # again; after the swap the copy's path is gone.
+        swapped=0
+        finish() {
+          local status=$?
+          /bin/rm -rf "$next_app"
+          if [ "$swapped" = 0 ] && [ "$relaunch" = 1 ] && [ -d "$target_app" ]; then
+            /usr/bin/env -u TZ /usr/bin/open -g -j "$target_app" || true
+          fi
+          exit "$status"
+        }
+        trap finish EXIT
         /bin/mkdir -p "$(/usr/bin/dirname "$backup_app")"
         /usr/bin/ditto "$source_app" "$next_app"
         /usr/bin/codesign --verify --deep --strict "$next_app"
@@ -938,6 +957,7 @@ enum AppUpgradeInstaller {
           if [ "$first_install" != 1 ]; then /bin/mv "$backup_app" "$target_app"; fi
           exit 1
         fi
+        swapped=1
         started=1
         if ! verified_new; then started=0; fi
         if [ "$started" = 1 ] && [ "$relaunch" = 1 ]; then
@@ -989,7 +1009,23 @@ enum AppUpgradeInstaller {
         FileManager.default.createFile(atPath: log.path, contents: nil)
         let handle = try FileHandle(forWritingTo: log); process.standardOutput = handle; process.standardError = handle
         try process.run(); try handle.close()
+        // The window quits now and reads no exit status: the next launch looks at this (`unfinishedReplacement`).
+        if pid == ProcessInfo.processInfo.processIdentifier {
+            let own = Bundle.main.infoDictionary ?? [:]
+            AppUpdatePreferences.set(["from": (own["CFBundleShortVersionString"] as? String ?? "0") + "/" + (own["CFBundleVersion"] as? String ?? "0"), "log": log.path],
+                                     replacingKey, Bundle.main.bundleIdentifier ?? "")
+        }
         return (process, backup, reopens)
+    }
+    private static let replacingKey = "appUpdateReplacing"
+    /// What to tell the user when the update the app last quit for did not go in: the same version is open again. Answers once.
+    static func unfinishedReplacement(_ bundleID: String, version: String, build: String) -> String? {
+        guard let record = AppUpdatePreferences.value(replacingKey, bundleID) as? [String: String] else { return nil }
+        AppUpdatePreferences.set(nil, replacingKey, bundleID)
+        guard record["from"] == version + "/" + build else { return nil }
+        let log = record["log"].flatMap { try? String(contentsOfFile: $0, encoding: .utf8) } ?? ""
+        let reason = log.split(whereSeparator: \.isNewline).last.map { " " + String($0.prefix(300)) } ?? ""
+        return LifecycleText.pick("The last update was not installed; the current app is kept.", "上次升级没有装上，当前 App 保留。") + reason
     }
 
     private static func signingTeam(_ app: URL) throws -> String? {
@@ -1561,13 +1597,19 @@ enum LifecycleLanguage: String, CaseIterable {
         while answer == nil && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
         return answer
     }
-    /// Opens a fresh instance of this app, then quits this one.
+    /// Quits this app and opens a fresh instance of it. A product may refuse to quit (a task in progress, unsaved
+    /// changes), so the new instance is opened only once this one really is quitting; refused, nothing is opened.
     static func relaunch() {
-        let config = NSWorkspace.OpenConfiguration()
-        config.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config) { _, error in
-            DispatchQueue.main.async { if error == nil { NSApp.terminate(nil) } }
+        let quitting = NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: nil) { _ in
+            let config = NSWorkspace.OpenConfiguration()
+            config.createsNewApplicationInstance = true
+            let opened = DispatchSemaphore(value: 0)
+            NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config) { _, _ in opened.signal() }
+            _ = opened.wait(timeout: .now() + 10)
         }
+        NSApp.terminate(nil)
+        // Still here: the product refused.
+        NotificationCenter.default.removeObserver(quitting)
     }
 }
 #endif

@@ -4,6 +4,7 @@ from __future__ import annotations
 import ctypes
 import hashlib
 import json
+import lzma
 import os
 from pathlib import Path
 import shutil
@@ -12,11 +13,14 @@ import subprocess
 import tempfile
 import unicodedata
 import zipfile
+import zlib
 
 from . import cli
 
 MAX_BYTES = 32 * 1024 * 1024
 MAX_ENTRIES = 1024
+# A member's own data is read later, by the caller: damaged data surfaces there, not while the directory is listed.
+ZIP_ERRORS = (zipfile.BadZipFile, RuntimeError, NotImplementedError, zlib.error, lzma.LZMAError, EOFError)
 METADATA = {".DS_Store", "__MACOSX", ".git"}
 
 
@@ -99,10 +103,13 @@ def zip_entries(path):
                 if item.is_dir():
                     kind = stat.S_IFDIR
                 def read(limit):
-                    with archive.open(item) as file:
-                        return file.read(limit + 1)
+                    try:
+                        with archive.open(item) as file:
+                            return file.read(limit + 1)
+                    except ZIP_ERRORS as exc:
+                        raise ValueError(f"Cannot read ZIP: {exc}") from exc
                 yield name, kind, item.file_size, read if stat.S_ISREG(kind) else None
-    except (zipfile.BadZipFile, RuntimeError, NotImplementedError) as exc:
+    except ZIP_ERRORS as exc:
         raise ValueError(f"Cannot read ZIP: {exc}") from exc
 
 

@@ -204,5 +204,30 @@ class ImportForms(unittest.TestCase):
         self.assertEqual(self.selected.read_bytes(), before)
 
 
+class DamagedZip(unittest.TestCase):
+    """The directory of the archive is fine, a member's data is not: one JSON answer, no traceback."""
+
+    def test_each_compression_answers_in_json(self):
+        with tempfile.TemporaryDirectory(prefix="mackit-damaged-zip-") as temp:
+            home = Path(temp, "home")
+            home.mkdir()
+            for method in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED, zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA):
+                with self.subTest(method=method):
+                    archive = Path(temp, f"{method}.zip")
+                    with zipfile.ZipFile(archive, "w", method) as output:
+                        output.writestr("a.txt", bytes(range(256)) * 40)
+                    data = bytearray(archive.read_bytes())
+                    start = 30 + len("a.txt") + 12  # past the local header and the stream's own first bytes
+                    data[start:start + 10] = b"\xff" * 10
+                    archive.write_bytes(data)
+                    result = subprocess.run([sys.executable, "-B", str(ROOT / "bin/mackit"), "--home", str(home),
+                                             "import", "preview", str(archive), "--json"],
+                                            capture_output=True, text=True, timeout=45)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIs(json.loads(result.stdout or "{}").get("ok"), False, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+            self.assertFalse(any(home.iterdir()))
+
+
 if __name__ == "__main__":
     unittest.main()

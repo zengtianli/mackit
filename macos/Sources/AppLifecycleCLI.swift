@@ -593,8 +593,6 @@ enum AppLifecycleCLI {
         let relaunch = !apps.isEmpty
         var restored = false
         func fail(_ message: String, log: String? = nil) -> Failure {
-            // What the helper leaves beside the app when it stops before the swap.
-            try? FileManager.default.removeItem(atPath: String(target.path.dropLast(".app".count)) + ".upgrade-0.app")
             if relaunch && !alive(apps) && FileManager.default.fileExists(atPath: target.path) { restored = reopen(target) }
             var extra = body
             extra["relaunched"] = restored; extra["log"] = log ?? NSNull()

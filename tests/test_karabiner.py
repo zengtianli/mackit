@@ -6,7 +6,7 @@ answers, so no test renames a real generation, re-points the real ~/.config/kara
 being installed here. Whether a re-read is due is decided from the log line's own time against the time the
 fixture's link and file changed, so the lines are stamped in the past or the future on purpose.
 """
-import hashlib, json, os, re, subprocess, sys, tempfile, time, unittest
+import hashlib, json, os, re, subprocess, sys, tempfile, threading, time, unittest
 from unittest import mock
 from pathlib import Path
 
@@ -192,6 +192,30 @@ class ReloadTests(unittest.TestCase):
         self.assertEqual((result["attempted"], result["reloaded"], result["reason"]), (True, False, "log_unreadable"))
         self.assertTrue(stray.is_dir())
         self.assertEqual(len(result["nudged"]), 2)  # every generation but the active one
+
+    def test_a_second_reload_waits_for_the_first(self):
+        before, answers = self.intact(), []
+        def second():
+            answers.append(karabiner.reload(self.state, log=self.log, wait=0, hold=0, link=self.link,
+                                            is_installed=lambda: True, is_running=lambda: True))
+        other = threading.Thread(target=second)
+        def meanwhile():  # the first one has a directory renamed just now
+            if not other.ident:
+                other.start()
+                other.join(0.5)
+        self.assertEqual(self.reload(meanwhile)["reason"], "not_confirmed")
+        other.join(10)
+        self.assertEqual([a["reason"] for a in answers], ["not_confirmed"])
+        self.assertEqual(self.intact(), before)
+
+    def test_a_failed_re_read_after_apply_is_reported_beside_the_install(self):
+        from mackit import cli, gui
+        with mock.patch.object(cli, "isolated", return_value=False), \
+                mock.patch.object(karabiner, "reload", side_effect=FileNotFoundError(2, "No such file or directory")):
+            result = cli.karabiner_reload(Path(self.temp.name), self.state, "tx", [])
+        self.assertEqual((result["reloaded"], result["reason"]), (False, "reload_failed"))
+        self.assertIn("No such file", result["error"])
+        self.assertIn("mackit karabiner reload", gui.karabiner_note(result))
 
     def test_a_rotated_log_is_read_from_its_start(self):
         self.log.write_text("x" * 500 + "\n")
