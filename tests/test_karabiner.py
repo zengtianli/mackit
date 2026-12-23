@@ -141,6 +141,15 @@ class ReloadTests(unittest.TestCase):
         same.write_bytes((self.state / "generations" / self.NAMES[1] / "karabiner/karabiner.json").read_bytes())
         self.assertEqual(self.reload(before=stale, skip=self.NAMES[2])["reason"], "not_confirmed")
 
+    def test_a_restored_directory_with_old_times_is_still_due(self):
+        self.link.unlink()
+        self.link.mkdir()
+        (self.link / "karabiner.json").write_text("{}")
+        os.utime(self.link / "karabiner.json", (time.time() - 86400,) * 2)
+        self.assertEqual(self.reload()["reason"], "already_current")  # by its own times it looks loaded long ago
+        result = self.reload(on_sleep=self.answer(), since=time.time())
+        self.assertEqual((result["attempted"], result["reloaded"]), (True, True))
+
     def test_a_line_karabiner_wrote_by_itself_after_apply_counts_as_the_re_read(self):
         before = karabiner.loaded(self.link, self.log)
         self.point(self.NAMES[2])
@@ -317,6 +326,44 @@ class CliTests(unittest.TestCase):
         self.assertEqual(status["rules"], added["count"])
         self.assertEqual(status["loaded"], {"current": None, "changedAt": "", "loadedAt": ""})  # a sandbox link is not what Karabiner reads
         self.assertEqual(self.json("karabiner", "reload", code=1)["error"]["code"], "isolated_home")
+
+    def test_changes_made_in_karabiners_own_window_are_named_before_they_are_replaced(self):
+        self.cli("apply", "--components", "karabiner")
+        live = (self.home / ".config/karabiner").resolve() / "karabiner.json"
+        entry = lambda: next(e for e in self.json("plan", "--components", "karabiner")["entries"] if e["component"] == "karabiner")
+        live.write_text(json.dumps(json.loads(live.read_text())))  # Karabiner's own layout, same content
+        self.assertNotIn("edited", entry())
+        data = json.loads(live.read_text())
+        data["profiles"][0].setdefault("simple_modifications", []).append({"from": {"key_code": "f13"}, "to": [{"key_code": "f14"}]})
+        live.write_text(json.dumps(data))
+        self.assertEqual(entry()["edited"], str(live))
+        self.assertIn("will be replaced", self.cli("plan", "--components", "karabiner").stdout)
+        applied = json.loads(self.cli("apply", "--components", "karabiner").stdout)
+        self.assertEqual(applied["replacedEdits"], str(live))
+        self.assertIn("f14", live.read_text())
+        self.assertNotIn("edited", entry())
+
+    def test_restore_tells_the_running_karabiner_and_says_so(self):
+        import contextlib, io
+        from mackit import cli, gui
+        own = self.home / ".config/karabiner"
+        own.mkdir(parents=True)
+        (own / "karabiner.json").write_text("{}")
+        self.assertEqual(json.loads(self.cli("apply", "--components", "karabiner").stdout)["karabiner"]["reason"], "isolated_home")
+        asked = []
+
+        def reload(state, **kwargs):
+            asked.append(kwargs)
+            self.assertEqual((own / "karabiner.json").read_text(), "{}")  # asked once the old directory is back
+            return {"reloaded": False, "current": False, "reason": "not_confirmed"}
+        with mock.patch.object(cli, "isolated", lambda home: False), mock.patch.object(karabiner, "reload", reload), \
+                mock.patch.object(karabiner, "loaded", lambda *a, **k: {"current": True}), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(["--home", str(self.home), "restore", "--json"]), 0)
+        result = json.loads(out.getvalue())
+        self.assertEqual((len(asked), asked[0]["skip"], result["karabiner"]["reason"]), (1, "", "not_confirmed"))
+        self.assertGreater(asked[0]["since"], 0)
+        self.assertIn("刚撤掉", gui.karabiner_note(result["karabiner"], restored=True))
+        self.assertIn("恢复后", gui.karabiner_note({"reloaded": True}, restored=True))
 
     def test_apply_flag_without_the_component_saves_and_says_so(self):
         self.json("prepare")

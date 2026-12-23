@@ -15936,6 +15936,102 @@
           }
         }
       }
+    },
+    "在 Karabiner-Elements 窗口里改过的内容会被替换。要保留，请先把它们加进配置源再安装；原内容仍留在上一次安装的目录里。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes made in the Karabiner-Elements window will be replaced. To keep them, add them to the configuration source before installing. The previous content stays in the directory of the last installation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Karabiner-Elements 窗口里改过的内容会被替换。要保留，请先把它们加进配置源再安装；原内容仍留在上一次安装的目录里。"
+          }
+        }
+      }
+    },
+    "恢复未完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore incomplete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复未完成"
+          }
+        }
+      }
+    },
+    "已保存，但以下内容没有立即生效：": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved, but the following did not take effect right away:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存，但以下内容没有立即生效："
+          }
+        }
+      }
+    },
+    "yabai 没有应答，其余窗口设置与规则未发送。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yabai is not responding. The remaining window settings and rules were not sent."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yabai 没有应答，其余窗口设置与规则未发送。"
+          }
+        }
+      }
+    },
+    "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 已读入恢复后的键盘规则。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The configuration before installation was restored. Personal override files were preserved. Karabiner has loaded the restored keyboard rules."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 已读入恢复后的键盘规则。"
+          }
+        }
+      }
+    },
+    "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 可能仍在使用刚撤掉的键盘规则：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The configuration before installation was restored. Personal override files were preserved. Karabiner may still be using the keyboard rules that were just removed. Run mackit karabiner reload in Terminal, or quit and reopen Karabiner-Elements."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 可能仍在使用刚撤掉的键盘规则：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

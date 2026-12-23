@@ -20,6 +20,8 @@ struct Snapshot: Decodable {
 struct Dependency: Decodable, Identifiable { let id: String; let kind: String; let installed: Bool; let label: String }
 struct PlanEntry: Decodable, Identifiable {
     let component: String; let source: String; let target: String; let action: String
+    /// 在 Karabiner 自己的窗口里改过、这次会被替换的文件；没有就缺省。
+    let edited: String?
     var id: String { target }
     var label: String { action == "unchanged" ? "已就绪" : action == "install" ? "新建配置" : "备份后安装" }
 }
@@ -29,6 +31,8 @@ struct Diagnosis: Decodable { let profile: String; let issues: [String]; let not
 struct DiagnosisResponse: Decodable { let diagnosis: Diagnosis }
 struct FileResponse: Decodable { let path: String; let content: String; let digest: String; let message: String? }
 struct MessageResponse: Decodable { let message: String }
+/// 窗口设置已保存；liveErrors 是运行中的 yabai 没有接受的项。
+struct WindowSaveResponse: Decodable { let message: String; let liveErrors: [String]? }
 struct DependenciesResponse: Decodable { let dependencies: [Dependency] }
 enum Page: String, CaseIterable, Identifiable {
     case install = "安装配置", keys = "快捷键", files = "配置文件", health = "检查与恢复", window = "窗口", applications = "应用设置"

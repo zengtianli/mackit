@@ -125,11 +125,21 @@ def plan(args,home):
    if target.is_symlink() and target.resolve().is_relative_to((paths(home)[1]/"generations").resolve()):
     if source.is_file() and target.is_file() and source.read_bytes()==target.read_bytes():e["action"]="unchanged"
     elif source.is_dir() and target.is_dir() and tree_digest(source)==tree_digest(target.resolve()):e["action"]="unchanged"
+    if e["component"]=="karabiner" and e["action"]!="unchanged":
+     live=target.resolve()/"karabiner.json";stamp=live.parent.with_name(KARABINER_STAMP)
+     if live.is_file() and stamp.is_file() and json_digest(live) not in (stamp.read_text().strip(),json_digest(source/"karabiner.json")):e["edited"]=str(live)
  return result
 def plan_token(p):
  """Binds an apply to the reviewed plan and the targets' current state (same token the App's preview returns)."""
  fingerprints=[fingerprint(Path(e["target"])) for e in p["entries"]]
  return hashlib.sha256(json.dumps([p,fingerprints],sort_keys=True).encode()).hexdigest()
+KARABINER_STAMP="karabiner.digest"  # beside a generation's karabiner directory: what apply wrote, before Karabiner's own window edits it
+def json_digest(path):
+ """Digest of a JSON file's content, not its layout (Karabiner writes its own); of the bytes when it is not JSON."""
+ raw=path.read_bytes()
+ try:raw=json.dumps(json.loads(raw),sort_keys=True).encode()
+ except ValueError:pass
+ return hashlib.sha256(raw).hexdigest()
 def write_generated(generation,home,p):
  generation.mkdir(parents=True,exist_ok=True)
  z= "export MACKIT_ROOT="+shlex.quote(str(ROOT))+"\nsource "+shlex.quote(str(ROOT/"components/zsh/zshrc"))+"\n"
@@ -154,7 +164,9 @@ def write_generated(generation,home,p):
  for item in keyboard["profiles"]:
   if "devices" in local:item["devices"]=local["devices"]
  dump(karabiner/"karabiner.json",keyboard)
-def restore_ops(ops, check=True):
+ (generation/KARABINER_STAMP).write_text(json_digest(karabiner/"karabiner.json")+"\n")
+def check_ops(ops, check=True):
+ """Refuse before anything is touched: a target the user changed since, or a backup that is no longer there."""
  if check:
   for op in ops:
    if fingerprint(Path(op["target"]))!=op["installed"]:
@@ -164,6 +176,11 @@ def restore_ops(ops, check=True):
    current=fingerprint(Path(op["target"]))
    if current not in (op["before"],op["installed"],"absent"):
     raise ValueError("Interrupted install has new user changes; preserve before restore: "+op["target"])
+ missing=[op for op in ops if op["before"]!="absent" and not exists(Path(op["backup"])) and fingerprint(Path(op["target"]))!=op["before"]]
+ if missing:
+  raise ValueError("Backup missing, nothing was changed. Put the file you want back at its backup path, then restore again: "+"; ".join(op["target"]+" (backup: "+op["backup"]+")" for op in missing))
+def restore_ops(ops, check=True):
+ check_ops(ops,check)
  for op in reversed(ops):
   target=Path(op["target"]);backup=Path(op["backup"])
   if not check and not exists(backup) and fingerprint(target)==op["before"]:continue
@@ -171,13 +188,27 @@ def restore_ops(ops, check=True):
    if target.is_dir() and not target.is_symlink(): raise ValueError("Refusing to remove directory: "+str(target))
    target.unlink()
   if exists(backup):backup.replace(target)
+def receipt_order(path,record):
+ """When a transaction was installed relative to the others; a receipt from before "order" existed uses its file time."""
+ return record.get("order") or path.stat().st_mtime_ns
+def receipts(state):
+ """Every (path, receipt), oldest installation first. Names carry local time, so they do not sort across time zones or within a second."""
+ rows=[(p,read(p)) for p in (state/"transactions").glob("*.json")]
+ return sorted(rows,key=lambda row:(receipt_order(*row),row[0].name))
+def close_untouched(rows):
+ """Receipts of installs stopped before their first step: nothing was changed, so there is nothing to restore."""
+ closed=[(p,r) for p,r in rows if r.get("status")=="installing" and not r["operations"]]
+ for p,r in closed:r["status"]="rolled_back";dump(p,r)
+ return [r["id"] for _,r in closed]
 def interrupted(state):
- for receipt in (state/"transactions").glob("*.json"):
-  if read(receipt).get("status")=="installing":
-   raise ValueError("Interrupted installation found. Run mackit restore before applying again.")
+ rows=receipts(state);close_untouched(rows)
+ for _,record in rows:
+  if record.get("status") in ("installing","restoring"):
+   raise ValueError("Interrupted "+("installation" if record["status"]=="installing" else "restore")+" found. Run mackit restore before applying again.")
 def new_tx(): return time.strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:6]
 def link_entries(home,state,tx,record,entries,generation):
  """Back up and link each target under one receipt; any failure restores every step taken."""
+ record["order"]=max([time.time_ns()]+[receipt_order(*row)+1 for row in receipts(state)])  # under the lock: always after every earlier one
  receipt=state/"transactions"/(tx+".json");dump(receipt,record)
  try:
   for i,e in enumerate(entries):
@@ -225,17 +256,19 @@ def apply(args,home):
    before=karabiner.loaded(home/".config/karabiner")
   link_entries(home,state,tx,record,entries,generation)
  result={"ok":True,"transaction":tx,"changed":len(record["operations"]),"profile":p["profile"],"restore":"mackit restore "+tx}
+ edited=next((e["edited"] for e in p["entries"] if e.get("edited")),"")
+ if edited:result["replacedEdits"]=edited  # changes made in Karabiner's own window; this file still holds them
  if "karabiner" in p["components"]:result["karabiner"]=karabiner_reload(home,state,tx,record["operations"],before)
  print(json.dumps(result,ensure_ascii=False))
-def karabiner_reload(home,state,tx,operations,before=None):
- """After apply: have the running Karabiner hold the active file, and say how that is known (karabiner.reload).
+def karabiner_reload(home,state,tx,operations,before=None,since=0.0):
+ """After apply or restore: have the running Karabiner hold the active file, and say how that is known (karabiner.reload).
  A new log line is only looked for when the file changed after Karabiner's last logged load. An isolated
  --home never reaches Karabiner: "unchanged" when nothing was re-pointed there, else "isolated_home"."""
  from mackit import karabiner
  skipped={"attempted":False,"reloaded":False,"current":None,"expected":None,"nudged":[],"waited_ms":0,"log":str(karabiner.LOG),"line":""}
  if isolated(home):
   return {**skipped,"reason":"isolated_home" if any(Path(op["target"])==home/".config/karabiner" for op in operations) else "unchanged"}
- return karabiner.reload(state,skip=tx,link=home/".config/karabiner",before=before)
+ return karabiner.reload(state,skip=tx,link=home/".config/karabiner",before=before,since=since)
 def command_link(home):
  """Where ~/.local/bin/mackit points, and whether that is this command (an App rename leaves old links behind)."""
  link=home/".local/bin/mackit";current=bundled_cli()
@@ -265,15 +298,32 @@ def relink(args,home,payload):
 def restore(args,home):
  _,state=paths(home)
  with locked(state):
-  records=sorted((state/"transactions").glob("*.json"))
-  active=[(p,read(p)) for p in records if read(p)["status"] in ["applied","installing"] and read(p)["operations"]]
+  rows=receipts(state);closed=close_untouched(rows)
+  if closed and args.transaction in (None,"",closed[-1]):  # the install being undone never changed anything: leave the one before it alone
+   if getattr(args,"json",False):print(json.dumps({"ok":True,"restored":closed[-1],"changed":0},ensure_ascii=False))
+   else:print("Closed "+closed[-1]+": it was interrupted before changing anything.")
+   return
+  active=[(p,r) for p,r in rows if r["status"] in ["applied","installing","restoring"] and r["operations"]]
   if not active:raise ValueError("No active installation to restore")
   p,r=active[-1]
   if args.transaction and args.transaction!=r["id"]:raise ValueError("Restore newest active transaction first: "+r["id"])
-  restore_ops(r["operations"],check=r["status"]=="applied")
+  whole=r["status"]=="applied";link=home/".config/karabiner";before=None
+  check_ops(r["operations"],whole)
+  keyboard=any(Path(op["target"])==link for op in r["operations"])
+  if keyboard and whole and not isolated(home):  # what Karabiner's log says before the link moves back
+   from mackit import karabiner
+   before=karabiner.loaded(link)
+  r["status"]="restoring";dump(p,r)  # stopped from here on, the next restore finishes the remaining steps
+  restore_ops(r["operations"],check=whole);since=time.time()
   r["status"]="restored";dump(p,r)
-  if getattr(args,"json",False):print(json.dumps({"ok":True,"restored":r["id"],"changed":len(r["operations"])},ensure_ascii=False))
-  else:print("Restored "+r["id"]+". Existing configuration and local overrides retained.")
+ result={"ok":True,"restored":r["id"],"changed":len(r["operations"])}
+ text="Restored "+r["id"]+". Existing configuration and local overrides retained."
+ if keyboard:
+  result["karabiner"]=reloaded=karabiner_reload(home,state,"",r["operations"],before,since)
+  if reloaded["reloaded"]:text+="\nKarabiner re-read the restored rules."
+  elif reloaded["reason"] in ("not_confirmed","log_unreadable","no_generation"):
+   text+="\nKarabiner may still be using the rules just removed: run mackit karabiner reload, or quit and reopen Karabiner-Elements."
+ print(json.dumps(result,ensure_ascii=False) if getattr(args,"json",False) else text)
 def doctor(args,home):
  p=plan(args,home);issues=[]
  for e in p["entries"]:
@@ -436,7 +486,8 @@ def window_command(args,home):
  if verb=="hotkey" and args.hotkey_command=="add":out["conflicts"]=warn
  note=result["message"]
  if verb=="hotkey" and args.hotkey_command=="add" and warn:note+="\nAlso held by: "+"; ".join(f'{r["component"]} ({r["description"]})' for r in warn)
- if args.apply and not result.get("applied"):note+="\nNot applied live: "+("isolated --home" if home.resolve()!=Path.home().resolve() else "yabai/skhd not running")+"."
+ if result.get("liveErrors"):note+="\nSaved, but not applied live:\n"+"\n".join(result["liveErrors"])
+ elif args.apply and not result.get("applied"):note+="\nNot applied live: "+("isolated --home" if home.resolve()!=Path.home().resolve() else "yabai/skhd not running")+"."
  return emit(args,out,note)
 
 def file_command(args,home):
@@ -548,6 +599,7 @@ def karabiner_command(args,home):
    why=" ("+str(reloaded.get("reason"))+")."
    out["applyNote"]="Applied as "+out["installation"]["transaction"]+"; Karabiner "+("re-read it." if reloaded.get("reloaded") else
     "already holds this content"+why if reloaded.get("current") else "was not asked to re-read"+why if not reloaded.get("attempted") else "re-read not confirmed"+why)
+   if out["installation"].get("replacedEdits"):out["applyNote"]+=" Changes made in Karabiner-Elements itself were replaced; they are kept in "+out["installation"]["replacedEdits"]
   note+="\n"+out["applyNote"]
  return emit(args,out,note)
 
@@ -584,7 +636,7 @@ def deps_command(args,home):
 
 def status_command(args,home,payload):
  config,state=paths(home)
- value={"ok":True,"installed":read(config/"profile.json",{}),"root":str(ROOT),"transactions":[read(p) for p in sorted((state/"transactions").glob("*.json"))]}
+ value={"ok":True,"installed":read(config/"profile.json",{}),"root":str(ROOT),"transactions":[r for _,r in receipts(state)]}
  from mackit import gui
  try:
   inv=gui.inventory(home,payload,gui.source_root(home,payload))
@@ -755,6 +807,11 @@ HELP_EPILOG="""\
                         is expected and nothing is renamed (content_unchanged: re-pointed, same bytes)
     not_confirmed       expected true: the file changed after the last logged load and no line came
                         (it should have re-read and did not); expected null: no earlier line to compare
+  restore gives the same "karabiner" object when it put the Karabiner configuration back.
+  plan: an entry has "edited" (a path) when changes made in Karabiner-Elements itself would be replaced;
+  apply then gives "replacedEdits", the file that still holds them.
+  window … --apply: "applied" lists the services that took everything; "liveErrors" lists what was saved
+  but refused by the running yabai (still ok, exit 0).
 
 退出码 Exit codes:
   0  success (an empty search or list is still success; karabiner reload with nothing to re-read)
@@ -955,6 +1012,7 @@ def run(argv,payload):
     print("MacKit · "+p["profile"]+"\nSource: "+p["root"]+("" if p["source_ready"] else " (mackit prepare or apply creates it from the built-in copy)")+"\n")
     for e in p["entries"]:
      print(f'{e["action"]:18} {e["component"]:12} {e["target"]}')
+     if e.get("edited"):print(f'{"":18} changes made in Karabiner-Elements itself will be replaced. To keep them, add them to the source first (mackit karabiner rule add; devices: ~/.config/mackit/karabiner-device-settings.json). They stay in {e["edited"]}')
     print("\nAlso manages ~/.local/bin/mackit and profile metadata.\nPreview only. Run mackit apply to install with backups.")
   elif args.command=="apply":apply(args,home)
   elif args.command=="restore":restore(args,home)

@@ -111,6 +111,10 @@ struct ContentView: View {
                         Label(L10n.text("即将应用的配置"),systemImage:"list.bullet.rectangle").font(.headline)
                         ForEach(preview.plan.entries) { e in
                             HStack(alignment:.top) { Text(e.component).font(.body.monospaced()).frame(width:95,alignment:.leading); Text(shortPath(e.target)).font(.caption.monospaced()).textSelection(.enabled); Spacer(); Text(L10n.text(e.label)).font(.caption).foregroundStyle(e.action == "unchanged" ? .secondary : accent) }
+                            if let edited = e.edited {
+                                Label(L10n.text("在 Karabiner-Elements 窗口里改过的内容会被替换。要保留，请先把它们加进配置源再安装；原内容仍留在上一次安装的目录里。"),systemImage:"exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                                Text(shortPath(edited)).font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
+                            }
                             Divider()
                         }
                         Text(L10n.text("另包含 MacKit 命令入口与预设记录；原文件与链接均保留备份。")).font(.caption).foregroundStyle(.secondary)
@@ -229,6 +233,6 @@ struct ContentView: View {
     }
     private func shortPath(_ path:String) -> String { path.replacingOccurrences(of:model.client.home,with:"~") }
     private func statusLabel(_ status:String) -> String {
-        ["applied":L10n.text("已应用"),"restored":L10n.text("已恢复"),"rolled_back":L10n.text("失败后已回滚"),"installing":L10n.text("安装未完成")][status] ?? status
+        ["applied":L10n.text("已应用"),"restored":L10n.text("已恢复"),"rolled_back":L10n.text("失败后已回滚"),"installing":L10n.text("安装未完成"),"restoring":L10n.text("恢复未完成")][status] ?? status
     }
 }

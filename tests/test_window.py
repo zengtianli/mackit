@@ -1,6 +1,7 @@
 """窗口页引擎：数据源 → 生成文件，校验、备份与 App 协议。不触碰本机 yabai/skhd。"""
 import json, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -68,6 +69,40 @@ class WindowEngineTests(unittest.TestCase):
         self.assertIn("ctrl + alt - h : yabai -m window --focus west", skhd)
         self.assertEqual(window.load(self.root)["settings"]["window_gap"], 8)
 
+    def live(self, refuse=None, hang=False):
+        """apply_live against a recorded, fabricated yabai."""
+        sent, up = [], [True]
+
+        def run(args, timeout=8):
+            sent.append(args[2:])
+            if hang and args[2] == "config":
+                up[0] = False
+                return 124, "超时"
+            if args[2:4] == ["rule", "--list"]:
+                return 0, json.dumps([{"label": "mackit-Old"}, {"label": "mine"}])
+            if refuse and any(refuse in str(a) for a in args):
+                return 1, "could not locate space with mission-control index '9'."
+            return 0, ""
+        with mock.patch.object(window, "run", run), mock.patch.object(window, "running", lambda name: name == "yabai" and up[0]):
+            return window.apply_live(self.root), sent
+
+    def test_a_refused_rule_is_reported_and_the_rest_still_applied(self):
+        window.save(self.root, self.state, {"settings": {"layout": "bsp"}, "hotkeys": [], "rules": [
+            {"app": "Mail", "space": "9"}, {"app": "Notes", "manage": "off"}]})
+        (done, errors), sent = self.live(refuse="Mail")
+        self.assertEqual(done, [])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("应用规则 Mail 未生效", errors[0])
+        self.assertTrue(any("label=mackit-Notes" in a for a in sent))
+        self.assertEqual(sent[-1], ["rule", "--apply"])
+        self.assertEqual(self.live()[0], (["yabai"], []))
+
+    def test_a_yabai_that_stopped_answering_is_not_waited_for_item_by_item(self):
+        window.save(self.root, self.state, {"settings": {"layout": "bsp", "window_gap": 8}, "hotkeys": [], "rules": [{"app": "Mail", "manage": "off"}]})
+        (done, errors), sent = self.live(hang=True)
+        self.assertEqual((done, len(errors), len(sent)), ([], 1, 1))
+        self.assertIn("没有应答", errors[0])
+
 
 class WindowBridgeTests(unittest.TestCase):
     """App 协议：演示 HOME 只读快照；未安装时拒绝保存。"""
@@ -107,6 +142,23 @@ class WindowBridgeTests(unittest.TestCase):
             self.assertFalse(stale["ok"])
             self.assertIn("layout", (src / "settings.json").read_text())
             self.assertIn("stack", (src / "settings.json").read_text())
+
+    def test_a_save_that_did_not_take_effect_is_still_a_save_with_its_new_digest(self):
+        from mackit import cli, gui
+        with tempfile.TemporaryDirectory(prefix="mackit-window-home-") as temp:
+            home = Path(temp)
+            gui.dispatch({"action": "preview", "profile": "developer", "components": ["yabai"]}, home)
+            digest = gui.window_saved(home)[1]
+            request = {"action": "windowSave", "digest": digest, "applyNow": True, "settings": {"layout": "bsp"}, "hotkeys": [], "rules": [{"app": "Mail", "space": "9"}]}
+
+            def run(args, timeout=8):
+                return (1, "no such space") if "--add" in args else (0, "")
+            with mock.patch.object(gui, "isolated", lambda home: False), mock.patch.object(window, "run", run), \
+                    mock.patch.object(window, "running", lambda name: name == "yabai"):
+                saved = gui.dispatch(request, home)
+                self.assertEqual((saved["applied"], len(saved["liveErrors"])), ([], 1))
+                self.assertEqual(saved["digest"], gui.window_saved(home)[1])
+                gui.dispatch({**request, "digest": saved["digest"], "rules": []}, home)  # the next save is accepted
 
 
 if __name__ == "__main__":

@@ -66,7 +66,7 @@ import SwiftUI
     private var preferenceRevision = 0
     var dirty: Bool { file != nil && editor != file?.content }
     var windowDirty: Bool { window != nil && windowDraft != windowSaved }
-    var newest: Transaction? { snapshot?.transactions.first { ["applied", "installing"].contains($0.status) } }
+    var newest: Transaction? { snapshot?.transactions.first { ["applied", "installing", "restoring"].contains($0.status) } }
     var filteredKeys: [KeyBinding] {
         (snapshot?.keys ?? []).filter {
             (showAdvanced || !$0.advanced || !query.isEmpty) && (keyComponent == "all" || $0.component == keyComponent)
@@ -195,8 +195,11 @@ import SwiftUI
         let req: [String: Any] = ["action":"windowSave","digest":window.digest,"applyNow":applyNow,
             "settings":settings,"hotkeys":windowDraft.hotkeys.map(\.payload),"rules":windowDraft.rules.map(\.payload)]
         run(applyNow ? L10n.text("保存并在运行中的 yabai / skhd 生效…") : L10n.text("保存窗口设置…")) {
-            let result = try await self.client.call(req, as: MessageResponse.self)
+            let result = try await self.client.call(req, as: WindowSaveResponse.self)
             self.message = result.message
+            if let failed = result.liveErrors, !failed.isEmpty {
+                self.error = ([L10n.text("已保存，但以下内容没有立即生效：")] + failed.map(L10n.text)).joined(separator: "\n")
+            }
             let value = try await self.client.call(["action":"windowSnapshot"], as: WindowResponse.self).window
             self.window = value; self.windowSaved = self.windowDraft
         }

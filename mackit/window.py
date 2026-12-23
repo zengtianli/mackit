@@ -283,30 +283,46 @@ def status() -> dict:
             "live": live}
 
 
-def apply_live(root: Path) -> list:
-    """Push saved settings and rules into the running yabai; ask skhd to reload."""
-    data, done = load(root), []
+def apply_live(root: Path) -> tuple[list, list]:
+    """Push saved settings and rules into the running yabai; ask skhd to reload.
+
+    Returns (services that took everything, what did not take effect). The files are saved by now, so a
+    refused item is reported and the remaining ones are still sent."""
+    data, done, errors = load(root), [], []
     if running("yabai"):
-        for key, value in data["settings"].items():
-            rc, out = run(["yabai", "-m", "config", key, str(value)])
-            if rc:
-                raise ValueError(f"yabai 拒绝 {key}={value}：{out}")
-        rc, out = run(["yabai", "-m", "rule", "--list"])
-        for old in (json.loads(out) if rc == 0 and out.startswith("[") else []):
-            if str(old.get("label", "")).startswith("mackit-"):
-                run(["yabai", "-m", "rule", "--remove", old["label"]])
-        for rule in data["rules"]:
-            attrs = [f"{k}={rule[k]}" for k in ("manage", "sticky", "space") if k in rule]
-            rc, out = run(["yabai", "-m", "rule", "--add", f"label=mackit-{rule['app']}", f"app=^{re.escape(rule['app'])}$", *attrs])
-            if rc and "already" not in out:
-                raise ValueError(f"应用规则 {rule['app']} 未生效：{out}")
-        if data["rules"]:
-            run(["yabai", "-m", "rule", "--apply"])
-        done.append("yabai")
+        try:
+            push_yabai(data, errors)
+        except (TimeoutError, ValueError) as exc:  # ValueError：规则清单不是完整的 JSON
+            errors.append(str(exc))
+        if not errors:
+            done.append("yabai")
     if running("skhd"):
         run(["skhd", "--reload"])
         done.append("skhd")
-    return done
+    return done, errors
+
+
+def push_yabai(data: dict, errors: list) -> None:
+    def send(*args) -> tuple[int, str]:
+        rc, out = run(["yabai", "-m", *args])
+        if rc == 124 and not running("yabai"):  # 不再应答：剩下的每条都会再等一次超时
+            raise TimeoutError("yabai 没有应答，其余窗口设置与规则未发送。")
+        return rc, out
+    for key, value in data["settings"].items():
+        rc, out = send("config", key, str(value))
+        if rc:
+            errors.append(f"yabai 拒绝 {key}={value}：{out}")
+    rc, out = send("rule", "--list")
+    for old in (json.loads(out) if rc == 0 and out.startswith("[") else []):
+        if str(old.get("label", "")).startswith("mackit-"):
+            send("rule", "--remove", old["label"])
+    for rule in data["rules"]:
+        attrs = [f"{k}={rule[k]}" for k in ("manage", "sticky", "space") if k in rule]
+        rc, out = send("rule", "--add", f"label=mackit-{rule['app']}", f"app=^{re.escape(rule['app'])}$", *attrs)
+        if rc and "already" not in out:
+            errors.append(f"应用规则 {rule['app']} 未生效：{out}")
+    if data["rules"]:
+        send("rule", "--apply")
 
 
 def service(name: str, start: bool) -> None:

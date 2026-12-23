@@ -124,4 +124,56 @@ class InstallTests(unittest.TestCase):
   (cfg/"actions.json").write_text(json.dumps({"echo":[sys.executable,"-c","import sys; print(repr(sys.argv[1:]))"]}))
   r=self.run_cli("action","echo","--","file with space","a;echo nope")
   self.assertIn("['file with space', 'a;echo nope']",r.stdout)
+ def receipts(self):return {p.stem:json.loads(p.read_text()) for p in (self.home/".local/state/mackit/transactions").glob("*.json")}
+ def test_latest_install_is_the_last_one_whatever_its_name_says(self):
+  # Flying west (or two installs within a second): the newer receipt has the smaller name.
+  z=self.home/".zshrc";z.write_text("original shell\n")
+  names=iter(["20260102-090000-aaaaaa","20260101-230000-bbbbbb"])
+  with patch.object(cli,"new_tx",lambda:next(names)),contextlib.redirect_stdout(io.StringIO()):
+   self.assertEqual(cli.main(["--home",str(self.home),"apply","--components","zsh"]),0)
+   self.assertEqual(cli.main(["--home",str(self.home),"apply","--components","zsh,fd"]),0)
+  status=json.loads(self.run_cli("status").stdout)
+  self.assertEqual([t["id"] for t in status["transactions"]],["20260102-090000-aaaaaa","20260101-230000-bbbbbb"])
+  self.assertEqual(status["app"]["transactions"][0]["id"],"20260101-230000-bbbbbb")  # what the App calls the latest
+  self.assertEqual(json.loads(self.run_cli("restore","--json").stdout)["restored"],"20260101-230000-bbbbbb")
+  self.run_cli("restore","20260102-090000-aaaaaa");self.assertEqual(z.read_text(),"original shell\n")
+ def test_receipts_without_an_order_sort_by_file_time_before_new_ones(self):
+  first=json.loads(self.run_cli("apply","--components","zsh").stdout)["transaction"]
+  path=self.home/".local/state/mackit/transactions"/(first+".json")
+  old=json.loads(path.read_text());del old["order"];path.write_text(json.dumps(old))
+  ahead=path.stat().st_mtime+86400;os.utime(path,(ahead,ahead))  # the clock was set back since
+  second=json.loads(self.run_cli("apply","--components","zsh,fd").stdout)["transaction"]
+  self.assertEqual(json.loads(self.run_cli("restore","--json").stdout)["restored"],second)
+ def test_restore_refuses_when_a_backup_is_gone(self):
+  z=self.home/".zshrc";z.write_text("original shell\n")
+  tx=json.loads(self.run_cli("apply","--components","zsh,fd").stdout)["transaction"]
+  backups=self.home/".local/state/mackit/backups";backups.rename(self.home/"moved-backups")
+  proc=self.run_cli("restore",ok=False)
+  self.assertNotEqual(proc.returncode,0);self.assertIn("Backup missing",proc.stderr);self.assertIn(str(z),proc.stderr)
+  self.assertTrue(z.is_symlink());self.assertTrue((self.home/".config/fd/ignore").is_symlink())
+  self.assertEqual(self.receipts()[tx]["status"],"applied")
+  (self.home/"moved-backups").rename(backups);self.run_cli("restore");self.assertEqual(z.read_text(),"original shell\n")
+ def test_install_stopped_before_its_first_step_does_not_lock(self):
+  tx=json.loads(self.run_cli("apply","--components","zsh").stdout)["transaction"]
+  empty=self.home/".local/state/mackit/transactions/29990101-000000-ffffff.json"
+  def stop():empty.write_text(json.dumps({"id":empty.stem,"status":"installing","profile":"developer","components":["zsh"],"operations":[]}))
+  stop();self.assertEqual(json.loads(self.run_cli("restore","--json").stdout)["changed"],0)
+  self.assertTrue((self.home/".zshrc").is_symlink());self.assertEqual(self.receipts()[tx]["status"],"applied")  # the good install stays
+  stop();self.run_cli("apply","--components","zsh,fd")
+  self.assertEqual(self.receipts()[empty.stem]["status"],"rolled_back")
+ def test_interrupted_restore_is_finished_by_the_next_one(self):
+  z=self.home/".zshrc";z.write_text("original shell\n")
+  tx=json.loads(self.run_cli("apply","--components","zsh,fd").stdout)["transaction"]
+  original=Path.unlink;calls=0
+  def stop(path,*args,**kwargs):
+   nonlocal calls
+   calls+=1
+   if calls==2:raise KeyboardInterrupt
+   return original(path,*args,**kwargs)
+  with patch.object(Path,"unlink",stop),contextlib.redirect_stdout(io.StringIO()),self.assertRaises(KeyboardInterrupt):
+   cli.main(["--home",str(self.home),"restore"])
+  self.assertTrue(z.is_symlink());self.assertFalse(os.path.lexists(self.home/".local/bin/mackit"))  # half way
+  self.assertIn("Interrupted restore",self.run_cli("apply","--components","zsh",ok=False).stderr)
+  self.assertEqual(json.loads(self.run_cli("restore","--json").stdout)["restored"],tx)
+  self.assertEqual(z.read_text(),"original shell\n");self.assertFalse(os.path.lexists(self.home/".config/fd/ignore"))
 if __name__=="__main__":unittest.main()

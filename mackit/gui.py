@@ -81,9 +81,14 @@ def capture(fn,*args):
     with contextlib.redirect_stdout(out):rc=fn(*args)
     return out.getvalue(),rc
 
-def karabiner_note(result):
-    """What the 安装配置 page adds to its banner about Karabiner after an install ("" when there is nothing to do)."""
+def karabiner_note(result,restored=False):
+    """What the banner adds about Karabiner after an install or a restore ("" when there is nothing to do)."""
     if not isinstance(result,dict):return ""
+    if restored:
+        if result.get("reloaded"):return " Karabiner 已读入恢复后的键盘规则。"
+        if result.get("reason") in ("not_confirmed","log_unreadable","no_generation"):
+            return " Karabiner 可能仍在使用刚撤掉的键盘规则：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。"
+        return ""
     if result.get("reloaded"):return " Karabiner 已读入新的键盘规则。"
     if result.get("reason") in ("not_confirmed","log_unreadable","no_generation"):
         return " Karabiner 是否已读入新的键盘规则未能确认：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。"
@@ -113,7 +118,7 @@ def inventory(home,payload,root):
     preference=portable_preferences(home)
     same_profile=not installed or not preference or preference["profile"]==installed.get("profile")
     selected_preference=preference if same_profile else None
-    records=[cli.read(p) for p in sorted((state/"transactions").glob("*.json"),reverse=True)]
+    records=[r for _,r in reversed(cli.receipts(state))]
     transactions=[{"id":r["id"],"status":r["status"],"changed":len(r["operations"]),"profile":r["profile"]} for r in records if r.get("operations")]
     defs=[]
     for name in cli.COMPONENTS:
@@ -247,8 +252,8 @@ def dispatch(request,home):
             # No implicit fallback to a different/newer transaction.
             tx=request.get("transaction")
             if not isinstance(tx,str) or not tx:raise ValueError("请选择要恢复的最近一次安装记录。")
-            out,_=capture(cli.restore,argparse.Namespace(transaction=tx),home)
-            return {"message":"已恢复安装前的配置。个人覆盖文件保留。","detail":out}
+            out,_=capture(cli.restore,argparse.Namespace(transaction=tx,json=True),home)
+            return {"message":"已恢复安装前的配置。个人覆盖文件保留。"+karabiner_note(json.loads(out).get("karabiner"),restored=True),"detail":out}
         path=edit_path(request,home,root)
         if action=="readFile":return file_result(path)
         text=request.get("content")
@@ -298,10 +303,10 @@ def window_action(action,request,home,payload,root):
             saved=window.save(root,state,request)
             digest=window_digest(window.load(root))
         live=request.get("applyNow") and not isolated(home)  # 演示目录不动本机服务
-        applied=window.apply_live(root) if live else []
+        applied,errors=window.apply_live(root) if live else ([],[])  # 已经写好的保存不因此算失败
         note="，已在运行中的 "+"、".join(applied)+" 生效" if applied else ""
         return {"message":"已保存并重新生成 yabairc / skhdrc"+note+"。修改前副本在恢复记录目录。","backup":saved["backup"],
-            "applied":applied,"digest":digest}
+            "applied":applied,"liveErrors":errors,"digest":digest}
     if action=="windowService":
         name=request.get("service");start=bool(request.get("start"))
         if isolated(home):raise ValueError("演示目录不会启停本机服务。")

@@ -224,11 +224,12 @@ def moment(seconds) -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(seconds)) if seconds is not None else ""
 
 
-def loaded(link: Path, log: Path = LOG) -> dict:
+def loaded(link: Path, log: Path = LOG, since: float = 0.0) -> dict:
     """Read-only: does Karabiner's own log show a load of the active file after that file last changed?
 
     The active file is karabiner.json behind `link` (~/.config/karabiner). It last changed when its content
-    was written or when the link was re-pointed or moved back (apply, restore), whichever is later.
+    was written or when the link was re-pointed or moved back (apply, restore), whichever is later. A restored
+    directory keeps its old times, so restore passes the moment it was put back as `since`.
     `current` is True when the newest "core_configuration is updated" line is at least that new, False when
     the file or the link is newer than that line (a re-read is due), and None when it cannot be told: no
     active file, or no such line left in the log."""
@@ -238,6 +239,7 @@ def loaded(link: Path, log: Path = LOG) -> dict:
         changed = active.stat().st_mtime
         if link.is_symlink():
             changed = max(changed, link.lstat().st_ctime)
+        changed = max(changed, since)
         value["digest"] = hashlib.sha256(active.read_bytes()).hexdigest()
     except OSError:
         return value
@@ -252,7 +254,7 @@ def loaded(link: Path, log: Path = LOG) -> dict:
 
 def reload(state: Path, skip: str = "", log: Path = LOG, wait: float = 5.0, recent: int = 4, link: Path | None = None,
            before: dict | None = None, is_installed=installed, is_running=running, sleep=time.sleep, clock=time.monotonic,
-           hold: float = HOLD) -> dict:
+           hold: float = HOLD, since: float = 0.0) -> dict:
     """Make a running Karabiner read the configuration again when a re-read is due, and say which case it was.
 
     Karabiner keeps watching the directory it last loaded from while apply only re-points
@@ -288,7 +290,7 @@ def reload(state: Path, skip: str = "", log: Path = LOG, wait: float = 5.0, rece
         offset = log.stat().st_size
     except OSError:
         offset = None
-    now = loaded(link, log) if link is not None else {"current": None, "digest": "", "line": ""}
+    now = loaded(link, log, since) if link is not None else {"current": None, "digest": "", "line": ""}
     if now["current"]:
         fresh = before is not None and now["line"] != before.get("line")  # Karabiner noticed apply's change by itself
         return {**result, "reloaded": fresh, "current": True, "expected": False, "reason": "" if fresh else "already_current", "line": now["line"]}
