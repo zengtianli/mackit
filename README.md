@@ -1,5 +1,7 @@
 # MacKit · 配置助手
 
+<p align="center"><img src="docs/media/demo-zh.gif" width="800" alt="MacKit 演示：在一处查看、修改和恢复终端、编辑器与桌面快捷键配置"></p>
+
 本地开发版支持把设置 JSON、文件夹、ZIP（含 Finder 套壳与 Windows GBK 文件名）、RAR、7z 或散文件拖入主窗口，也可点工具栏「导入文件」。确认前可以查看识别结果、将导入和跳过的项目。MacKit 设置沿设置窗口的原导入流程备份并恢复；散材料可改收件夹名称，保存到 `~/.local/state/mackit/imports/`，同名旧目录留在相邻的 `import-backups/`。导入散材料不会执行脚本。每次最多 1024 项、解包后合计 32 MiB。
 
 ```sh

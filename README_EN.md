@@ -1,5 +1,7 @@
 # MacKit · 配置助手
 
+<p align="center"><img src="docs/media/demo-en.gif" width="800" alt="MacKit demo: find, edit and restore terminal, editor and desktop shortcut settings in one place"></p>
+
 In the local development build, drag settings JSON, a folder, ZIP (including Finder wrappers and Windows GBK filenames), RAR, 7z, or loose files into the main window, or click **Import Files**. Review the detected type, included files and skipped items before confirming. MacKit settings use the existing settings backup and restore workflow. Loose files go into a folder you can name under `~/.local/state/mackit/imports/`; previous folders with the same name move to the adjacent `import-backups/`. Imported scripts are stored as files. An import accepts up to 1,024 entries and 32 MiB of expanded data.
 
 ```sh
