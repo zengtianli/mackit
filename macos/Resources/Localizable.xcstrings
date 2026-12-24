@@ -1,246 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "导入文件": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import Files"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导入文件"
-          }
-        }
-      }
-    },
-    "预览导入": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Review Import"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "预览导入"
-          }
-        }
-      }
-    },
-    "文件夹": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folder"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文件夹"
-          }
-        }
-      }
-    },
-    "文件": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "File"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文件"
-          }
-        }
-      }
-    },
-    "MacKit 设置": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MacKit Settings"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MacKit 设置"
-          }
-        }
-      }
-    },
-    "原始材料": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loose Files"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原始材料"
-          }
-        }
-      }
-    },
-    "导入会替换本机的可迁移设置，旧设置会自动备份。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importing replaces this Mac’s portable settings. The previous settings are backed up automatically."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导入会替换本机的可迁移设置，旧设置会自动备份。"
-          }
-        }
-      }
-    },
-    "材料将存入本机收件夹，同名文件夹的旧内容会备份。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Files will be saved to this Mac’s inbox. An existing folder with the same name is backed up."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "材料将存入本机收件夹，同名文件夹的旧内容会备份。"
-          }
-        }
-      }
-    },
-    "收件夹名称": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inbox folder name"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "收件夹名称"
-          }
-        }
-      }
-    },
-    "将导入": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Items to import"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将导入"
-          }
-        }
-      }
-    },
-    "跳过的项目": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skipped items"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "跳过的项目"
-          }
-        }
-      }
-    },
-    "无": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无"
-          }
-        }
-      }
-    },
-    "材料已存入收件夹": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved to the inbox"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "材料已存入收件夹"
-          }
-        }
-      }
-    },
-    "已导入设置": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings imported"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已导入设置"
-          }
-        }
-      }
-    },
-    "显示收件夹": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show Inbox Folder"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示收件夹"
-          }
-        }
-      }
-    },
     " Karabiner 已读入新的键盘规则。": {
       "localizations": {
         "en": {
@@ -1169,6 +929,22 @@
         }
       }
     },
+    "MacKit 设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacKit Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacKit 设置"
+          }
+        }
+      }
+    },
     "Markdown 阅读": {
       "localizations": {
         "en": {
@@ -1613,6 +1389,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "yabai 拒绝 %@=%@：%@"
+          }
+        }
+      }
+    },
+    "yabai 没有应答，其余窗口设置与规则未发送。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yabai is not responding. The remaining window settings and rules were not sent."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yabai 没有应答，其余窗口设置与规则未发送。"
           }
         }
       }
@@ -3633,6 +3425,22 @@
         }
       }
     },
+    "原始材料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loose Files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原始材料"
+          }
+        }
+      }
+    },
     "县级地名转地级市": {
       "localizations": {
         "en": {
@@ -4097,6 +3905,22 @@
         }
       }
     },
+    "在 Karabiner-Elements 窗口里改过的内容会被替换。要保留，请先把它们加进配置源再安装；原内容仍留在上一次安装的目录里。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes made in the Karabiner-Elements window will be replaced. To keep them, add them to the configuration source before installing. The previous content stays in the directory of the last installation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Karabiner-Elements 窗口里改过的内容会被替换。要保留，请先把它们加进配置源再安装；原内容仍留在上一次安装的目录里。"
+          }
+        }
+      }
+    },
     "在系统安装器完成 Homebrew 安装后，回到这里点“刷新”。管理员密码只在系统安装器输入。": {
       "localizations": {
         "en": {
@@ -4513,6 +4337,38 @@
         }
       }
     },
+    "导入会替换本机的可迁移设置，旧设置会自动备份。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importing replaces this Mac’s portable settings. The previous settings are backed up automatically."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入会替换本机的可迁移设置，旧设置会自动备份。"
+          }
+        }
+      }
+    },
+    "导入文件": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入文件"
+          }
+        }
+      }
+    },
     "将安装预览中列出的配置。已有文件会备份，个人覆盖保留。桌面功能需要对应应用与系统权限；此操作不自动开启系统服务。": {
       "localizations": {
         "en": {
@@ -4525,6 +4381,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "将安装预览中列出的配置。已有文件会备份，个人覆盖保留。桌面功能需要对应应用与系统权限；此操作不自动开启系统服务。"
+          }
+        }
+      }
+    },
+    "将导入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items to import"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将导入"
           }
         }
       }
@@ -4721,6 +4593,22 @@
         }
       }
     },
+    "已保存，但以下内容没有立即生效：": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved, but the following did not take effect right away:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存，但以下内容没有立即生效："
+          }
+        }
+      }
+    },
     "已保留现有便携预设选择。": {
       "localizations": {
         "en": {
@@ -4781,6 +4669,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "已安装配置的来源目录已移动。请恢复该目录后重试：%@"
+          }
+        }
+      }
+    },
+    "已导入设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings imported"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已导入设置"
           }
         }
       }
@@ -4861,6 +4765,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "已恢复安装前的配置。个人覆盖文件保留。"
+          }
+        }
+      }
+    },
+    "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 可能仍在使用刚撤掉的键盘规则：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The configuration before installation was restored. Personal override files were preserved. Karabiner may still be using the keyboard rules that were just removed. Run mackit karabiner reload in Terminal, or quit and reopen Karabiner-Elements."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 可能仍在使用刚撤掉的键盘规则：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。"
+          }
+        }
+      }
+    },
+    "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 已读入恢复后的键盘规则。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The configuration before installation was restored. Personal override files were preserved. Karabiner has loaded the restored keyboard rules."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 已读入恢复后的键盘规则。"
           }
         }
       }
@@ -5533,6 +5469,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复最近一次安装前的配置？"
+          }
+        }
+      }
+    },
+    "恢复未完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore incomplete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复未完成"
           }
         }
       }
@@ -6321,6 +6273,22 @@
         }
       }
     },
+    "收件夹名称": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inbox folder name"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收件夹名称"
+          }
+        }
+      }
+    },
     "放弃修改": {
       "localizations": {
         "en": {
@@ -6365,6 +6333,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "放弃未保存修改"
+          }
+        }
+      }
+    },
+    "文件": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件"
+          }
+        }
+      }
+    },
+    "文件夹": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件夹"
           }
         }
       }
@@ -6545,6 +6545,22 @@
         }
       }
     },
+    "无": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
+          }
+        }
+      }
+    },
     "无法启动内置配置工具：%@": {
       "localizations": {
         "en": {
@@ -6621,6 +6637,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "日语"
+          }
+        }
+      }
+    },
+    "显示收件夹": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Inbox Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示收件夹"
           }
         }
       }
@@ -6957,6 +6989,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "未运行"
+          }
+        }
+      }
+    },
+    "材料将存入本机收件夹，同名文件夹的旧内容会备份。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files will be saved to this Mac’s inbox. An existing folder with the same name is backed up."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "材料将存入本机收件夹，同名文件夹的旧内容会备份。"
+          }
+        }
+      }
+    },
+    "材料已存入收件夹": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to the inbox"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "材料已存入收件夹"
           }
         }
       }
@@ -15009,6 +15073,22 @@
         }
       }
     },
+    "跳过的项目": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped items"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过的项目"
+          }
+        }
+      }
+    },
     "转换表格": {
       "localizations": {
         "en": {
@@ -15761,6 +15841,22 @@
         }
       }
     },
+    "预览导入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review Import"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览导入"
+          }
+        }
+      }
+    },
     "预览改动块": {
       "localizations": {
         "en": {
@@ -15933,102 +16029,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "鼠标跟随焦点"
-          }
-        }
-      }
-    },
-    "在 Karabiner-Elements 窗口里改过的内容会被替换。要保留，请先把它们加进配置源再安装；原内容仍留在上一次安装的目录里。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Changes made in the Karabiner-Elements window will be replaced. To keep them, add them to the configuration source before installing. The previous content stays in the directory of the last installation."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Karabiner-Elements 窗口里改过的内容会被替换。要保留，请先把它们加进配置源再安装；原内容仍留在上一次安装的目录里。"
-          }
-        }
-      }
-    },
-    "恢复未完成": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restore incomplete"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "恢复未完成"
-          }
-        }
-      }
-    },
-    "已保存，但以下内容没有立即生效：": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved, but the following did not take effect right away:"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已保存，但以下内容没有立即生效："
-          }
-        }
-      }
-    },
-    "yabai 没有应答，其余窗口设置与规则未发送。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "yabai is not responding. The remaining window settings and rules were not sent."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "yabai 没有应答，其余窗口设置与规则未发送。"
-          }
-        }
-      }
-    },
-    "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 已读入恢复后的键盘规则。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The configuration before installation was restored. Personal override files were preserved. Karabiner has loaded the restored keyboard rules."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 已读入恢复后的键盘规则。"
-          }
-        }
-      }
-    },
-    "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 可能仍在使用刚撤掉的键盘规则：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The configuration before installation was restored. Personal override files were preserved. Karabiner may still be using the keyboard rules that were just removed. Run mackit karabiner reload in Terminal, or quit and reopen Karabiner-Elements."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已恢复安装前的配置。个人覆盖文件保留。 Karabiner 可能仍在使用刚撤掉的键盘规则：请在终端运行 mackit karabiner reload，或退出后重新打开 Karabiner-Elements。"
           }
         }
       }
