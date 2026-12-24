@@ -44,6 +44,8 @@ final class AppLifecycleUI: NSObject {
     private var installButton = NSButton(title: LifecycleText.pick("Update to New Version…", "升级到新版…"), target: nil, action: nil)
     private var spinner = NSProgressIndicator()
     private var release: AppRelease?
+    /// What the last successful check found. Unlike `release` it outlasts a check that is running or failed.
+    private var found: AppRelease?
     private var observers: [NSObjectProtocol] = []
     private var menuObservers: [NSObjectProtocol] = []
     private var mainMenuWatch: NSKeyValueObservation?
@@ -51,6 +53,9 @@ final class AppLifecycleUI: NSObject {
     /// Set at launch when the update this app last quit for did not go in; the update row says so.
     private var unfinishedUpgrade: String?
     var canInstallUpdate: (() -> Bool)?
+    /// What the user has to do before `canInstallUpdate` says yes, e.g. close a window. nil: a task is in progress.
+    var installBusyReason: (() -> String?)?
+    private let upgradeWait = AppUpgradeWait()
     private var automaticTimer: Timer?
     private var automaticDisabled = false
     private var transfer: AppUpgradeInstaller.Transfer?
@@ -138,12 +143,21 @@ final class AppLifecycleUI: NSObject {
     }
 
     /// The standard block for a menu bar panel / status menu: 设置… (⌘,), then 配置与更新… only when the product has its
-    /// own settings page, then 检查更新…. Products add these and nothing hand-written.
+    /// own settings page, then 检查更新…, which names a new version once a check found one: a menu bar app has no Dock icon
+    /// for the badge. Build the items each time the menu opens. Products add these and nothing hand-written.
     static func statusMenuItems() -> [NSMenuItem] {
-        let update = NSMenuItem(title: LifecycleText.pick("Check for Updates…", "检查更新…"), action: #selector(checkUpdates), keyEquivalent: "")
+        let title = updateMenuTitle(shared.found, AppUpdatePreferences.options(shared.bundleID), version: shared.currentVersion, build: shared.currentBuild)
+        let update = NSMenuItem(title: title, action: #selector(checkUpdates), keyEquivalent: "")
         update.target = shared
         guard shared.productSettings != nil else { return [settingsMenuItem(), update] }
         return [settingsMenuItem(), menuItems(ownsSettings: false)[0], update]
+    }
+
+    /// 有新版 x.y.z… while that version's reminder is on (not skipped, not put off until tomorrow), else 检查更新….
+    static func updateMenuTitle(_ release: AppRelease?, _ options: AppUpdateOptions, version: String, build: String, at: Date = Date()) -> String {
+        guard let release, release.isNewer(than: version, build: build), options.skippedBuild != release.version + "/" + release.build,
+              (options.remindAfter ?? 0) <= at.timeIntervalSince1970 else { return LifecycleText.pick("Check for Updates…", "检查更新…") }
+        return LifecycleText.pick("New Version \(release.label)…", "有新版 \(release.label)…")
     }
 
     /// Opens what ⌘, opens: the product's own settings page, or this shared window.
@@ -323,7 +337,7 @@ final class AppLifecycleUI: NSObject {
                 switch result {
                 case .failure(let error): self.status.stringValue = LifecycleText.pick("Check did not finish: ", "检查未完成：") + LifecycleText.display(error.localizedDescription)
                 case .success(let release):
-                    self.release = release
+                    self.release = release;self.found = release
                     self.notesButton.isEnabled = true
                     self.skipButton.isEnabled = release.isNewer(than:self.currentVersion,build:self.currentBuild)
                     if release.isNewer(than: self.currentVersion, build: self.currentBuild) {
@@ -334,6 +348,7 @@ final class AppLifecycleUI: NSObject {
                     } else if release.isOlder(than: self.currentVersion, build: self.currentBuild) {
                         self.status.stringValue = LifecycleText.pick("You have \(self.currentVersion) (\(self.currentBuild)); this channel's release is \(release.label).", "当前 \(self.currentVersion) (\(self.currentBuild))；此渠道正式发行版本为 \(release.label)。")
                     } else { self.status.stringValue = LifecycleText.pick("You have the latest version on this channel: \(self.currentVersion) (\(self.currentBuild)).", "当前已是此渠道最新版：\(self.currentVersion) (\(self.currentBuild))。") }
+                    if !release.isNewer(than:self.currentVersion,build:self.currentBuild) { NSApp.dockTile.badgeLabel = nil }
                     if !present,release.isNewer(than:self.currentVersion,build:self.currentBuild) {
                         let options = AppUpdatePreferences.options(self.bundleID)
                         if options.skippedBuild != self.releaseKey(release) {
@@ -389,6 +404,7 @@ final class AppLifecycleUI: NSObject {
         let options = AppUpdatePreferences.options(bundleID)
         let currentSource = AppUpdatePreferences.describe(AppUpdatePreferences.source(source,bundleID))
         if let old = effectiveSourceDescription,old != currentSource {
+            stopWaiting();found = nil
             transfer?.cancel();release = nil;installButton.isHidden = true;notesButton.isEnabled = false;skipButton.isEnabled = false;NSApp.dockTile.badgeLabel = nil
             if let prepared { try? FileManager.default.removeItem(at:prepared.directory);self.prepared = nil;preparedKey = nil }
         }
@@ -425,21 +441,27 @@ final class AppLifecycleUI: NSObject {
     @objc private func skipRelease() {
         guard let release else { return };var options = AppUpdatePreferences.options(bundleID)
         options.skippedBuild = options.skippedBuild == releaseKey(release) ? nil : releaseKey(release)
-        do { try AppUpdatePreferences.save(options,bundleID);status.stringValue = options.skippedBuild == nil ? LifecycleText.pick("Reminders for this version are back on.", "已恢复此版本提醒。") : LifecycleText.pick("Automatic reminders skip this version; you can still update manually.", "已跳过此版自动提醒，手动升级仍可用。") } catch { status.stringValue = LifecycleText.display(error.localizedDescription) };refreshUpdateOptions()
+        do { try AppUpdatePreferences.save(options,bundleID);status.stringValue = options.skippedBuild == nil ? LifecycleText.pick("Reminders for this version are back on.", "已恢复此版本提醒。") : LifecycleText.pick("Automatic reminders skip this version; you can still update manually.", "已跳过此版自动提醒，手动升级仍可用。");if options.skippedBuild != nil { putOff() } } catch { status.stringValue = LifecycleText.display(error.localizedDescription) };refreshUpdateOptions()
     }
-    @objc private func remindLater() { var options = AppUpdatePreferences.options(bundleID);options.remindAfter = Date().timeIntervalSince1970 + 86400;do { try AppUpdatePreferences.save(options,bundleID);status.stringValue = LifecycleText.pick("You'll be reminded tomorrow.", "已延后到明天提醒。") } catch { status.stringValue = LifecycleText.display(error.localizedDescription) } }
+    @objc private func remindLater() { var options = AppUpdatePreferences.options(bundleID);options.remindAfter = Date().timeIntervalSince1970 + 86400;do { try AppUpdatePreferences.save(options,bundleID);status.stringValue = LifecycleText.pick("You'll be reminded tomorrow.", "已延后到明天提醒。");putOff() } catch { status.stringValue = LifecycleText.display(error.localizedDescription) } }
+    /// Skipped or put off: no badge, and an update still waiting for the product to be free is not installed.
+    private func putOff() { NSApp.dockTile.badgeLabel = nil;stopWaiting() }
     @objc private func showReleaseNotes() {
         guard let release else { return };let alert = NSAlert();alert.messageText = "\(productName) \(release.version) (\(release.build))";alert.informativeText = LifecycleText.pick("Published: ", "发布：") + (release.publishedAt ?? LifecycleText.pick("No date from this channel", "此渠道未提供日期"))
         let view = NSTextView();view.isEditable = false;view.isRichText = false;view.font = .systemFont(ofSize:12);view.string = release.notes ?? LifecycleText.pick("This channel provided no release notes.", "此渠道没有提供更新内容。")
         let scroll = NSScrollView(frame:NSRect(x:0,y:0,width:440,height:220));scroll.hasVerticalScroller = true;scroll.documentView = view;view.autoresizingMask = [.width];view.textContainer?.widthTracksTextView = true;alert.accessoryView = scroll
         if let window = controller?.window { alert.beginSheetModal(for:window,completionHandler:nil) }
     }
-    @objc private func cancelUpgrade() { transfer?.cancel();cancelButton.isEnabled = false;status.stringValue = LifecycleText.pick("Canceling; the current app is kept…", "正在取消，当前 App 保留…") }
+    @objc private func cancelUpgrade() {
+        if upgradeWait.waiting { stopWaiting();status.stringValue = LifecycleText.pick("Canceled; the current app is kept.", "已取消，当前 App 保留。");return }
+        transfer?.cancel();cancelButton.isEnabled = false;status.stringValue = LifecycleText.pick("Canceling; the current app is kept…", "正在取消，当前 App 保留…")
+    }
     private func prepareRelease(_ release:AppRelease,automatic:Bool) {
         guard !working else { return }
         if preparedKey == cacheKey(release),let prepared {
             if !automatic || AppUpdatePreferences.options(bundleID).automaticInstall && !NSApp.isActive && (canInstallUpdate?() ?? true) { replacePrepared(prepared) };return
         }
+        upgradeWait.stop();cancelButton.title = LifecycleText.pick("Cancel Download/Verification", "取消下载/验证")
         if let prepared { try? FileManager.default.removeItem(at:prepared.directory);self.prepared = nil;preparedKey = nil }
         working = true;transferAutomatic = automatic;updateButton.isEnabled = false;installButton.isEnabled = false;cancelButton.isHidden = false;cancelButton.isEnabled = true;spinner.startAnimation(nil)
         let transfer = AppUpgradeInstaller.Transfer();self.transfer = transfer
@@ -460,11 +482,26 @@ final class AppLifecycleUI: NSObject {
         }
     }
     private func replacePrepared(_ prepared:AppUpgradeInstaller.Prepared) {
-        guard canInstallUpdate?() ?? true else { status.stringValue = LifecycleText.pick("A task is in progress, so installing is postponed; the current app is kept.", "正在处理任务，安装已延后；当前 App 保留。");return }
+        // Only an update the user confirmed gets here while the product is busy (automatic ones ask first): it is
+        // installed as soon as the product is free.
+        guard canInstallUpdate?() ?? true else {
+            let reason = installBusyReason?() ?? LifecycleText.pick("a task is in progress", "正在处理任务")
+            status.stringValue = LifecycleText.pick("Installing is postponed: \(reason). It then installs by itself; the current app is kept until then.", "安装已延后：\(reason)。之后自动安装，当前 App 先保留。")
+            cancelButton.title = LifecycleText.pick("Cancel Installation", "取消安装");cancelButton.isHidden = false;cancelButton.isEnabled = true
+            upgradeWait.start(ready:{ [weak self] in
+                guard let self else { return false }
+                return !self.working && (self.canInstallUpdate?() ?? true)
+            }) { [weak self] in self?.replacePrepared(prepared) }
+            return
+        }
         do { working = true;cancelButton.isHidden = true;status.stringValue = LifecycleText.pick("Replacing and reopening…", "正在替换并重新打开…");try AppUpgradeInstaller.launchReplacement(prepared,currentBundle:Bundle.main.bundleURL,pid:ProcessInfo.processInfo.processIdentifier);NSApp.terminate(nil) }
         catch { working = false;status.stringValue = LifecycleText.pick("Replacement did not finish; the current app is kept: ", "替换未完成，当前 App 保留：") + LifecycleText.display(error.localizedDescription) }
     }
 
+    private func stopWaiting() {
+        guard upgradeWait.waiting else { return }
+        upgradeWait.stop();cancelButton.isHidden = true
+    }
     private func makeWindow() {
         guard controller == nil else { return }
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Self.formWidth + 40, height: 240),
@@ -624,7 +661,10 @@ final class AppLifecycleUI: NSObject {
         let panel = NSOpenPanel(); panel.allowsMultipleSelection = false; panel.canChooseDirectories = false
         panel.beginSheetModal(for: controller!.window!) { response in
             guard response == .OK, let url = panel.url else { return }
-            do { try configuration.importData(Data(contentsOf: url)); self.syncStatus.stringValue = LifecycleText.pick("Imported; the previous settings were backed up.", "已导入；原配置已备份。") }
+            do {
+                let skipped = try configuration.importData(Data(contentsOf: url))
+                self.syncStatus.stringValue = LifecycleText.pick("Imported; the previous settings were backed up.", "已导入；原配置已备份。") + LifecycleText.skippedSettings(skipped)
+            }
             catch { self.syncStatus.stringValue = LifecycleText.pick("Import did not finish: ", "导入未完成：") + LifecycleText.display(error.localizedDescription) }
         }
     }
@@ -639,6 +679,21 @@ final class AppLifecycleUI: NSObject {
         alert.addButton(withTitle:LifecycleText.pick("Update", "升级"));alert.addButton(withTitle:LifecycleText.pick("Cancel", "取消"))
         alert.beginSheetModal(for:controller!.window!) { [weak self] result in if result == .alertFirstButtonReturn { self?.prepareRelease(release,automatic:false) } }
     }
+}
+
+/// A confirmed update waiting for the product to be free: asks once a second, then installs once.
+final class AppUpgradeWait {
+    private var timer: Timer?
+    var waiting: Bool { timer != nil }
+    func start(every seconds: TimeInterval = 1, ready: @escaping () -> Bool, install: @escaping () -> Void) {
+        stop()
+        // Default run loop mode: never in the middle of an open menu or a modal dialog.
+        timer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: true) { [weak self] _ in
+            guard let self, self.waiting, ready() else { return }
+            self.stop();install()
+        }
+    }
+    func stop() { timer?.invalidate();timer = nil }
 }
 
 enum AppUpgradeInstaller {
@@ -962,12 +1017,17 @@ enum AppUpgradeInstaller {
         if ! verified_new; then started=0; fi
         if [ "$started" = 1 ] && [ "$relaunch" = 1 ]; then
           if ! /usr/bin/env -u TZ /usr/bin/open -g -j "$target_app"; then started=0; else
-            started=0
-            for ((attempt=0;attempt<40;attempt++)); do
-              while IFS= read -r running; do
-                case "$running" in "$target_app"/Contents/MacOS/*) started=1; break;; esac
-              done < <(/bin/ps -axo comm=)
-              [ "$started" = 1 ] && break
+            # Ten seconds to appear, then three to stay up. The command that asked for the upgrade is this script's
+            # parent and still runs from the same path, so it does not count as the new version.
+            started=0; seen=0
+            for ((attempt=0;attempt<52;attempt++)); do
+              found=0
+              while read -r running_pid running; do
+                if [ "$running_pid" = "$PPID" ]; then continue; fi
+                case "$running" in "$target_app"/Contents/MacOS/*) found=1; break;; esac
+              done < <(/bin/ps -axo pid=,comm=)
+              if [ "$found" = 1 ]; then seen=$((seen + 1)); else seen=0; fi
+              if [ "$seen" -ge 12 ]; then started=1; break; fi
               sleep 0.25
             done
           fi
