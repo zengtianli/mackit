@@ -4,7 +4,7 @@ name_zh: 配置助手
 display_name: MacKit · 配置助手
 form: macos
 platforms: [mac]
-lifecycle: active
+lifecycle: frozen
 compatibility:
   schema: 1
   dependencies:
