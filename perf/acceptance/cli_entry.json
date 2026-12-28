@@ -5,10 +5,10 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-17T05:31:12.289475+08:00",
-  "finished_at": "2026-10-17T05:31:12.957651+08:00",
-  "input_sha256": "7074a5d76359f3ffc94a5fa8fcb07cdcc717d943b8850824404d2596e98e6b6b",
-  "log": "perf/acceptance/run-1fmnhslz/cli_entry.log",
+  "started_at": "2026-12-25T13:16:34.600801+08:00",
+  "finished_at": "2026-12-25T13:16:34.841414+08:00",
+  "input_sha256": "603dde0890d48d72857bce4dce7077998419620cebd24b5e74de90668978a143",
+  "log": "perf/acceptance/run-b1f15w7l/cli_entry.log",
   "log_sha256": "ae42f8190eaa85a4194730da8050eadbe72bbaad8f32b0f1a4c076958765cb47",
   "summary": "命令行在 App 里：mackit — Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero.",
   "detail": {
@@ -36,9 +36,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/cli_entry/20261017T053111990419+0800-vo1al_yh",
-    "manifest_sha256": "599b59100f23390d9534e92935ccabd17533e405fa15d53d5967c2770d2788fd"
+    "path": "perf/acceptance/attempts/cli_entry/20261225T131634394840+0800-faatmuk7",
+    "manifest_sha256": "484ad672d304047510f8a734279528ffbd1594d4af19faf65577c6934a576a64"
   },
-  "run_id": "run-1fmnhslz",
-  "evidence_file": "perf/acceptance/run-1fmnhslz/cli_entry.json"
+  "run_id": "run-b1f15w7l",
+  "evidence_file": "perf/acceptance/run-b1f15w7l/cli_entry.json"
 }

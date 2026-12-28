@@ -5,14 +5,14 @@
   "command": "python3 scripts/accept/native_ui.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-02T09:26:40.447703+08:00",
-  "finished_at": "2026-12-02T09:27:08.301119+08:00",
-  "input_sha256": "dd9d78fa2847a1bed4ae37b558af1c6a534f4f793f02e9574a552afb581f63cb",
-  "log": "perf/acceptance/run-dd0bx82m/native_ui.log",
-  "log_sha256": "cfaa80d9b201d970395f9f354b4f1313cc1243479fd0f9fb941afdb63f124462",
-  "summary": "原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。",
+  "started_at": "2026-12-25T13:31:55.126817+08:00",
+  "finished_at": "2026-12-25T13:32:01.961063+08:00",
+  "input_sha256": "f9648f4b6bc5530c71210b2973cd936cf6b0aaf646b2477a803e490c062f380e",
+  "log": "perf/acceptance/run-_5_h3vln/native_ui.log",
+  "log_sha256": "5a9bca352e5cb8169379587f8e89eaf5d97e598020f54947c7f6ec5dc6d92f9b",
+  "summary": "原生界面进程内自检通过：148 项断言、6 页离屏截图；未显示窗口或操作输入。",
   "detail": {
-    "summary": "原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。",
+    "summary": "原生界面进程内自检通过：148 项断言、6 页离屏截图；未显示窗口或操作输入。",
     "checks": {
       "applications_batch_saved": true,
       "applications_discovery_isolated": true,
@@ -23,6 +23,7 @@
       "applications_readback_status": true,
       "applications_restore_original": true,
       "applications_restore_previous_language": true,
+      "applications_result_message_kept": true,
       "batch.group": true,
       "batch.keep_part": true,
       "batch.keys": true,
@@ -96,6 +97,7 @@
       "localized_dynamic_footer": true,
       "localized_navigation": true,
       "never_visible_or_key": true,
+      "pageFind.arrowsFollowTheScreen": true,
       "pageFind.barClosesWhenOpenedBehind": true,
       "pageFind.begin": true,
       "pageFind.commandFOpensHere": true,
@@ -120,6 +122,7 @@
       "pageFind.rowsClear": true,
       "pageFind.rowsNone": true,
       "pageFind.rowsWalk": true,
+      "pageFind.saysLookingUntilAnswered": true,
       "pageFind.seed": true,
       "pageFind.seedOneLineOnly": true,
       "pageFind.stepReopens": true,
@@ -150,7 +153,14 @@
       "render_opaque_keys": true,
       "render_opaque_window": true,
       "render_window": true,
+      "selection_followed_after_busy": true,
+      "selection_followed_on_applications_page": true,
       "window_conflict_hint": true,
+      "window_draft_restored": true,
+      "window_edit_during_save_stays_unsaved": true,
+      "window_external_change_followed_when_clean": true,
+      "window_external_change_keeps_draft": true,
+      "window_external_change_still_conflicts": true,
       "window_settings": true
     },
     "error": "",
@@ -163,35 +173,35 @@
         "width": 1080
       },
       "native-ui-files.png": {
-        "bytes": 203693,
+        "bytes": 207800,
         "height": 822,
         "minimum_alpha": 255,
         "transparent_pixels": 0,
         "width": 1080
       },
       "native-ui-health.png": {
-        "bytes": 86590,
+        "bytes": 81072,
         "height": 822,
         "minimum_alpha": 255,
         "transparent_pixels": 0,
         "width": 1080
       },
       "native-ui-install.png": {
-        "bytes": 120025,
+        "bytes": 116346,
         "height": 822,
         "minimum_alpha": 255,
         "transparent_pixels": 0,
         "width": 1080
       },
       "native-ui-keys.png": {
-        "bytes": 123006,
+        "bytes": 121312,
         "height": 822,
         "minimum_alpha": 255,
         "transparent_pixels": 0,
         "width": 1080
       },
       "native-ui-window.png": {
-        "bytes": 133335,
+        "bytes": 133547,
         "height": 822,
         "minimum_alpha": 255,
         "transparent_pixels": 0,
@@ -219,18 +229,18 @@
     "artifact": {
       "bundle_id": "cyou.tianli.mackit",
       "version": "0.3.7",
-      "build": "2026120117",
+      "build": "2026122513",
       "executable": "Contents/MacOS/MacKit",
-      "sha256": "bc2aeb27a7832e6a4072dd09abf61fbd0397026415272c39fb456fcd979c83db",
+      "sha256": "3a9b083ee2b7acb3836581e4ddbff7bad2fb5e5d86ce0ac2d7f11b44063dd6a6",
       "icon": {
         "path": "Contents/Resources/AppIcon.icns",
         "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
       }
     },
-    "receipt_sha256": "20d0a58c86d87b5ee2a93c413d286fccd136d2865441dc6b95d54ea70adf3926",
-    "source_sha256": "e6cb534a5f635fc18c906445139fc6c1af76a23c0cd4f9fd2f9aec404da86021",
+    "receipt_sha256": "0f552e15e8bf50ff024f752ad5011f9f0ab11c8756eb9dd04322fa2838c847c5",
+    "source_sha256": "fa7cfb959ecd2293699dd10bc0b2890866db9561f58ffb5366f5de9703fb3480",
     "version": "0.3.7",
-    "build": "2026120117",
+    "build": "2026122513",
     "built": false,
     "reused": false,
     "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
@@ -238,9 +248,9 @@
   },
   "executed_command": "python3 scripts/accept/native_ui.py",
   "previous_observation": {
-    "path": "perf/acceptance/attempts/native_ui/20261202T092637136128+0800-jjxg6wj4",
-    "manifest_sha256": "8e16fe2299f56d7db0a8aa37c019a5a55572b427363a8d0a83a4b87efa440c1a"
+    "path": "perf/acceptance/attempts/native_ui/20261225T133154896182+0800-xxw_nhyi",
+    "manifest_sha256": "15bbf76fc933c9606eadd1bfb8f40f9b77294044821a7802c83de282659d988e"
   },
-  "run_id": "run-dd0bx82m",
-  "evidence_file": "perf/acceptance/run-dd0bx82m/native_ui.json"
+  "run_id": "run-_5_h3vln",
+  "evidence_file": "perf/acceptance/run-_5_h3vln/native_ui.json"
 }

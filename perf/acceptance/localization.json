@@ -5,10 +5,10 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-02T09:29:11.010483+08:00",
-  "finished_at": "2026-12-02T09:29:18.248886+08:00",
-  "input_sha256": "32bcc5275ca2ac35f611cf99c71ed96a697ddf393d96247b5c80a3276e2ac2c0",
-  "log": "perf/acceptance/run-mjpcp5ls/localization.log",
+  "started_at": "2026-12-22T22:06:29.095294+08:00",
+  "finished_at": "2026-12-22T22:06:32.126280+08:00",
+  "input_sha256": "6a955324fb9d1e6409e1ab3da9504db8e4f6506ae29b64edf9b1ffef126ba198",
+  "log": "perf/acceptance/run-cv_0newo/localization.log",
   "log_sha256": "aa6dfb4ca11103e631ca2d6c564cfe4564a3323dfa8d967f00f8af06ec02b2f1",
   "summary": "英文与简体中文资源及当前输入截图齐全",
   "detail": {
@@ -84,7 +84,7 @@
           "zh-Hans/pages/native-ui-window.png"
         ]
       },
-      "input_sha256": "32bcc5275ca2ac35f611cf99c71ed96a697ddf393d96247b5c80a3276e2ac2c0",
+      "input_sha256": "6a955324fb9d1e6409e1ab3da9504db8e4f6506ae29b64edf9b1ffef126ba198",
       "current_binding": true,
       "issues": []
     },
@@ -98,18 +98,18 @@
     "artifact": {
       "bundle_id": "cyou.tianli.mackit",
       "version": "0.3.7",
-      "build": "2026120117",
+      "build": "2026122221",
       "executable": "Contents/MacOS/MacKit",
-      "sha256": "bc2aeb27a7832e6a4072dd09abf61fbd0397026415272c39fb456fcd979c83db",
+      "sha256": "925a1b65ab3a2cfa141477f30b824733517a8142fa0b8b58e685e716925cc9bc",
       "icon": {
         "path": "Contents/Resources/AppIcon.icns",
         "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
       }
     },
-    "receipt_sha256": "20d0a58c86d87b5ee2a93c413d286fccd136d2865441dc6b95d54ea70adf3926",
-    "source_sha256": "e6cb534a5f635fc18c906445139fc6c1af76a23c0cd4f9fd2f9aec404da86021",
+    "receipt_sha256": "a2a9417ab36f119006b5b4dfd97d55a20a1aa5b27204f9414d9eb101155f6da1",
+    "source_sha256": "14e30421d0a163faa46227a9f230ec0a531e8420a69298096e6ea9534195e991",
     "version": "0.3.7",
-    "build": "2026120117",
+    "build": "2026122221",
     "built": false,
     "reused": false,
     "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
@@ -117,9 +117,9 @@
   },
   "executed_command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py",
   "previous_observation": {
-    "path": "perf/acceptance/attempts/localization/20261202T092910302696+0800-_o7ri1b1",
-    "manifest_sha256": "4959a421ce6e701cc64e1da376ce41bd86dc616a4fe3fd091e320f6a30c94412"
+    "path": "perf/acceptance/attempts/localization/20261222T220628700129+0800-a578hyl8",
+    "manifest_sha256": "f08f2018000e7046a4d81b4bc3898788a62afa04767c821200bcd3d3890ed7a4"
   },
-  "run_id": "run-mjpcp5ls",
-  "evidence_file": "perf/acceptance/run-mjpcp5ls/localization.json"
+  "run_id": "run-cv_0newo",
+  "evidence_file": "perf/acceptance/run-cv_0newo/localization.json"
 }

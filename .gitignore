@@ -11,3 +11,6 @@ components/nvim/tmp/
 components/karabiner/automatic_backups/
 components/hammerspoon/lib/hotkey_overrides.json
 store/MacKit.xcodeproj/
+
+# 知页生成的项目地图，讲的是本机安排，不进公开仓
+lumen-pages/

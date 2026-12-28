@@ -5,10 +5,10 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport desktop",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-16T12:48:07.333085+08:00",
-  "finished_at": "2026-10-16T12:48:16.837597+08:00",
-  "input_sha256": "81879603111f8bea9e596be0377782d6cee8a604d7f85863a49b0d6ae87618ef",
-  "log": "perf/acceptance/run-oyda1mqx/homepage_desktop.log",
+  "started_at": "2026-12-25T03:13:58.433760+08:00",
+  "finished_at": "2026-12-25T03:14:02.974153+08:00",
+  "input_sha256": "154f2c186458feb767b5c56b2bbf9fb00ac6936545a508b94e17eb8b615ffb24",
+  "log": "perf/acceptance/run-nw0vh12w/homepage_desktop.log",
   "log_sha256": "7202ddfc301604604aa800cb70f38d7fed25b5f84148c5ff1dcf9e3806d93596",
   "summary": "desktop 1440px：HTTP 200，标题「MacKit · 配置助手｜你的 Mac 配置，终于有入口」，无横向溢出，4 张图片全部加载",
   "detail": {
@@ -35,7 +35,7 @@
         "alt": ""
       },
       {
-        "src": "https://mackit.tianli.cyou/media/app.png?v=566bd14462",
+        "src": "https://mackit.tianli.cyou/media/app.png?v=ada8f6c067",
         "complete": true,
         "natural_width": 1080,
         "natural_height": 790,
@@ -44,7 +44,7 @@
         "alt": "MacKit 原生 App：快捷键列表、查询入口与配置来源"
       },
       {
-        "src": "https://mackit.tianli.cyou/media/window.png?v=418530ed9c",
+        "src": "https://mackit.tianli.cyou/media/window.png?v=3b74888e9e",
         "complete": true,
         "natural_width": 1080,
         "natural_height": 790,
@@ -53,7 +53,7 @@
         "alt": "MacKit 窗口页：yabai 运行状态与带说明的设置表单"
       },
       {
-        "src": "https://mackit.tianli.cyou/media/window-hotkeys.png?v=e51a08c907",
+        "src": "https://mackit.tianli.cyou/media/window-hotkeys.png?v=588fdd767f",
         "complete": true,
         "natural_width": 1080,
         "natural_height": 790,
@@ -65,7 +65,7 @@
     "videos": [
       {
         "src": "https://mackit.tianli.cyou/media/tutorial.mp4",
-        "ready_state": 2,
+        "ready_state": 4,
         "duration": 36,
         "current_time": 0,
         "paused": true,
@@ -78,14 +78,17 @@
     ],
     "failed_requests": [],
     "retried_requests": [],
-    "requests": 8,
+    "requests": 9,
     "screenshot": "perf/acceptance/homepage_desktop.png",
-    "screenshot_sha256": "7dae090a860c3b924ddc216c2561411737310d8b0d9718c0de2c80362ce124ae",
-    "screenshot_check": "极差 220，标准差 36.6",
+    "screenshot_sha256": "fcbbe883838fabfcc5340ffc50255605627e509e25f7464acc58db1b01134003",
+    "screenshot_check": "极差 255，标准差 36.7",
     "browser": {
-      "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+      "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell",
       "kind": "headless_shell",
-      "version": "Google Chrome for Testing 151.0.7922.34"
+      "version": "Google Chrome for Testing 159.0.8154.6",
+      "exit_code": 0,
+      "error": null,
+      "stderr_tail": "[1225/031358.789253:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1225/031358.872210:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1225/031358.922507:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n142428 bytes written to file /Users/tianli/Apps/mackit/perf/acceptance/homepage_desktop.png\n"
     },
     "probe_timed_out": false,
     "method": "隔离无界面浏览器（临时配置、无调试端口、不操作桌面）经本地透传代理加载线上页面，探针读取布局与资源状态",
@@ -95,9 +98,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/homepage_desktop/20261016T124807331982+0800-h7wsdl1k",
-    "manifest_sha256": "711d79c954f1785bcadf58f82bda2b3d5d768fce2622fb5831ac75e206864d64"
+    "path": "perf/acceptance/attempts/homepage_desktop/20261225T031358178907+0800-00jxicmw",
+    "manifest_sha256": "f26f448a32b8558c5c44ec809211a883f6a789e8a3a64ecbcdb4539ea6182575"
   },
-  "run_id": "run-oyda1mqx",
-  "evidence_file": "perf/acceptance/run-oyda1mqx/homepage_desktop.json"
+  "run_id": "run-nw0vh12w",
+  "evidence_file": "perf/acceptance/run-nw0vh12w/homepage_desktop.json"
 }

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "name": "ax_names",
+  "app_id": "mackit",
+  "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/ax_names.py",
+  "exit_code": 0,
+  "status": "passed",
+  "started_at": "2026-12-04T18:20:16.310570+08:00",
+  "finished_at": "2026-12-04T18:20:17.623669+08:00",
+  "input_sha256": "7708c1229a803dcfc4aa822ffa6e72e181f71ffe03ee646bc18d8417c2befff2",
+  "log": "perf/acceptance/run-yhukv7au/ax_names.log",
+  "log_sha256": "9ceb13d71e2bdb23f3cbeebcf998013780ea62a4ad8760e6f8dad18bd80440cf",
+  "summary": "1 个窗口、22 个可操作控件都有标识或名字",
+  "detail": {
+    "summary": "1 个窗口、22 个可操作控件都有标识或名字",
+    "passed": true,
+    "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+    "run_bundle_id": "cyou.tianli.mackit.lane",
+    "windows": 1,
+    "actionable": 22,
+    "unnamed": 0,
+    "gaps": [],
+    "method": "sim_lane run --ax + ax audit（只读）",
+    "fix": "SwiftUI：.accessibilityIdentifier(\"区域.动作\") 或 .accessibilityLabel(\"…\")；AppKit：identifier / setAccessibilityLabel"
+  },
+  "acceptance_target": {
+    "scope": "candidate",
+    "installed": false,
+    "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+    "receipt": "/Users/tianli/Apps/mackit/build.noindex/accept/candidate-receipt.json",
+    "artifact": {
+      "bundle_id": "cyou.tianli.mackit",
+      "version": "0.3.7",
+      "build": "0.3.7",
+      "executable": "Contents/MacOS/MacKit",
+      "sha256": "0fb83b8e8b51fc0ac59063d5d205830826235a9f5947a4e0757086a03efe08c7",
+      "icon": {
+        "path": "Contents/Resources/AppIcon.icns",
+        "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
+      }
+    },
+    "receipt_sha256": "3f5a4dfc97b4b2abc0d89688aef4e97f24a1b7534d220ac54e8dca7cbb60f267",
+    "source_sha256": "0a8eef8a548750817c9750da3dca3f07da71a10d5e42c9b8b95d97a4d4fed88b",
+    "version": "0.3.7",
+    "build": "0.3.7",
+    "built": false,
+    "reused": false,
+    "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+    "registered": true
+  },
+  "executed_command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/ax_names.py",
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/ax_names/20261204T182016183233+0800-gvpzs8ej",
+    "manifest_sha256": "38e879cbf9c6ab9f780ed7bd89f250c188d121273bd1579978b51b6cbe37c019"
+  },
+  "run_id": "run-yhukv7au",
+  "evidence_file": "perf/acceptance/run-yhukv7au/ax_names.json"
+}

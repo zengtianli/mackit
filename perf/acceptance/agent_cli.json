@@ -5,10 +5,10 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-02T09:26:39.603246+08:00",
-  "finished_at": "2026-12-02T09:26:42.443372+08:00",
-  "input_sha256": "26e9ca1f6825f09c9ff4b8897e7478a3d00b36c9fbe5f2deae7d934e1aad811e",
-  "log": "perf/acceptance/run-eum02v_c/agent_cli.log",
+  "started_at": "2026-12-25T13:16:34.616769+08:00",
+  "finished_at": "2026-12-25T13:16:34.876279+08:00",
+  "input_sha256": "e1723e1d22254fa53d36f746ec5b99001301805ce7101c74c9af1d2bd85e1e41",
+  "log": "perf/acceptance/run-nauqeyh_/agent_cli.log",
   "log_sha256": "774bd09d37409c9ef72b1312934ed1bb2c40a9b6e93b79482e55f7c5374ded25",
   "summary": "界面功能对照 70 项：命令 53 项，只能真人或只在窗口 17 项，暂缺 0 项；读回 mackit status",
   "detail": {
@@ -519,9 +519,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/agent_cli/20261202T092637204019+0800-kkcmqu49",
-    "manifest_sha256": "76d96b93d243946d6d7106aa2c449ea22ac9cbb15cfb479112426cc663878903"
+    "path": "perf/acceptance/attempts/agent_cli/20261225T131634394017+0800-gm6xd6ct",
+    "manifest_sha256": "374bb14e6fbc01fb2315dddcf34350c28f93dd9b835dfd85b4e97a102e653eb8"
   },
-  "run_id": "run-eum02v_c",
-  "evidence_file": "perf/acceptance/run-eum02v_c/agent_cli.json"
+  "run_id": "run-nauqeyh_",
+  "evidence_file": "perf/acceptance/run-nauqeyh_/agent_cli.json"
 }

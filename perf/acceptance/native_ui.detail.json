@@ -1,5 +1,5 @@
 {
-  "summary": "原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。",
+  "summary": "原生界面进程内自检通过：148 项断言、6 页离屏截图；未显示窗口或操作输入。",
   "checks": {
     "applications_batch_saved": true,
     "applications_discovery_isolated": true,
@@ -10,6 +10,7 @@
     "applications_readback_status": true,
     "applications_restore_original": true,
     "applications_restore_previous_language": true,
+    "applications_result_message_kept": true,
     "batch.group": true,
     "batch.keep_part": true,
     "batch.keys": true,
@@ -83,6 +84,7 @@
     "localized_dynamic_footer": true,
     "localized_navigation": true,
     "never_visible_or_key": true,
+    "pageFind.arrowsFollowTheScreen": true,
     "pageFind.barClosesWhenOpenedBehind": true,
     "pageFind.begin": true,
     "pageFind.commandFOpensHere": true,
@@ -107,6 +109,7 @@
     "pageFind.rowsClear": true,
     "pageFind.rowsNone": true,
     "pageFind.rowsWalk": true,
+    "pageFind.saysLookingUntilAnswered": true,
     "pageFind.seed": true,
     "pageFind.seedOneLineOnly": true,
     "pageFind.stepReopens": true,
@@ -137,7 +140,14 @@
     "render_opaque_keys": true,
     "render_opaque_window": true,
     "render_window": true,
+    "selection_followed_after_busy": true,
+    "selection_followed_on_applications_page": true,
     "window_conflict_hint": true,
+    "window_draft_restored": true,
+    "window_edit_during_save_stays_unsaved": true,
+    "window_external_change_followed_when_clean": true,
+    "window_external_change_keeps_draft": true,
+    "window_external_change_still_conflicts": true,
     "window_settings": true
   },
   "error": "",
@@ -150,35 +160,35 @@
       "width": 1080
     },
     "native-ui-files.png": {
-      "bytes": 203693,
+      "bytes": 207800,
       "height": 822,
       "minimum_alpha": 255,
       "transparent_pixels": 0,
       "width": 1080
     },
     "native-ui-health.png": {
-      "bytes": 86590,
+      "bytes": 81072,
       "height": 822,
       "minimum_alpha": 255,
       "transparent_pixels": 0,
       "width": 1080
     },
     "native-ui-install.png": {
-      "bytes": 120025,
+      "bytes": 116346,
       "height": 822,
       "minimum_alpha": 255,
       "transparent_pixels": 0,
       "width": 1080
     },
     "native-ui-keys.png": {
-      "bytes": 123006,
+      "bytes": 121312,
       "height": 822,
       "minimum_alpha": 255,
       "transparent_pixels": 0,
       "width": 1080
     },
     "native-ui-window.png": {
-      "bytes": 133335,
+      "bytes": 133547,
       "height": 822,
       "minimum_alpha": 255,
       "transparent_pixels": 0,

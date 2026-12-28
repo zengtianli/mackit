@@ -1,5 +1,5 @@
 {
-  "input_sha256": "b8d35c7b90b2fb7704649defee7b4034e84389e1efffc6afaf9c6e89b0c9b027",
+  "input_sha256": "65e1c9f5cd3c9fea12327071dfa713c3a5b4cdbf3161ac4c0658ed2d32c45834",
   "language": "zh-Hans",
   "ok": true,
   "checks": {
@@ -8,12 +8,12 @@
   },
   "screenshots": {
     "zh-Hans": [
-      "zh-Hans/native-ui-applications.png",
-      "zh-Hans/native-ui-files.png",
-      "zh-Hans/native-ui-health.png",
-      "zh-Hans/native-ui-install.png",
-      "zh-Hans/native-ui-keys.png",
-      "zh-Hans/native-ui-window.png"
+      "zh-Hans/pages/native-ui-applications.png",
+      "zh-Hans/pages/native-ui-files.png",
+      "zh-Hans/pages/native-ui-health.png",
+      "zh-Hans/pages/native-ui-install.png",
+      "zh-Hans/pages/native-ui-keys.png",
+      "zh-Hans/pages/native-ui-window.png"
     ]
   },
   "exit_code": 0,

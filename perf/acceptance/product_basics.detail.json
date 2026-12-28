@@ -6,8 +6,8 @@
     "settings": {
       "result": "passed",
       "method": "ui_automation",
-      "evidence": "perf/acceptance/product-basics-a98e1744c4c94ca288bd1827e8ffc502/settings.json",
-      "evidence_sha256": "0cc9a54cce9c7541c0f422063374aea41684731b9dbdc4417041d44b3226a380",
+      "evidence": "perf/acceptance/product-basics-3c3c1b3293e64f5989a58c5d5dea5f7d/settings.json",
+      "evidence_sha256": "df3794e1567f420acb6a15747bf64b3fdcce0e9be90c5bf1a6256e4b183a4bf6",
       "checks": [
         "settings.installed_matches_receipt",
         "settings.source_matches_installed_receipt",
@@ -43,8 +43,8 @@
     "shortcuts": {
       "result": "passed",
       "method": "real_product",
-      "evidence": "perf/acceptance/product-basics-a98e1744c4c94ca288bd1827e8ffc502/shortcuts.json",
-      "evidence_sha256": "4ba17c3db921e1991861971d274a39b7e2ae481152c6a4131dfc0c9833198b13",
+      "evidence": "perf/acceptance/product-basics-3c3c1b3293e64f5989a58c5d5dea5f7d/shortcuts.json",
+      "evidence_sha256": "5c02890a22b4a329866190cc0c8b588cb7b2416c7728fe232c3428419b15ef50",
       "checks": [
         "shortcuts.installed_matches_receipt",
         "shortcuts.source_matches_installed_receipt",
@@ -71,8 +71,8 @@
     "icloud": {
       "result": "passed",
       "method": "real_product",
-      "evidence": "perf/acceptance/product-basics-a98e1744c4c94ca288bd1827e8ffc502/icloud.json",
-      "evidence_sha256": "31024eb8968bd06923ef3a6dfd33e08cc2ddde2a4cdb9ea0f086d21229d92bc0",
+      "evidence": "perf/acceptance/product-basics-3c3c1b3293e64f5989a58c5d5dea5f7d/icloud.json",
+      "evidence_sha256": "a76a97b5604acccb9b15974eaea906f36608e2e7771dfbbffba14e4bcd4ead76",
       "checks": [
         "icloud.installed_matches_receipt",
         "icloud.source_matches_installed_receipt",
@@ -108,8 +108,8 @@
     "updates": {
       "result": "passed",
       "method": "real_product",
-      "evidence": "perf/acceptance/product-basics-a98e1744c4c94ca288bd1827e8ffc502/updates.json",
-      "evidence_sha256": "8232fa139c49cbfce2a12741615f45f3f54a66302a8ce3bc9e82e54b153e41d5",
+      "evidence": "perf/acceptance/product-basics-3c3c1b3293e64f5989a58c5d5dea5f7d/updates.json",
+      "evidence_sha256": "fbcf94deac12481f9c8565df2deee0c4f0fddd6f2b85f6af18b91ec5d7113b85",
       "checks": [
         "updates.installed_matches_receipt",
         "updates.source_matches_installed_receipt",

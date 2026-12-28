@@ -5,10 +5,10 @@
   "command": "python3 scripts/accept/functionality.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-11-09T13:30:09.440607+08:00",
-  "finished_at": "2026-11-09T13:30:11.844288+08:00",
-  "input_sha256": "7bbab8b93e959de54f3ef1ab87342769e713a70a318cebbe7a0af4c0c6455742",
-  "log": "perf/acceptance/run-ufjwqrex/functionality.log",
+  "started_at": "2026-12-25T12:29:32.552931+08:00",
+  "finished_at": "2026-12-25T12:29:34.017700+08:00",
+  "input_sha256": "cb186ed618db1c54a5b562b070e525158d142fea7087155d011b3013ff98ed19",
+  "log": "perf/acceptance/run-vm_bp3t6/functionality.log",
   "log_sha256": "9ba13f34eae062b35795de7e660f1e3b0ca3f9527fae9b12c8ce14d2829dc04f",
   "summary": "PASS: real CLI planning/apply/status/doctor/key lookup and GUI preview/apply/edit/read/restore in isolated homes",
   "detail": {
@@ -27,7 +27,7 @@
     ],
     "external_dependencies_missing": 0,
     "bundle": {
-      "app": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-0/build/local/app/MacKit.app",
+      "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
       "engine": "Contents/Resources/core/bin/mackit",
       "checks": [
         "version_matches_VERSION",
@@ -44,37 +44,33 @@
   "acceptance_target": {
     "scope": "candidate",
     "installed": false,
-    "app": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-0/build/local/app/MacKit.app",
-    "receipt": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-0/build/accept/candidate-receipt.json",
+    "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+    "receipt": "/Users/tianli/Apps/mackit/build.noindex/accept/candidate-receipt.json",
     "artifact": {
       "bundle_id": "cyou.tianli.mackit",
       "version": "0.3.7",
-      "build": "0.3.7",
+      "build": "2026122509",
       "executable": "Contents/MacOS/MacKit",
-      "sha256": "49f048d6ac6a8d7ef6dfaf3da82bdeaa800ab5fcfb615d8725a76454cf38b24c",
+      "sha256": "bb7a66d314353e45adba16f451437c99f9a7142eb0dc3e4f70e1d74dcf97b1a3",
       "icon": {
         "path": "Contents/Resources/AppIcon.icns",
         "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
       }
     },
-    "receipt_sha256": "842321ea414fb8e0d1bb01670cb00d0c690d689590afdef7bdd764472b0d0806",
-    "source_sha256": "709f8d748daab8426810588611883dacd3dfea60a8b89441771281c2de1437fc",
+    "receipt_sha256": "d6b3a26a6c3055043ed4e5a7b4690c30ac8074b33d15c8ab9457835e6c78a4de",
+    "source_sha256": "fa7cfb959ecd2293699dd10bc0b2890866db9561f58ffb5366f5de9703fb3480",
     "version": "0.3.7",
-    "build": "0.3.7",
-    "built": true,
+    "build": "2026122509",
+    "built": false,
     "reused": false,
     "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
     "registered": true
   },
   "executed_command": "python3 scripts/accept/functionality.py",
-  "build_place": {
-    "mode": "worktree",
-    "commit": "snapshot:6f72677eca0ed2ae"
-  },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/functionality/20261109T132754017819+0800-uwn2ftpa",
-    "manifest_sha256": "44ba843e5a5c3088d5cfb92aa861fe8d1122b73d1d64d34115b4901761f41bc4"
+    "path": "perf/acceptance/attempts/functionality/20261225T122932332194+0800-wbm0nse4",
+    "manifest_sha256": "ff12434a175deb98f0e9066a6d09e958388fbacf017612e12d8fd879aff11d60"
   },
-  "run_id": "run-ufjwqrex",
-  "evidence_file": "perf/acceptance/run-ufjwqrex/functionality.json"
+  "run_id": "run-vm_bp3t6",
+  "evidence_file": "perf/acceptance/run-vm_bp3t6/functionality.json"
 }

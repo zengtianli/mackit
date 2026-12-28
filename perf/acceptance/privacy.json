@@ -5,10 +5,10 @@
   "command": "python3 scripts/accept/privacy.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-18T18:40:45.273192+08:00",
-  "finished_at": "2026-10-18T18:40:51.373901+08:00",
-  "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
-  "log": "perf/acceptance/run-b5o2f3ix/privacy.log",
+  "started_at": "2026-12-25T13:13:46.476933+08:00",
+  "finished_at": "2026-12-25T13:13:48.092485+08:00",
+  "input_sha256": "cb186ed618db1c54a5b562b070e525158d142fea7087155d011b3013ff98ed19",
+  "log": "perf/acceptance/run-nm1ra7ib/privacy.log",
   "log_sha256": "b5f05781cb0ff68d754a1a0df378c1abe0d7dcd8625b49c73701a9f1ec36c0c7",
   "summary": "PASS: synthetic private data stays out of local responses; file allowlists, symlink guards and demo service boundaries hold",
   "detail": {
@@ -28,14 +28,40 @@
       "Intentionally registered local shortcut metadata remains visible locally by product design."
     ]
   },
+  "acceptance_target": {
+    "scope": "candidate",
+    "installed": false,
+    "app": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-3/build/local/app/MacKit.app",
+    "receipt": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-3/build/accept/candidate-receipt.json",
+    "artifact": {
+      "bundle_id": "cyou.tianli.mackit",
+      "version": "0.3.7",
+      "build": "0.3.7",
+      "executable": "Contents/MacOS/MacKit",
+      "sha256": "7bc8315b5742c4e3ec03da430417b736ae1f6b8af0341fc18f8e925056134e10",
+      "icon": {
+        "path": "Contents/Resources/AppIcon.icns",
+        "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
+      }
+    },
+    "receipt_sha256": "0f0da187e9cb48dac66b656e629eddf4858c1556e0b272dc71bba917b8f7b3bc",
+    "source_sha256": "fa7cfb959ecd2293699dd10bc0b2890866db9561f58ffb5366f5de9703fb3480",
+    "version": "0.3.7",
+    "build": "0.3.7",
+    "built": true,
+    "reused": false,
+    "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+    "registered": true
+  },
+  "executed_command": "python3 scripts/accept/privacy.py",
   "build_place": {
     "mode": "worktree",
-    "commit": "cac1c226b39ee65335139d5f5345b763e892366e"
+    "commit": "snapshot:9690e3f69c3121cf"
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/privacy/20261018T184044412079+0800-gishh1v6",
-    "manifest_sha256": "47b9fda1791f9d3c7d50ee0bebd494e90f5c8d1a83d62a7b9107291b67275ada"
+    "path": "perf/acceptance/attempts/privacy/20261225T131252398711+0800-krhjsp8l",
+    "manifest_sha256": "cfcdbdc999ae43cc2f4cb3418c5f4c36b7da6f0fff9daa394b4c9495c24a39c3"
   },
-  "run_id": "run-b5o2f3ix",
-  "evidence_file": "perf/acceptance/run-b5o2f3ix/privacy.json"
+  "run_id": "run-nm1ra7ib",
+  "evidence_file": "perf/acceptance/run-nm1ra7ib/privacy.json"
 }

@@ -15,40 +15,40 @@
       "result": "passed",
       "scope": "promo_ui",
       "method": "ui_automation",
-      "checked_at": "2026-10-16T12:48:16.837597+08:00",
-      "input_sha256": "81879603111f8bea9e596be0377782d6cee8a604d7f85863a49b0d6ae87618ef",
-      "evidence": "perf/acceptance/run-oyda1mqx/homepage_desktop.json",
-      "evidence_sha256": "f0f7d6f0d3ccaff835a131d09a6b1bdd153bb1d5615bdcd5585c1c823908b8a6",
+      "checked_at": "2026-12-25T03:14:02.974153+08:00",
+      "input_sha256": "154f2c186458feb767b5c56b2bbf9fb00ac6936545a508b94e17eb8b615ffb24",
+      "evidence": "perf/acceptance/run-nw0vh12w/homepage_desktop.json",
+      "evidence_sha256": "69b38b4b59fe39d30577b6d64eb0d96c21bcfdba8f0fb87e39354f7d81f2e388",
       "detail": "builtin:homepage_desktop：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport desktop → desktop 1440px：HTTP 200，标题「MacKit · 配置助手｜你的 Mac 配置，终于有入口」，无横向溢出，4 张图片全部加载"
     },
     "homepage_mobile": {
       "result": "passed",
       "scope": "promo_ui",
       "method": "ui_automation",
-      "checked_at": "2026-10-16T12:48:16.666380+08:00",
-      "input_sha256": "81879603111f8bea9e596be0377782d6cee8a604d7f85863a49b0d6ae87618ef",
-      "evidence": "perf/acceptance/run-9r7_ym2s/homepage_mobile.json",
-      "evidence_sha256": "4a1e2bcf915fa2f0a3183f82435879b3b7be4195ba7205a8dfb0d36e259cdae9",
+      "checked_at": "2026-12-25T03:14:02.978076+08:00",
+      "input_sha256": "154f2c186458feb767b5c56b2bbf9fb00ac6936545a508b94e17eb8b615ffb24",
+      "evidence": "perf/acceptance/run-_3phs0_z/homepage_mobile.json",
+      "evidence_sha256": "a3906e0bba5fe2860b0cf7624f5b3c834b98dcca867ae59380a28c3f4d31dd14",
       "detail": "builtin:homepage_mobile：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport mobile → mobile 390px：HTTP 200，标题「MacKit · 配置助手｜你的 Mac 配置，终于有入口」，无横向溢出，4 张图片全部加载"
     },
     "media_playback": {
       "result": "passed",
       "scope": "media",
       "method": "ui_automation",
-      "checked_at": "2026-10-18T18:00:14.005822+08:00",
-      "input_sha256": "3efa2f0e773d7550655aecaadd835106c05e0e759ae24cce463ce3aa8bba6d1f",
-      "evidence": "perf/acceptance/run-0f4221tw/media_playback.json",
-      "evidence_sha256": "aa80b84565127bf680779266d9a62e8f8aad3f0f2bc1be2c8c51d08296831b1f",
-      "detail": "builtin:media_playback：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/media_playback.py → 1 个本地视频 ffprobe/ffmpeg 全量解码通过（site/media/tutorial.mp4 36.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.3/36s）"
+      "checked_at": "2026-12-25T03:14:08.036503+08:00",
+      "input_sha256": "f5b259ae24b151bc0c765aeb66f61ec91b1a5b46e83a7b0e9f5e6fa3b9efd958",
+      "evidence": "perf/acceptance/run-7thsuh6x/media_playback.json",
+      "evidence_sha256": "6efcb4a235fb8e9f75a013bd92cc52295c21b1c2d035d53a99ed6deaa30badb9",
+      "detail": "builtin:media_playback：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/media_playback.py → 1 个本地视频 ffprobe/ffmpeg 全量解码通过（site/media/tutorial.mp4 36.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.1/36s）"
     },
     "functionality": {
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-10-19T02:22:00.960654+08:00",
-      "input_sha256": "187d26c37c87584ef2244bdbaeaf612fd1d7aab0c2ed9fa01d69fdb5df9876f2",
-      "evidence": "perf/acceptance/run-3mmv0i_o/functionality.json",
-      "evidence_sha256": "4ab1aa31759f92fe821e214bb0b7447627643d210e9eb9bab16baea206574c31",
+      "checked_at": "2026-12-25T12:29:34.017700+08:00",
+      "input_sha256": "cb186ed618db1c54a5b562b070e525158d142fea7087155d011b3013ff98ed19",
+      "evidence": "perf/acceptance/run-vm_bp3t6/functionality.json",
+      "evidence_sha256": "3fcf08bdfd48aba4b0966e528ca9af936e3103f6ef98c4fe700a096121b7146f",
       "detail": "sop.accept：python3 scripts/accept/functionality.py → PASS: real CLI planning/apply/status/doctor/key lookup and GUI preview/apply/edit/read/restore in isolated homes",
       "acceptance_target": {
         "scope": "candidate",
@@ -58,19 +58,20 @@
         "artifact": {
           "bundle_id": "cyou.tianli.mackit",
           "version": "0.3.7",
-          "build": "0.3.7",
+          "build": "2026122509",
           "executable": "Contents/MacOS/MacKit",
-          "sha256": "62851253ebfc59c1926e568469a98b7d4a4d8b21aaa288acaec259781389ad6f",
+          "sha256": "bb7a66d314353e45adba16f451437c99f9a7142eb0dc3e4f70e1d74dcf97b1a3",
           "icon": {
             "path": "Contents/Resources/AppIcon.icns",
             "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
           }
         },
-        "receipt_sha256": "eaf7c50097a77e858b95c88fccbc7e10d0863fdee045af8618c93dda3e6c092c",
-        "source_sha256": "15c84bc5fbac6ef64c65ef670d2078945e7f168d321f77beed2dd07bf064d354",
+        "receipt_sha256": "d6b3a26a6c3055043ed4e5a7b4690c30ac8074b33d15c8ab9457835e6c78a4de",
+        "source_sha256": "fa7cfb959ecd2293699dd10bc0b2890866db9561f58ffb5366f5de9703fb3480",
         "version": "0.3.7",
-        "build": "0.3.7",
-        "built": true,
+        "build": "2026122509",
+        "built": false,
+        "reused": false,
         "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
         "registered": true
       }
@@ -79,31 +80,81 @@
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-10-18T18:40:53.485439+08:00",
-      "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
-      "evidence": "perf/acceptance/run-4nenka3w/recovery.json",
-      "evidence_sha256": "2958d0fb3b701839b5ad3a07141ece6b98babd4af42b638be8653b0d1c7e5ed0",
-      "detail": "sop.accept：python3 scripts/accept/recovery.py → Recovery passed: four isolated real-CLI transaction scenarios."
+      "checked_at": "2026-12-25T13:13:49.276676+08:00",
+      "input_sha256": "cb186ed618db1c54a5b562b070e525158d142fea7087155d011b3013ff98ed19",
+      "evidence": "perf/acceptance/run-eskdvvyq/recovery.json",
+      "evidence_sha256": "e2550661dcade2733b6dd221a26c4d8ca7c82fdaaff4ece04df38e628f68dfba",
+      "detail": "sop.accept：python3 scripts/accept/recovery.py → Recovery passed: four isolated real-CLI transaction scenarios.",
+      "acceptance_target": {
+        "scope": "candidate",
+        "installed": false,
+        "app": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-1/build/local/app/MacKit.app",
+        "receipt": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-1/build/accept/candidate-receipt.json",
+        "artifact": {
+          "bundle_id": "cyou.tianli.mackit",
+          "version": "0.3.7",
+          "build": "0.3.7",
+          "executable": "Contents/MacOS/MacKit",
+          "sha256": "7bc8315b5742c4e3ec03da430417b736ae1f6b8af0341fc18f8e925056134e10",
+          "icon": {
+            "path": "Contents/Resources/AppIcon.icns",
+            "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
+          }
+        },
+        "receipt_sha256": "0f0da187e9cb48dac66b656e629eddf4858c1556e0b272dc71bba917b8f7b3bc",
+        "source_sha256": "fa7cfb959ecd2293699dd10bc0b2890866db9561f58ffb5366f5de9703fb3480",
+        "version": "0.3.7",
+        "build": "0.3.7",
+        "built": false,
+        "reused": true,
+        "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+        "registered": true
+      }
     },
     "privacy": {
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-10-18T18:40:51.373901+08:00",
-      "input_sha256": "b4baee98ca661e14e3a9363e1616a28670718d08c01b7685d4f17647be0c2cf2",
-      "evidence": "perf/acceptance/run-b5o2f3ix/privacy.json",
-      "evidence_sha256": "4d56f59c8aa17e4f1e7123af620993bd84cb284b2869d7efc2d8a621637809db",
-      "detail": "sop.accept：python3 scripts/accept/privacy.py → PASS: synthetic private data stays out of local responses; file allowlists, symlink guards and demo service boundaries hold"
+      "checked_at": "2026-12-25T13:13:48.092485+08:00",
+      "input_sha256": "cb186ed618db1c54a5b562b070e525158d142fea7087155d011b3013ff98ed19",
+      "evidence": "perf/acceptance/run-nm1ra7ib/privacy.json",
+      "evidence_sha256": "024b203f893b0c356fcace8aed4333e401e5204d26cb7ab0049b5f6dd55eb427",
+      "detail": "sop.accept：python3 scripts/accept/privacy.py → PASS: synthetic private data stays out of local responses; file allowlists, symlink guards and demo service boundaries hold",
+      "acceptance_target": {
+        "scope": "candidate",
+        "installed": false,
+        "app": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-3/build/local/app/MacKit.app",
+        "receipt": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-3/build/accept/candidate-receipt.json",
+        "artifact": {
+          "bundle_id": "cyou.tianli.mackit",
+          "version": "0.3.7",
+          "build": "0.3.7",
+          "executable": "Contents/MacOS/MacKit",
+          "sha256": "7bc8315b5742c4e3ec03da430417b736ae1f6b8af0341fc18f8e925056134e10",
+          "icon": {
+            "path": "Contents/Resources/AppIcon.icns",
+            "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
+          }
+        },
+        "receipt_sha256": "0f0da187e9cb48dac66b656e629eddf4858c1556e0b272dc71bba917b8f7b3bc",
+        "source_sha256": "fa7cfb959ecd2293699dd10bc0b2890866db9561f58ffb5366f5de9703fb3480",
+        "version": "0.3.7",
+        "build": "0.3.7",
+        "built": true,
+        "reused": false,
+        "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+        "registered": true
+      }
     },
     "native_ui": {
       "result": "passed",
       "scope": "ui",
       "method": "ui_automation",
-      "checked_at": "2026-12-02T09:27:08.301119+08:00",
-      "input_sha256": "dd9d78fa2847a1bed4ae37b558af1c6a534f4f793f02e9574a552afb581f63cb",
-      "evidence": "perf/acceptance/run-dd0bx82m/native_ui.json",
-      "evidence_sha256": "f79b3f8fb6d4b7624e737bf994c701a718a3e2d62246dee99ca296015c5fcb5e",
-      "detail": "sop.accept：python3 scripts/accept/native_ui.py → 原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。",
+      "checked_at": "2026-12-25T13:32:01.961063+08:00",
+      "input_sha256": "f9648f4b6bc5530c71210b2973cd936cf6b0aaf646b2477a803e490c062f380e",
+      "evidence": "perf/acceptance/run-_5_h3vln/native_ui.json",
+      "evidence_sha256": "a86234159ad224c559549b0ff1c384bb998db79682e22683e0409c6d3535e65e",
+      "detail": "sop.accept：python3 scripts/accept/native_ui.py → 原生界面进程内自检通过：148 项断言、6 页离屏截图；未显示窗口或操作输入。",
       "acceptance_target": {
         "scope": "candidate",
         "installed": false,
@@ -112,18 +163,18 @@
         "artifact": {
           "bundle_id": "cyou.tianli.mackit",
           "version": "0.3.7",
-          "build": "2026120117",
+          "build": "2026122513",
           "executable": "Contents/MacOS/MacKit",
-          "sha256": "bc2aeb27a7832e6a4072dd09abf61fbd0397026415272c39fb456fcd979c83db",
+          "sha256": "3a9b083ee2b7acb3836581e4ddbff7bad2fb5e5d86ce0ac2d7f11b44063dd6a6",
           "icon": {
             "path": "Contents/Resources/AppIcon.icns",
             "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
           }
         },
-        "receipt_sha256": "20d0a58c86d87b5ee2a93c413d286fccd136d2865441dc6b95d54ea70adf3926",
-        "source_sha256": "e6cb534a5f635fc18c906445139fc6c1af76a23c0cd4f9fd2f9aec404da86021",
+        "receipt_sha256": "0f552e15e8bf50ff024f752ad5011f9f0ab11c8756eb9dd04322fa2838c847c5",
+        "source_sha256": "fa7cfb959ecd2293699dd10bc0b2890866db9561f58ffb5366f5de9703fb3480",
         "version": "0.3.7",
-        "build": "2026120117",
+        "build": "2026122513",
         "built": false,
         "reused": false,
         "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
@@ -144,40 +195,65 @@
       "result": "passed",
       "scope": "cli_entry",
       "method": "real_product",
-      "checked_at": "2026-10-17T05:31:12.957651+08:00",
-      "input_sha256": "7074a5d76359f3ffc94a5fa8fcb07cdcc717d943b8850824404d2596e98e6b6b",
-      "evidence": "perf/acceptance/run-1fmnhslz/cli_entry.json",
-      "evidence_sha256": "9639552ff139843e7e559d86f401ea1d32b940d7a739ae7ce1bca3f9c42894f6",
+      "checked_at": "2026-12-25T13:16:34.841414+08:00",
+      "input_sha256": "603dde0890d48d72857bce4dce7077998419620cebd24b5e74de90668978a143",
+      "evidence": "perf/acceptance/run-b1f15w7l/cli_entry.json",
+      "evidence_sha256": "7e1c92efc11557bb91af57c51eceee059711fb72ae55f3041ccf163e11dfde8d",
       "detail": "builtin:cli_entry：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py → 命令行在 App 里：mackit — Mac configuration you can find, understand and restore. Every command works on the same files as the MacKit App; --json gives a stable object with \"ok\", and failures exit non-zero."
     },
     "agent_cli": {
       "result": "passed",
       "scope": "agent_cli",
       "method": "real_product",
-      "checked_at": "2026-12-02T09:26:42.443372+08:00",
-      "input_sha256": "26e9ca1f6825f09c9ff4b8897e7478a3d00b36c9fbe5f2deae7d934e1aad811e",
-      "evidence": "perf/acceptance/run-eum02v_c/agent_cli.json",
-      "evidence_sha256": "f570c73a26530203726c1c57ca7109fc6f38baaf3f1781ee27ebb04e31c6442f",
+      "checked_at": "2026-12-25T13:16:34.876279+08:00",
+      "input_sha256": "e1723e1d22254fa53d36f746ec5b99001301805ce7101c74c9af1d2bd85e1e41",
+      "evidence": "perf/acceptance/run-nauqeyh_/agent_cli.json",
+      "evidence_sha256": "91c1d862ffb929ae8d65e1ad82647383232422a115c551eb3023159df49b6ec9",
       "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 70 项：命令 53 项，只能真人或只在窗口 17 项，暂缺 0 项；读回 mackit status"
     },
     "product_basics": {
-      "result": "failed",
+      "result": "passed",
       "scope": "product_basics",
       "method": "real_product",
-      "checked_at": "2026-10-18T18:43:30.442165+08:00",
-      "input_sha256": "1d0ca23a414181b482756c9873f3755727622c13b4751da37e80ab18f19feeff",
-      "evidence": "perf/acceptance/run-m1d3gok3/product_basics.json",
-      "evidence_sha256": "75e7c8fa70af84e8d2bffc3004f4a8f5eabd6fe30c411df6a63ea1b475b21fca",
-      "detail": "sop.accept：python3 scripts/accept/product_basics.py → MacKit 基本功能失败；34 项检查（含14项场景汇总）；iCloud 为隔离文件链路，未验苹果跨设备传输"
+      "checked_at": "2026-12-25T13:32:46.688660+08:00",
+      "input_sha256": "d75c4c71aa8214c76eb8aa88265d30fffc427ff75ad1e1893871590bae16316a",
+      "evidence": "perf/acceptance/run-_ycnyjub/product_basics.json",
+      "evidence_sha256": "54a868565eb2f84de9421698aba13e88bc3973456d90d7a5367ba8afa7864d81",
+      "detail": "sop.accept：python3 scripts/accept/product_basics.py → MacKit 基本功能通过；99 项检查（含14项场景汇总）；iCloud 为隔离文件链路，未验苹果跨设备传输",
+      "acceptance_target": {
+        "scope": "candidate",
+        "installed": false,
+        "app": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-0/build/local/app/MacKit.app",
+        "receipt": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-0/build/accept/candidate-receipt.json",
+        "artifact": {
+          "bundle_id": "cyou.tianli.mackit",
+          "version": "0.3.7",
+          "build": "0.3.7",
+          "executable": "Contents/MacOS/MacKit",
+          "sha256": "7bc8315b5742c4e3ec03da430417b736ae1f6b8af0341fc18f8e925056134e10",
+          "icon": {
+            "path": "Contents/Resources/AppIcon.icns",
+            "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
+          }
+        },
+        "receipt_sha256": "0f0da187e9cb48dac66b656e629eddf4858c1556e0b272dc71bba917b8f7b3bc",
+        "source_sha256": "fa7cfb959ecd2293699dd10bc0b2890866db9561f58ffb5366f5de9703fb3480",
+        "version": "0.3.7",
+        "build": "0.3.7",
+        "built": false,
+        "reused": false,
+        "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+        "registered": true
+      }
     },
     "localization": {
       "result": "passed",
       "scope": "localization",
       "method": "real_product",
-      "checked_at": "2026-12-02T09:29:18.248886+08:00",
-      "input_sha256": "32bcc5275ca2ac35f611cf99c71ed96a697ddf393d96247b5c80a3276e2ac2c0",
-      "evidence": "perf/acceptance/run-mjpcp5ls/localization.json",
-      "evidence_sha256": "8c9c7c84673fc07794b82cc5199d6ce3089d0208ab17a659d6d3a1e6cddb2711",
+      "checked_at": "2026-12-22T22:06:32.126280+08:00",
+      "input_sha256": "6a955324fb9d1e6409e1ab3da9504db8e4f6506ae29b64edf9b1ffef126ba198",
+      "evidence": "perf/acceptance/run-cv_0newo/localization.json",
+      "evidence_sha256": "e0bb4ab5f7c39e848475569d6894fa98cde4f52addd11410e680764282756987",
       "detail": "builtin:localization：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py → 英文与简体中文资源及当前输入截图齐全",
       "acceptance_target": {
         "scope": "candidate",
@@ -187,20 +263,55 @@
         "artifact": {
           "bundle_id": "cyou.tianli.mackit",
           "version": "0.3.7",
-          "build": "2026120117",
+          "build": "2026122221",
           "executable": "Contents/MacOS/MacKit",
-          "sha256": "bc2aeb27a7832e6a4072dd09abf61fbd0397026415272c39fb456fcd979c83db",
+          "sha256": "925a1b65ab3a2cfa141477f30b824733517a8142fa0b8b58e685e716925cc9bc",
           "icon": {
             "path": "Contents/Resources/AppIcon.icns",
             "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
           }
         },
-        "receipt_sha256": "20d0a58c86d87b5ee2a93c413d286fccd136d2865441dc6b95d54ea70adf3926",
-        "source_sha256": "e6cb534a5f635fc18c906445139fc6c1af76a23c0cd4f9fd2f9aec404da86021",
+        "receipt_sha256": "a2a9417ab36f119006b5b4dfd97d55a20a1aa5b27204f9414d9eb101155f6da1",
+        "source_sha256": "14e30421d0a163faa46227a9f230ec0a531e8420a69298096e6ea9534195e991",
         "version": "0.3.7",
-        "build": "2026120117",
+        "build": "2026122221",
         "built": false,
         "reused": false,
+        "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+        "registered": true
+      }
+    },
+    "gestures": {
+      "result": "passed",
+      "scope": "gestures",
+      "method": "ui_automation",
+      "checked_at": "2026-12-25T13:13:56.524993+08:00",
+      "input_sha256": "725e14493557d4263cb22dba721c4df6406f68d66895b1b013868d4078e38a6f",
+      "evidence": "perf/acceptance/run-uminqw5v/gestures.json",
+      "evidence_sha256": "0962f3da858cc3cefbbacd1e1a0d983a1433eedf4b9a5379f0634fe475ce49b3",
+      "detail": "builtin:gestures：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/gestures.py → 离屏手势自检过了：原生界面进程内自检通过：148 项断言、6 页离屏截图；未显示窗口或操作输入。（9.3 秒）",
+      "acceptance_target": {
+        "scope": "candidate",
+        "installed": false,
+        "app": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-2/build/local/app/MacKit.app",
+        "receipt": "/Users/tianli/Library/Caches/chapter/clones/77b5d5ba7d68-2/build/accept/candidate-receipt.json",
+        "artifact": {
+          "bundle_id": "cyou.tianli.mackit",
+          "version": "0.3.7",
+          "build": "0.3.7",
+          "executable": "Contents/MacOS/MacKit",
+          "sha256": "7bc8315b5742c4e3ec03da430417b736ae1f6b8af0341fc18f8e925056134e10",
+          "icon": {
+            "path": "Contents/Resources/AppIcon.icns",
+            "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
+          }
+        },
+        "receipt_sha256": "0f0da187e9cb48dac66b656e629eddf4858c1556e0b272dc71bba917b8f7b3bc",
+        "source_sha256": "fa7cfb959ecd2293699dd10bc0b2890866db9561f58ffb5366f5de9703fb3480",
+        "version": "0.3.7",
+        "build": "0.3.7",
+        "built": false,
+        "reused": true,
         "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
         "registered": true
       }
@@ -209,21 +320,21 @@
       "result": "passed",
       "scope": "hot_update",
       "method": "real_product",
-      "checked_at": "2026-12-02T09:12:33.830228+08:00",
-      "input_sha256": "52bb416de8568fed8f1783a84e90eee5d97c05902b64b898bbd1a5cd544defc2",
-      "evidence": "perf/acceptance/run-2vk2atjt/hot_update.json",
-      "evidence_sha256": "38d4cf94f79ffd5f1ee102cc54228b15c14ad9c2d92acdbfd552ef260cce6709",
+      "checked_at": "2026-12-25T13:13:50.992240+08:00",
+      "input_sha256": "cc77df91b0305eacf7933b4b72fe8f20a753beba03933af03542b94f2c13edbb",
+      "evidence": "perf/acceptance/run-r_7mk270/hot_update.json",
+      "evidence_sha256": "10cef43d488775840329015d3bdc62dda25b230953c8ab8e6a4f337945bf9172",
       "detail": "sop.accept：python3 scripts/accept/hot_update.py → 现行及已发行 CLI 的包外文案与语言名称、损坏回退和兼容性均通过"
     },
-    "gestures": {
+    "ax_names": {
       "result": "passed",
-      "scope": "gestures",
+      "scope": "code",
       "method": "ui_automation",
-      "checked_at": "2026-12-02T09:29:32.133229+08:00",
-      "input_sha256": "52b844c121472894cffd4e7cb728b60e64009355342205195ce65f2bdba6be9c",
-      "evidence": "perf/acceptance/run-zja72mmb/gestures.json",
-      "evidence_sha256": "8baf7247077b3ea3d03b43eb80a3a380933643382c42be71dade5d1554c49652",
-      "detail": "builtin:gestures：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/gestures.py → 离屏手势自检过了：原生界面进程内自检通过：138 项断言、6 页离屏截图；未显示窗口或操作输入。（20.9 秒）",
+      "checked_at": "2026-12-04T18:20:17.623669+08:00",
+      "input_sha256": "7708c1229a803dcfc4aa822ffa6e72e181f71ffe03ee646bc18d8417c2befff2",
+      "evidence": "perf/acceptance/run-yhukv7au/ax_names.json",
+      "evidence_sha256": "dd9de45136e0e61408948ce8c69b8c579a2484c268fd7894a4d6c81a2e1be452",
+      "detail": "builtin:ax_names：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/ax_names.py → 1 个窗口、22 个可操作控件都有标识或名字",
       "acceptance_target": {
         "scope": "candidate",
         "installed": false,
@@ -232,18 +343,18 @@
         "artifact": {
           "bundle_id": "cyou.tianli.mackit",
           "version": "0.3.7",
-          "build": "2026120117",
+          "build": "0.3.7",
           "executable": "Contents/MacOS/MacKit",
-          "sha256": "bc2aeb27a7832e6a4072dd09abf61fbd0397026415272c39fb456fcd979c83db",
+          "sha256": "0fb83b8e8b51fc0ac59063d5d205830826235a9f5947a4e0757086a03efe08c7",
           "icon": {
             "path": "Contents/Resources/AppIcon.icns",
             "sha256": "b9fc6599fa7699befc9d53bf281afd66d5f44966a3eb05afb97e70f5b1f8d840"
           }
         },
-        "receipt_sha256": "20d0a58c86d87b5ee2a93c413d286fccd136d2865441dc6b95d54ea70adf3926",
-        "source_sha256": "e6cb534a5f635fc18c906445139fc6c1af76a23c0cd4f9fd2f9aec404da86021",
+        "receipt_sha256": "3f5a4dfc97b4b2abc0d89688aef4e97f24a1b7534d220ac54e8dca7cbb60f267",
+        "source_sha256": "0a8eef8a548750817c9750da3dca3f07da71a10d5e42c9b8b95d97a4d4fed88b",
         "version": "0.3.7",
-        "build": "2026120117",
+        "build": "0.3.7",
         "built": false,
         "reused": false,
         "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
@@ -251,5 +362,5 @@
       }
     }
   },
-  "updated_at": "2026-12-02T09:29:32.526255+08:00"
+  "updated_at": "2026-12-25T13:32:46.732992+08:00"
 }

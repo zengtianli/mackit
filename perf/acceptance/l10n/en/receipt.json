@@ -1,22 +1,26 @@
 {
-  "input_sha256": "b8d35c7b90b2fb7704649defee7b4034e84389e1efffc6afaf9c6e89b0c9b027",
+  "input_sha256": "65e1c9f5cd3c9fea12327071dfa713c3a5b4cdbf3161ac4c0658ed2d32c45834",
   "language": "en",
-  "ok": true,
+  "ok": false,
   "checks": {
     "exit_ok": true,
     "has_screenshots": true,
-    "no_chinese_in_english": true
+    "no_chinese_in_english": false
   },
   "screenshots": {
     "en": [
-      "en/native-ui-applications.png",
-      "en/native-ui-files.png",
-      "en/native-ui-health.png",
-      "en/native-ui-install.png",
-      "en/native-ui-keys.png",
-      "en/native-ui-window.png"
+      "en/pages/native-ui-applications.png",
+      "en/pages/native-ui-files.png",
+      "en/pages/native-ui-health.png",
+      "en/pages/native-ui-install.png",
+      "en/pages/native-ui-keys.png",
+      "en/pages/native-ui-window.png"
     ]
   },
   "exit_code": 0,
-  "leftover_chinese": {}
+  "leftover_chinese": {
+    "en/pages/native-ui-files.png": [
+      "保存文件"
+    ]
+  }
 }

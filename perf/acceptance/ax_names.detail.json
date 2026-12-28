@@ -1,0 +1,12 @@
+{
+  "summary": "1 个窗口、22 个可操作控件都有标识或名字",
+  "passed": true,
+  "app": "/Users/tianli/Apps/mackit/build.noindex/local/app/MacKit.app",
+  "run_bundle_id": "cyou.tianli.mackit.lane",
+  "windows": 1,
+  "actionable": 22,
+  "unnamed": 0,
+  "gaps": [],
+  "method": "sim_lane run --ax + ax audit（只读）",
+  "fix": "SwiftUI：.accessibilityIdentifier(\"区域.动作\") 或 .accessibilityLabel(\"…\")；AppKit：identifier / setAccessibilityLabel"
+}
