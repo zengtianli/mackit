@@ -25,7 +25,7 @@ Or download the app from the [latest release](https://github.com/zengtianli/mack
 - Installing shows the changes first and backs up what you had. `mackit restore` brings it back.
 - The app and the `mackit` command share one engine, so anything you can do in a window you can script.
 
-[Website](https://mackit.tianli.cyou/) (Chinese) · [Shortcut handbook](https://mackit.tianli.cyou/keys.html) (Chinese) · [Releases](https://github.com/zengtianli/mackit/releases) · [Report an issue](https://github.com/zengtianli/mackit/issues)
+[Website](https://mackit.tianli.cyou/en/) · [Shortcut handbook](https://mackit.tianli.cyou/keys.html) (Chinese) · [Releases](https://github.com/zengtianli/mackit/releases) · [Report an issue](https://github.com/zengtianli/mackit/issues)
 
 Made by [Tianli Zeng](https://tianli.cyou/en)
 
