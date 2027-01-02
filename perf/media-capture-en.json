@@ -1,0 +1,79 @@
+{
+  "version": "0.3.7",
+  "build": "2026122513",
+  "installed_app": "/Applications/MacKit.app",
+  "installed_executable_sha256": "3a9b083ee2b7acb3836581e4ddbff7bad2fb5e5d86ce0ac2d7f11b44063dd6a6",
+  "ui_sources_sha256": {
+    "macos/Sources/AppConfiguration.swift": "fc009700662eb848782b6fabc40e93a1cc91fc0079164d0a1d652070c3fdb97a",
+    "macos/Sources/AppLifecycle.swift": "b022b11f3f47a88f4c06809330af14dd197fc4dbe73c91dd47c6cacba744a63f",
+    "macos/Sources/AppLifecycleCLI.swift": "3b923df40849cb6d0ca5c737a10b90ed0ed0db0e8e3cbcfc2ce49357c764e66a",
+    "macos/Sources/AppLifecycleUI.swift": "b6060c6f19a66a2a2cc62f0ea1a7c0aacb5eb06619a2a490fd1e7b737fe4d602",
+    "macos/Sources/AppModel.swift": "2fb340aabef97d3bcbdaf087ae93cbf0730304153b37f6eb35ae099d36e71a9f",
+    "macos/Sources/ApplicationSettingsPage.swift": "ede807d3550b21e344c9c69ad9e46d18c17b4c59acae2935d39ca8c4ca827b86",
+    "macos/Sources/BatchList.swift": "e65d4dd78dd1c64fe371273e31398375b966eeeeca4bc9182324d13bf4c1e72f",
+    "macos/Sources/ContentView.swift": "2213d25afedd7918a98ba26e097a645a2d63716161eacd0d97ab2b1fbb90bb74",
+    "macos/Sources/EngineClient.swift": "8fbf4b50635689cf36e288a43751921c630986ba3e612ff7950b2c7cc64141c7",
+    "macos/Sources/FileImport.swift": "93a0642413a30a7e4039041f8edb5135fd289bb25da483358e4e8139a4ffb93f",
+    "macos/Sources/FindInPage.swift": "d0c8667bef27b41998b5abdf0bf145b59a6b88a12947cb06b2967219d866d002",
+    "macos/Sources/GestureSelfTest.swift": "c861f3d655abfd88a90b8d183d075302a17964abaca2a42e43fb6636d5f766ef",
+    "macos/Sources/KeyList.swift": "c150525021e4e9ec627e3f1de4addd41905dfdd7205ef8866e9c6df35ce89b17",
+    "macos/Sources/LaneSignal.swift": "6ef1e8e217636280641aff44a194e97d51993966ec0f7baedf7b430fa9498004",
+    "macos/Sources/Lifecycle.swift": "77565d35313e4a665e2193e988e7c2b8cc7206f2f936c381adc9474de02422a3",
+    "macos/Sources/Localization.swift": "0d3890d8659cda3a1a66f0e363f0b0a9d88e218c0f110f83dbb39b2a5971f153",
+    "macos/Sources/MacKitApp.swift": "95c615b0ce49eba6b2dc9cf9296a8ff9be46a78e4aa3b814e2307059744da4f1",
+    "macos/Sources/Models.swift": "6f45fd01c03bc3ec10a1400e3a71db6a3990387c7aed554105044b32a4cbe075",
+    "macos/Sources/PageFind.swift": "7519f7d159777a433e52880570bea60563fb5e3d9254cc1e921222d48796c0b6",
+    "macos/Sources/WindowPage.swift": "d8f870bf6b5574c8d1636d36870d55b0ea30e7c344f36511747427211489c42f"
+  },
+  "method": "Production SwiftUI views (macos/Sources) in a window outside every display that never becomes key or active; window-server image of the capture process's own window. Receipt-matched installed engine on the real HOME (read-only snapshot). No input events, activation or screen recording.",
+  "records": [
+    {
+      "file": "site/media/en/app.png",
+      "arguments": [
+        "-page",
+        "keys"
+      ],
+      "page": "keys",
+      "title": "MacKit · Configuration Assistant",
+      "window_frame": "{{-30000, -30000}, {1080, 790}}",
+      "width": 1080,
+      "height": 790,
+      "app_version": "0.3.7",
+      "captured_at": "2027-01-02T09:33:59+08:00",
+      "sha256": "7c30cf97bfd6248a49b41adfdee54aa83f3310b53bc0c73d0cee6656570fc532"
+    },
+    {
+      "file": "site/media/en/window.png",
+      "arguments": [
+        "-page",
+        "window"
+      ],
+      "page": "window",
+      "title": "MacKit · Configuration Assistant",
+      "window_frame": "{{-30000, -30000}, {1080, 790}}",
+      "width": 1080,
+      "height": 790,
+      "app_version": "0.3.7",
+      "captured_at": "2027-01-02T09:34:02+08:00",
+      "sha256": "3f8181f8f6a6557e8ad62d32575b8342f4008b16c01eb87f3f323d464cce172b"
+    },
+    {
+      "file": "site/media/en/window-hotkeys.png",
+      "arguments": [
+        "-page",
+        "window",
+        "-section",
+        "hotkeys"
+      ],
+      "page": "window",
+      "title": "MacKit · Configuration Assistant",
+      "window_frame": "{{-30000, -30000}, {1080, 790}}",
+      "width": 1080,
+      "height": 790,
+      "app_version": "0.3.7",
+      "captured_at": "2027-01-02T09:34:04+08:00",
+      "sha256": "3922430c65302947ff18a1a15239b40ad62184ee847345ed3b4e5ee053f95479"
+    }
+  ],
+  "ui_source_sha256": "4133b5b5a4159f383b6d9986a723f38dd6b6fd51b79bd00c9445447e045b5d0c"
+}

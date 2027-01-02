@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+Find a key and its config: mackit keys 编号 (编号 = “numbering”)
+
+00:00:06.000 --> 00:00:10.000
+Find a key and its config: mackit edit nvim-keys --print
+
+00:00:10.000 --> 00:00:16.000
+Preview and install: mackit plan --components zsh,nvim
+
+00:00:16.000 --> 00:00:22.000
+Preview and install: mackit apply --components zsh,nvim
+
+00:00:22.000 --> 00:00:26.000
+Preview and install: mackit doctor --components zsh,nvim
+
+00:00:26.000 --> 00:00:32.000
+Restore the original config: mackit restore
+
+00:00:32.000 --> 00:00:36.000
+Restore the original config: cat ~/.zshrc

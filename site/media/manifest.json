@@ -103,5 +103,13 @@
       "unchanged": true,
       "video_sha256": "1dc260e1c9a93dda0f8a6887c2a3ab1af7cf8f5e57d2ba9f9fc413c5a76bca26"
     }
-  ]
+  ],
+  "app_screenshots_en": {
+    "version": "0.3.7",
+    "build": "2026122513",
+    "executable_sha256": "3a9b083ee2b7acb3836581e4ddbff7bad2fb5e5d86ce0ac2d7f11b44063dd6a6",
+    "evidence": "../../perf/media-capture-en.json",
+    "captured_at": "2027-01-02T09:34:04+08:00",
+    "scope": "en/app.png, en/window.png and en/window-hotkeys.png: the same pages with the App's English interface, captured offscreen by the same script."
+  }
 }
